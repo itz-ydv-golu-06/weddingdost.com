@@ -44,19 +44,13 @@
     grid.innerHTML = list.map(function (v) {
       return (
         '<article class="vendor-card">' +
-          '<div class="vendor-art va-' + v.key + '" aria-hidden="true">' +
-            '<svg viewBox="0 0 24 24"><use href="#' + v.icon + '"/></svg>' +
-            '<span class="va-tag">' + v.category + '</span>' +
+          '<div class="vendor-top">' +
+            '<span class="vendor-cat">' + v.category + '</span>' +
+            '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + v.rating.toFixed(1) + '</span>' +
           '</div>' +
-          '<div class="vendor-body">' +
-            '<div class="vendor-top">' +
-              '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + v.rating.toFixed(1) + '</span>' +
-              '<span class="vendor-meta">' + v.reviews + ' reviews</span>' +
-            '</div>' +
-            '<h3>' + v.name + '</h3>' +
-            '<p class="vendor-meta">' + v.city + ', India</p>' +
-            '<p class="vendor-price">' + formatPrice(v) + '</p>' +
-          '</div>' +
+          '<h3>' + v.name + '</h3>' +
+          '<p class="vendor-meta">' + v.city + ', India \u00B7 ' + v.reviews + ' reviews</p>' +
+          '<p class="vendor-price">' + formatPrice(v) + '</p>' +
         '</article>'
       );
     }).join('');
