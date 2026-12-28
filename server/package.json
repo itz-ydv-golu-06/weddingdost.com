@@ -1,0 +1,11 @@
+{
+  "name": "weddingdost-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WeddingDost backend: vendors, phone login, reviews, app link SMS and Dost AI chat.",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/"
+  }
+}

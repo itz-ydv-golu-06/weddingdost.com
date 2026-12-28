@@ -353,7 +353,7 @@
     <form method="dialog" class="search-box">
       <label for="globalSearch">Search vendors, venues and cities</label>
       <div class="search-row">
-        <input id="globalSearch" type="search" placeholder="Try “banquet hall in Jaipur”" />
+        <input id="globalSearch" type="search" placeholder="Try “banquet in Jaipur”" />
         <button class="btn btn-primary" value="search" id="globalSearchGo">Search</button>
       </div>
       <div class="search-chips">
@@ -364,6 +364,43 @@
         <button type="button" data-q="Mumbai">Mumbai</button>
       </div>
       <button class="dialog-close" value="cancel" aria-label="Close search" type="button" id="dialogClose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <!-- LOGIN DIALOG -->
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">We will text you a 6 digit code.</p>
+
+      <div class="login-step" id="loginStepPhone">
+        <label for="loginPhone">Mobile number</label>
+        <div class="login-row">
+          <span class="cc">+91</span>
+          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit number" required />
+        </div>
+        <button class="btn btn-primary" type="submit" id="loginSendBtn">Send code</button>
+      </div>
+
+      <div class="login-step" id="loginStepCode" hidden>
+        <label for="loginCode">6 digit code</label>
+        <input id="loginCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+        <p class="login-hint" id="loginHint"></p>
+        <div class="login-actions">
+          <button class="btn btn-primary" type="submit" id="loginVerifyBtn">Log in</button>
+          <button class="btn-link" type="button" id="loginResendBtn">Send a new code</button>
+        </div>
+      </div>
+
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountPhone"></strong></p>
+        <button class="btn btn-primary" type="button" id="logoutBtn">Log out</button>
+      </div>
+
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
     </form>

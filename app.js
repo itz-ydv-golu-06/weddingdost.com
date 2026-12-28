@@ -1,20 +1,25 @@
-/* WeddingDost — vendor data, filters, search, chat and small form helpers */
+/* WeddingDost — vendor search, phone login, reviews, app link and chat. Talks to the API in server/. */
 (function () {
   'use strict';
 
-  var vendors = [
-    { name: 'Royal Garden Banquets', category: 'Venues', key: 'venues', icon: 'i-venue', city: 'Delhi NCR', price: 1800, unit: 'per plate', rating: 4.8, reviews: 212 },
-    { name: 'Palace Courtyard Lawns', category: 'Venues', key: 'venues', icon: 'i-venue', city: 'Jaipur', price: 2500, unit: 'per plate', rating: 4.9, reviews: 176 },
-    { name: 'Candid Clicks Studio', category: 'Photographers', key: 'photographers', icon: 'i-camera', city: 'Mumbai', price: 65000, unit: 'per day', rating: 4.7, reviews: 148 },
-    { name: 'Shutter Stories', category: 'Photographers', key: 'photographers', icon: 'i-camera', city: 'Bengaluru', price: 52000, unit: 'per day', rating: 4.8, reviews: 121 },
-    { name: 'Glow by Naina', category: 'Makeup', key: 'makeup', icon: 'i-makeup', city: 'Delhi NCR', price: 28000, unit: 'bridal package', rating: 4.9, reviews: 203 },
-    { name: 'Blush Bridal Studio', category: 'Makeup', key: 'makeup', icon: 'i-makeup', city: 'Pune', price: 22000, unit: 'bridal package', rating: 4.6, reviews: 97 },
-    { name: 'Phool Mandap Decor', category: 'Decorators', key: 'decorators', icon: 'i-decor', city: 'Jaipur', price: 150000, unit: 'onwards', rating: 4.8, reviews: 139 },
-    { name: 'Dream Drapes Events', category: 'Decorators', key: 'decorators', icon: 'i-decor', city: 'Hyderabad', price: 120000, unit: 'onwards', rating: 4.7, reviews: 88 },
-    { name: 'Ink & Vows Cards', category: 'Invitations', key: 'invitations', icon: 'i-invite', city: 'Lucknow', price: 85, unit: 'per card', rating: 4.7, reviews: 74 },
-    { name: 'Petal Press Invites', category: 'Invitations', key: 'invitations', icon: 'i-invite', city: 'Bengaluru', price: 110, unit: 'per card', rating: 4.6, reviews: 63 },
-    { name: 'Henna by Kavya', category: 'Mehndi', key: 'mehndi', icon: 'i-mehndi', city: 'Mumbai', price: 12000, unit: 'bridal', rating: 4.9, reviews: 165 },
-    { name: 'Mehendi Kaar', category: 'Mehndi', key: 'mehndi', icon: 'i-mehndi', city: 'Delhi NCR', price: 9000, unit: 'bridal', rating: 4.5, reviews: 58 }
+  /* The API runs on the same origin when the Node server serves this page. On port 5173 (plain static server) use the local API. */
+  var API_BASE = (window.WD_CONFIG && window.WD_CONFIG.apiBase) ||
+    (location.protocol !== 'file:' && location.port === '5173' ? 'http://127.0.0.1:8787' : '');
+
+  /* Same 12 vendors as the server seed. Used only when the API cannot be reached (for example on a static host). */
+  var FALLBACK_VENDORS = [
+    { slug: 'royal-garden-banquets', name: 'Royal Garden Banquets', category: 'Venues', city: 'Delhi NCR', price: 1800, unit: 'per plate', rating: 4.8, reviews: 212 },
+    { slug: 'palace-courtyard-lawns', name: 'Palace Courtyard Lawns', category: 'Venues', city: 'Jaipur', price: 2500, unit: 'per plate', rating: 4.9, reviews: 176 },
+    { slug: 'candid-clicks-studio', name: 'Candid Clicks Studio', category: 'Photographers', city: 'Mumbai', price: 65000, unit: 'per day', rating: 4.7, reviews: 148 },
+    { slug: 'shutter-stories', name: 'Shutter Stories', category: 'Photographers', city: 'Bengaluru', price: 52000, unit: 'per day', rating: 4.8, reviews: 121 },
+    { slug: 'glow-by-naina', name: 'Glow by Naina', category: 'Makeup', city: 'Delhi NCR', price: 28000, unit: 'bridal package', rating: 4.9, reviews: 203 },
+    { slug: 'blush-bridal-studio', name: 'Blush Bridal Studio', category: 'Makeup', city: 'Pune', price: 22000, unit: 'bridal package', rating: 4.6, reviews: 97 },
+    { slug: 'phool-mandap-decor', name: 'Phool Mandap Decor', category: 'Decorators', city: 'Jaipur', price: 150000, unit: 'onwards', rating: 4.8, reviews: 139 },
+    { slug: 'dream-drapes-events', name: 'Dream Drapes Events', category: 'Decorators', city: 'Hyderabad', price: 120000, unit: 'onwards', rating: 4.7, reviews: 88 },
+    { slug: 'ink-and-vows-cards', name: 'Ink & Vows Cards', category: 'Invitations', city: 'Lucknow', price: 85, unit: 'per card', rating: 4.7, reviews: 74 },
+    { slug: 'petal-press-invites', name: 'Petal Press Invites', category: 'Invitations', city: 'Bengaluru', price: 110, unit: 'per card', rating: 4.6, reviews: 63 },
+    { slug: 'henna-by-kavya', name: 'Henna by Kavya', category: 'Mehndi', city: 'Mumbai', price: 12000, unit: 'bridal', rating: 4.9, reviews: 165 },
+    { slug: 'mehendi-kaar', name: 'Mehendi Kaar', category: 'Mehndi', city: 'Delhi NCR', price: 9000, unit: 'bridal', rating: 4.5, reviews: 58 }
   ];
 
   var state = { category: '', city: '', query: '' };
@@ -25,42 +30,75 @@
   var queryEl = document.getElementById('vendorQuery');
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
 
-  function formatPrice(v) {
-    return '\u20B9' + v.price.toLocaleString('en-IN') + ' <small>' + v.unit + '</small>';
+  /* ---------- API helper ---------- */
+
+  async function api(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({}, opts.headers || {});
+    var init = { method: opts.method || 'GET', headers: headers, credentials: 'include' };
+    if (opts.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(opts.body);
+    }
+    var res;
+    try {
+      res = await fetch(API_BASE + path, init);
+    } catch (e) {
+      var netErr = new Error('Cannot reach the server. Check your connection and try again.');
+      netErr.code = 'NETWORK';
+      netErr.status = 0;
+      throw netErr;
+    }
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok) {
+      var msg = data && data.error && data.error.message ? data.error.message : 'Something went wrong. Try again.';
+      var err = new Error(msg);
+      err.status = res.status;
+      err.code = data && data.error ? data.error.code : '';
+      throw err;
+    }
+    return data || {};
   }
 
-  function renderVendors() {
-    var q = state.query.trim().toLowerCase();
-    var list = vendors.filter(function (v) {
-      if (state.category && v.category !== state.category) return false;
-      if (state.city && v.city !== state.city) return false;
-      if (q) {
-        var hay = (v.name + ' ' + v.category + ' ' + v.city + ' ' + v.price + ' ' + v.key).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
-      }
-      return true;
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
     });
+  }
 
-    grid.innerHTML = list.map(function (v) {
-      return (
-        '<article class="vendor-card">' +
-          '<div class="vendor-top">' +
-            '<span class="vendor-cat">' + v.category + '</span>' +
-            '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + v.rating.toFixed(1) + '</span>' +
-          '</div>' +
-          '<h3>' + v.name + '</h3>' +
-          '<p class="vendor-meta">' + v.city + ', India \u00B7 ' + v.reviews + ' reviews</p>' +
-          '<p class="vendor-price">' + formatPrice(v) + '</p>' +
-        '</article>'
-      );
-    }).join('');
+  function maskPhone(p) {
+    return '+91 ' + p.slice(0, 2) + '\u2022\u2022\u2022 \u2022\u2022' + p.slice(-3);
+  }
 
-    emptyEl.hidden = list.length > 0;
+  /* ---------- Vendors ---------- */
+
+  function formatPrice(v) {
+    return '\u20B9' + Number(v.price).toLocaleString('en-IN') + ' <small>' + escapeHtml(v.unit) + '</small>';
+  }
+
+  function cardHtml(v) {
+    return (
+      '<article class="vendor-card">' +
+        '<div class="vendor-top">' +
+          '<span class="vendor-cat">' + escapeHtml(v.category) + '</span>' +
+          '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + Number(v.rating).toFixed(1) + '</span>' +
+        '</div>' +
+        '<h3>' + escapeHtml(v.name) + '</h3>' +
+        '<p class="vendor-meta">' + escapeHtml(v.city) + ', India \u00B7 ' + Number(v.reviews) + ' reviews</p>' +
+        '<p class="vendor-price">' + formatPrice(v) + '</p>' +
+      '</article>'
+    );
+  }
+
+  function drawVendors(items, total) {
+    grid.innerHTML = items.map(cardHtml).join('');
+    emptyEl.hidden = items.length > 0;
     var parts = [];
     if (state.category) parts.push(state.category);
     if (state.city) parts.push('in ' + state.city);
     var label = parts.length ? parts.join(' ') : 'All vendors';
-    countEl.textContent = list.length + (list.length === 1 ? ' vendor found' : ' vendors found') + ' \u00B7 ' + label;
+    countEl.textContent = total + (total === 1 ? ' vendor found' : ' vendors found') + ' \u00B7 ' + label;
     chips.forEach(function (c) {
       var active = c.getAttribute('data-filter') === state.category;
       c.classList.toggle('is-active', active);
@@ -68,13 +106,57 @@
     });
   }
 
+  function filterLocal() {
+    var q = state.query.trim().toLowerCase();
+    var words = q ? q.split(/\s+/) : [];
+    var list = FALLBACK_VENDORS.filter(function (v) {
+      if (state.category && v.category !== state.category) return false;
+      if (state.city && v.city !== state.city) return false;
+      if (words.length) {
+        var hay = (v.name + ' ' + v.category + ' ' + v.city + ' ' + v.price + ' ' + v.slug).toLowerCase();
+        for (var i = 0; i < words.length; i++) {
+          if (hay.indexOf(words[i]) === -1) return false;
+        }
+      }
+      return true;
+    });
+    return { items: list, total: list.length };
+  }
+
+  var renderSeq = 0;
+
+  function fetchVendors() {
+    var seq = ++renderSeq;
+    var params = new URLSearchParams();
+    if (state.category) params.set('category', state.category);
+    if (state.city) params.set('city', state.city);
+    if (state.query.trim()) params.set('q', state.query.trim());
+    params.set('limit', '50');
+    countEl.textContent = 'Loading vendors\u2026';
+    api('/api/vendors?' + params.toString()).then(function (data) {
+      if (seq !== renderSeq) return;
+      drawVendors(data.items, data.total);
+    }).catch(function (err) {
+      if (seq !== renderSeq) return;
+      if (err.code === 'NETWORK') {
+        /* Static host with no API: keep the page useful with the built-in list. */
+        var local = filterLocal();
+        drawVendors(local.items, local.total);
+        return;
+      }
+      countEl.textContent = err.message || 'Could not load vendors. Try again.';
+    });
+  }
+
   function showVendors(opts) {
     opts = opts || {};
     if (opts.category !== undefined) state.category = opts.category;
     if (opts.city !== undefined) state.city = opts.city;
-    if (opts.query !== undefined) state.query = opts.query;
-    if (opts.query !== undefined) queryEl.value = opts.query;
-    renderVendors();
+    if (opts.query !== undefined) {
+      state.query = opts.query;
+      queryEl.value = opts.query;
+    }
+    fetchVendors();
     var target = document.getElementById('vendors');
     if (target && opts.scroll !== false) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -85,9 +167,11 @@
     });
   });
 
+  var queryTimer = null;
   queryEl.addEventListener('input', function () {
     state.query = queryEl.value;
-    renderVendors();
+    clearTimeout(queryTimer);
+    queryTimer = setTimeout(fetchVendors, 250);
   });
 
   document.querySelectorAll('[data-filter]').forEach(function (el) {
@@ -162,20 +246,52 @@
     if (dialog.open) dialog.close();
   });
 
-  function runGlobalSearch(value) {
-    var q = (value || '').trim();
-    var known = ['Venues', 'Photographers', 'Makeup', 'Decorators', 'Invitations', 'Mehndi'];
+  var CITIES = ['Delhi NCR', 'Mumbai', 'Bengaluru', 'Pune', 'Jaipur', 'Hyderabad', 'Lucknow'];
+  var CAT_WORDS = [
+    ['venues?', 'Venues'],
+    ['photo(?:graphers?|s)?', 'Photographers'],
+    ['makeup', 'Makeup'],
+    ['decor(?:ators?)?', 'Decorators'],
+    ['invit(?:ations?|es?)', 'Invitations'],
+    ['me+h?ndi', 'Mehndi']
+  ];
+
+  /* Turns text like "photographer in Jaipur" into a category, a city and the remaining words. */
+  function parseQuery(raw) {
+    var text = ' ' + raw.toLowerCase() + ' ';
     var cat = '';
     var city = '';
-    known.forEach(function (k) { if (q.toLowerCase().indexOf(k.toLowerCase()) !== -1) cat = k; });
-    vendors.forEach(function (v) { if (q.toLowerCase().indexOf(v.city.toLowerCase().split(' ')[0]) !== -1) city = v.city; });
-    state.category = cat;
-    state.city = city;
-    state.query = q;
-    queryEl.value = q;
-    renderVendors();
+    var i;
+    for (i = 0; i < CAT_WORDS.length; i++) {
+      var re = new RegExp('\\b' + CAT_WORDS[i][0] + '\\b', 'i');
+      if (re.test(text)) {
+        cat = CAT_WORDS[i][1];
+        text = text.replace(re, ' ');
+      }
+    }
+    for (i = 0; i < CITIES.length; i++) {
+      var first = CITIES[i].split(' ')[0];
+      var cRe = new RegExp('\\b' + first + '(?: ncr)?\\b', 'i');
+      if (cRe.test(text)) {
+        city = CITIES[i];
+        text = text.replace(cRe, ' ');
+      }
+    }
+    text = text.replace(/\b(in|near|at|the|a|an|for|and|of|to|best)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    return { category: cat, city: city, query: text };
+  }
+
+  function runGlobalSearch(value) {
+    var q = (value || '').trim();
+    var parsed = parseQuery(q);
+    state.category = parsed.category;
+    state.city = parsed.city;
+    state.query = parsed.query;
+    queryEl.value = parsed.query;
+    fetchVendors();
     if (dialog.open) dialog.close();
-    showVendors({});
+    var target = document.getElementById('vendors');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   document.getElementById('globalSearchGo').addEventListener('click', function (e) {
@@ -195,9 +311,181 @@
     });
   });
 
-  /* Log in (demo) */
-  document.getElementById('loginBtn').addEventListener('click', function () {
-    alert('Login is not connected in this demo. Browse vendors as a guest.');
+  /* ---------- Login (phone OTP) ---------- */
+
+  var auth = { user: null };
+  var loginBtn = document.getElementById('loginBtn');
+  var loginDialog = document.getElementById('loginDialog');
+  var loginForm = document.getElementById('loginForm');
+  var loginStepPhone = document.getElementById('loginStepPhone');
+  var loginStepCode = document.getElementById('loginStepCode');
+  var loginStepAccount = document.getElementById('loginStepAccount');
+  var loginPhone = document.getElementById('loginPhone');
+  var loginCode = document.getElementById('loginCode');
+  var loginHint = document.getElementById('loginHint');
+  var loginMsg = document.getElementById('loginMsg');
+  var loginTitle = document.getElementById('loginTitle');
+  var loginLead = document.getElementById('loginLead');
+  var loginSendBtn = document.getElementById('loginSendBtn');
+  var loginVerifyBtn = document.getElementById('loginVerifyBtn');
+  var loginResendBtn = document.getElementById('loginResendBtn');
+  var logoutBtn = document.getElementById('logoutBtn');
+  var accountPhone = document.getElementById('accountPhone');
+  var loginBusy = false;
+  var loginStep = 'phone';
+  var loginPhoneValue = '';
+  var pendingReview = false;
+
+  function updateLoginButton() {
+    if (auth.user) {
+      loginBtn.textContent = maskPhone(auth.user.phone);
+      loginBtn.setAttribute('aria-label', 'Account, logged in as ' + maskPhone(auth.user.phone));
+    } else {
+      loginBtn.textContent = 'Log in';
+      loginBtn.setAttribute('aria-label', 'Log in');
+    }
+  }
+
+  function setLoginStep(step) {
+    loginStep = step;
+    loginStepPhone.hidden = step !== 'phone';
+    loginStepCode.hidden = step !== 'code';
+    loginStepAccount.hidden = step !== 'account';
+    if (step === 'phone') {
+      loginTitle.textContent = 'Log in';
+      loginLead.textContent = 'We will text you a 6 digit code.';
+    } else if (step === 'code') {
+      loginTitle.textContent = 'Enter the code';
+      loginLead.textContent = 'We sent a 6 digit code to ' + maskPhone(loginPhoneValue) + '.';
+    } else {
+      loginTitle.textContent = 'Your account';
+      loginLead.textContent = 'You are logged in on this device.';
+      accountPhone.textContent = maskPhone(auth.user.phone);
+    }
+    loginMsg.textContent = '';
+    loginMsg.classList.remove('error');
+  }
+
+  function openLogin() {
+    if (loginDialog.open) return;
+    if (typeof loginDialog.showModal === 'function') loginDialog.showModal();
+    else loginDialog.setAttribute('open', '');
+    if (auth.user) {
+      setLoginStep('account');
+      logoutBtn.focus();
+    } else {
+      setLoginStep('phone');
+      loginPhone.value = loginPhoneValue;
+      loginPhone.focus();
+    }
+  }
+
+  function closeLogin() {
+    if (typeof loginDialog.close === 'function' && loginDialog.open) loginDialog.close();
+    else loginDialog.removeAttribute('open');
+  }
+
+  async function requestCode() {
+    var phone = loginPhone.value.replace(/\D/g, '');
+    loginMsg.classList.remove('error');
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      loginMsg.textContent = 'Enter a 10 digit mobile number.';
+      loginMsg.classList.add('error');
+      return;
+    }
+    loginBusy = true;
+    loginSendBtn.disabled = true;
+    loginMsg.textContent = 'Sending code\u2026';
+    try {
+      var data = await api('/api/auth/otp', { method: 'POST', body: { phone: phone } });
+      loginPhoneValue = phone;
+      loginCode.value = '';
+      loginHint.textContent = '';
+      if (data.devCode) {
+        loginHint.textContent = 'Dev mode: SMS is not set up. Your code is ' + data.devCode + '.';
+        loginCode.value = data.devCode;
+      }
+      setLoginStep('code');
+      loginLead.textContent = 'We sent a 6 digit code to ' + maskPhone(loginPhoneValue) + '.';
+      loginHint.textContent = data.devCode ? 'Dev mode: SMS is not set up. Your code is ' + data.devCode + '.' : '';
+      loginCode.focus();
+    } catch (err) {
+      loginMsg.textContent = err.message;
+      loginMsg.classList.add('error');
+    } finally {
+      loginBusy = false;
+      loginSendBtn.disabled = false;
+    }
+  }
+
+  async function verifyCode() {
+    var code = loginCode.value.replace(/\D/g, '');
+    loginMsg.classList.remove('error');
+    if (code.length !== 6) {
+      loginMsg.textContent = 'Enter the 6 digit code.';
+      loginMsg.classList.add('error');
+      return;
+    }
+    loginBusy = true;
+    loginVerifyBtn.disabled = true;
+    loginMsg.textContent = 'Checking code\u2026';
+    try {
+      var data = await api('/api/auth/verify', { method: 'POST', body: { phone: loginPhoneValue, code: code } });
+      auth.user = data.user;
+      loginPhone.value = '';
+      loginPhoneValue = '';
+      updateLoginButton();
+      closeLogin();
+      if (pendingReview) {
+        pendingReview = false;
+        submitReview();
+      }
+    } catch (err) {
+      loginMsg.textContent = err.message;
+      loginMsg.classList.add('error');
+    } finally {
+      loginBusy = false;
+      loginVerifyBtn.disabled = false;
+    }
+  }
+
+  async function doLogout() {
+    loginMsg.classList.remove('error');
+    loginMsg.textContent = 'Logging out\u2026';
+    try {
+      await api('/api/auth/logout', { method: 'POST' });
+      auth.user = null;
+      updateLoginButton();
+      closeLogin();
+    } catch (err) {
+      loginMsg.textContent = err.message;
+      loginMsg.classList.add('error');
+    }
+  }
+
+  loginBtn.addEventListener('click', openLogin);
+  document.getElementById('loginClose').addEventListener('click', closeLogin);
+  loginDialog.addEventListener('click', function (e) {
+    if (e.target === loginDialog) closeLogin();
+  });
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (loginBusy) return;
+    if (loginStep === 'phone') requestCode();
+    else if (loginStep === 'code') verifyCode();
+  });
+  loginResendBtn.addEventListener('click', function () {
+    if (loginBusy) return;
+    loginPhone.value = loginPhoneValue;
+    requestCode();
+  });
+  logoutBtn.addEventListener('click', doLogout);
+
+  api('/api/auth/me').then(function (data) {
+    auth.user = data.user || null;
+    updateLoginButton();
+  }).catch(function () {
+    updateLoginButton();
   });
 
   /* Dost Genie link opens chat */
@@ -207,40 +495,110 @@
     chatInput.focus();
   });
 
-  /* App form */
+  /* ---------- App link form ---------- */
+
   var appForm = document.getElementById('appForm');
   var appMsg = document.getElementById('appMsg');
-  appForm.addEventListener('submit', function (e) {
+  var appBtn = appForm.querySelector('button[type="submit"]');
+
+  appForm.addEventListener('submit', async function (e) {
     e.preventDefault();
     var phone = document.getElementById('phone').value.replace(/\D/g, '');
     appMsg.classList.remove('error');
-    if (phone.length !== 10) {
+    if (!/^[6-9]\d{9}$/.test(phone)) {
       appMsg.textContent = 'Enter a 10 digit mobile number.';
       appMsg.classList.add('error');
       return;
     }
-    appMsg.textContent = 'Thanks! A link would go to +91 ' + phone + '. (Demo only, no SMS sent.)';
-    appForm.reset();
+    appBtn.disabled = true;
+    appMsg.textContent = 'Sending\u2026';
+    try {
+      var data = await api('/api/app-link', { method: 'POST', body: { phone: phone } });
+      if (data.dev) appMsg.textContent = 'Dev mode: SMS is not set up. The link request for ' + maskPhone(phone) + ' is saved.';
+      else appMsg.textContent = 'Sent. Check your messages at ' + maskPhone(phone) + '.';
+      appForm.reset();
+    } catch (err) {
+      appMsg.textContent = err.message;
+      appMsg.classList.add('error');
+    } finally {
+      appBtn.disabled = false;
+    }
   });
 
-  /* Review form */
+  /* ---------- Review form ---------- */
+
   var reviewForm = document.getElementById('reviewForm');
   var reviewMsg = document.getElementById('reviewMsg');
+  var reviewText = document.getElementById('reviewText');
+  var reviewBtn = reviewForm.querySelector('button[type="submit"]');
+  var submittingReview = false;
+
+  async function submitReview() {
+    var text = reviewText.value.trim();
+    reviewMsg.classList.remove('error');
+    if (text.length < 20) {
+      reviewMsg.textContent = 'Write at least 20 characters.';
+      reviewMsg.classList.add('error');
+      reviewText.focus();
+      return;
+    }
+    submittingReview = true;
+    reviewBtn.disabled = true;
+    reviewMsg.textContent = 'Posting\u2026';
+    try {
+      var data = await api('/api/reviews', { method: 'POST', body: { body: text } });
+      reviewMsg.textContent = data.status === 'pending' ? 'Thanks. Your review is waiting for approval.' : 'Thanks for sharing!';
+      reviewForm.reset();
+    } catch (err) {
+      if (err.status === 401) {
+        pendingReview = true;
+        reviewMsg.textContent = 'Log in to post your review. Your text is kept here.';
+        openLogin();
+      } else {
+        reviewMsg.textContent = err.message;
+        reviewMsg.classList.add('error');
+      }
+    } finally {
+      submittingReview = false;
+      reviewBtn.disabled = false;
+    }
+  }
+
   reviewForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    reviewMsg.classList.remove('error');
-    reviewMsg.textContent = 'Thanks for sharing! (Demo only, the review is not stored.)';
-    reviewForm.reset();
+    if (!submittingReview) submitReview();
   });
 
-  /* Dost AI chat */
+  /* ---------- Dost AI chat ---------- */
+
   var chatBtn = document.getElementById('chatBtn');
   var chatWidget = document.getElementById('chatWidget');
   var chatLog = document.getElementById('chatLog');
   var chatForm = document.getElementById('chatForm');
   var chatInput = document.getElementById('chatInput');
+  var chatSendBtn = chatForm.querySelector('button[type="submit"]');
+  var chatThread = null;
+  try { chatThread = JSON.parse(localStorage.getItem('wd_chat') || 'null'); } catch (e) { chatThread = null; }
+  var chatBusy = false;
 
-  function replyFor(text) {
+  function saveChatThread() {
+    try {
+      if (chatThread) localStorage.setItem('wd_chat', JSON.stringify(chatThread));
+      else localStorage.removeItem('wd_chat');
+    } catch (e) { /* storage blocked: the thread just lasts for this page view */ }
+  }
+
+  function appendChat(cls, text) {
+    var p = document.createElement('p');
+    p.className = cls;
+    p.textContent = text;
+    chatLog.appendChild(p);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return p;
+  }
+
+  /* Same short replies as the server fallback. Used only when the API cannot be reached. */
+  function localReplyFor(text) {
     var t = text.toLowerCase();
     if (t.indexOf('budget') !== -1 || t.indexOf('cost') !== -1 || t.indexOf('price') !== -1) {
       return 'As a simple rule, keep the venue at 25 to 30 percent of your total budget. Use the search box in the vendors section to compare starting prices.';
@@ -257,6 +615,63 @@
     return 'I can help with budgets, venues, makeup, photographers and timelines. Try asking "How much should a venue cost?"';
   }
 
+  async function ensureThread(forceNew) {
+    if (chatThread && chatThread.threadId && !forceNew) return chatThread;
+    var data = await api('/api/chat/threads', { method: 'POST' });
+    chatThread = { threadId: data.threadId, guestToken: data.guestToken || '' };
+    saveChatThread();
+    return chatThread;
+  }
+
+  async function postChat(thread, text) {
+    var headers = thread.guestToken ? { 'X-Guest-Token': thread.guestToken } : {};
+    return api('/api/chat/threads/' + thread.threadId + '/messages', {
+      method: 'POST',
+      headers: headers,
+      body: { message: text }
+    });
+  }
+
+  async function sendChat(text) {
+    appendChat('user', text);
+    var pending = appendChat('bot', '\u2026');
+    chatInput.value = '';
+    chatBusy = true;
+    chatInput.disabled = true;
+    chatSendBtn.disabled = true;
+    try {
+      var thread = await ensureThread(false);
+      var data;
+      try {
+        data = await postChat(thread, text);
+      } catch (err) {
+        if (err.status === 404 || err.status === 403) {
+          /* Old thread from another browser or a cleared database: start a new chat once. */
+          chatThread = null;
+          saveChatThread();
+          thread = await ensureThread(true);
+          data = await postChat(thread, text);
+        } else {
+          throw err;
+        }
+      }
+      pending.textContent = data.reply;
+    } catch (err) {
+      if (err.code === 'NETWORK') {
+        pending.textContent = localReplyFor(text);
+      } else {
+        pending.textContent = err.message || 'Dost AI is not available right now. Try again.';
+        pending.classList.add('error');
+      }
+    } finally {
+      chatBusy = false;
+      chatInput.disabled = false;
+      chatSendBtn.disabled = false;
+      chatInput.focus();
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+  }
+
   chatBtn.addEventListener('click', function () {
     chatWidget.hidden = !chatWidget.hidden;
     if (!chatWidget.hidden) chatInput.focus();
@@ -268,18 +683,9 @@
   chatForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = chatInput.value.trim();
-    if (!text) return;
-    var user = document.createElement('p');
-    user.className = 'user';
-    user.textContent = text;
-    chatLog.appendChild(user);
-    var bot = document.createElement('p');
-    bot.className = 'bot';
-    bot.textContent = replyFor(text);
-    chatLog.appendChild(bot);
-    chatInput.value = '';
-    chatLog.scrollTop = chatLog.scrollHeight;
+    if (!text || chatBusy) return;
+    sendChat(text);
   });
 
-  renderVendors();
+  fetchVendors();
 })();
