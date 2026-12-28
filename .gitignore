@@ -1,4 +1,0 @@
-# REA raw capture (contains session tokens; local only)
-rea-evidence/capture-normalized.json
-rea-evidence/*stderr.txt
-*.log
