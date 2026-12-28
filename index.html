@@ -3,87 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WeddingDost — India's Friendly Wedding Planning Platform</title>
-  <meta name="description" content="Find the best wedding venues, photographers, makeup artists and decorators across India. Real reviews, honest prices and a free planning checklist." />
+  <title>WeddingDost — Find wedding vendors you can trust</title>
+  <meta name="description" content="Search verified wedding venues, photographers, makeup artists and decorators across India. Compare prices and read reviews from real couples." />
+  <link rel="stylesheet" href="font.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- ICON SPRITE -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-flower" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="4" fill="currentColor"/>
+        <path d="M16 12c-2.5-4-1-8 0-9.5 1 1.5 2.5 5.5 0 9.5zM16 20c2.5 4 1 8 0 9.5-1-1.5-2.5-5.5 0-9.5zM12 16c-4-2.5-8-1-9.5 0 1.5 1 5.5 2.5 9.5 0zM20 16c4-2.5 8-1 9.5 0-1.5 1-5.5 2.5-9.5 0zM13.2 13.2C10.4 9.5 10.5 5.6 11.3 4c1 1.3 3 4.8 1.9 9.2zM18.8 18.8c2.8 3.7 2.7 7.6 1.9 9.2-1-1.3-3-4.8-1.9-9.2zM18.8 13.2c3.7-2.8 7.6-2.7 9.2-1.9-1.3 1-4.8 3-9.2 1.9zM13.2 18.8c-3.7 2.8-7.6 2.7-9.2 1.9 1.3-1 4.8-3 9.2-1.9z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 2.5l2 6.3 6.5 1.7-6.5 1.7-2 6.3-2-6.3L3.5 10.5 10 8.8z" fill="currentColor"/>
+        <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-venue" viewBox="0 0 24 24">
+        <path d="M3 21V10l9-6 9 6v11M8 21v-7h8v7M3 21h18M12 8.5v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="13.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M8 7l1.6-3h4.8L16 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-makeup" viewBox="0 0 24 24">
+        <path d="M8 21h7v-8.5H8zM9.5 12.5V6l4-2.5v9M19 11l1.5 6.5a1.8 1.8 0 01-3.5 0L18.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-decor" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+        <path d="M12 9.6C10 6.6 10.8 3.4 12 2c1.2 1.4 2 4.6 0 7.6zM12 14.4c2 3 1.2 6.2 0 7.6-1.2-1.4-2-4.6 0-7.6zM9.6 12c-3-2-6.2-1.2-7.6 0 1.4 1.2 4.6 2 7.6 0zM14.4 12c3 2 6.2 1.2 7.6 0-1.4-1.2-4.6-2-7.6 0z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      </symbol>
+      <symbol id="i-invite" viewBox="0 0 24 24">
+        <rect x="3" y="5.5" width="18" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M3.5 6.5L12 13l8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-mehndi" viewBox="0 0 24 24">
+        <path d="M12 21.5c-4.5-3-7.5-7.2-7.5-11.5a7.5 7.5 0 0115 0c0 3.2-2 5.4-4.2 5.4-2 0-3.3-1.8-3.3-3.8 0-1.6.8-2.8 2-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="16.5" cy="7" r="1.1" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <header class="site-header" id="top">
-    <div class="topbar">
-      <p>Free planning checklist for every new couple &middot; <a href="#app">Get the app</a></p>
-    </div>
     <div class="nav-wrap">
       <a class="brand" href="#top" aria-label="WeddingDost home">
-        <span class="brand-mark" aria-hidden="true">W&#9825;</span>
-        <span class="brand-name">Wedding<em>Dost</em></span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#i-flower"/></svg></span>
+        <span class="brand-name">Wedding<strong>Dost</strong></span>
       </a>
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
         <span></span><span></span><span></span>
       </button>
       <nav class="main-nav" id="mainNav" aria-label="Main">
         <a href="#venues">Venues</a>
         <a href="#vendors">Vendors</a>
-        <a href="#photos">Photos</a>
+        <a href="#services">Dost Services</a>
         <a href="#stories">Real Weddings</a>
-        <a href="#blogs">Blog</a>
-        <a href="#app">E-Invites</a>
-        <a href="#genie">Dost Genie</a>
+        <a href="#ideas">Ideas</a>
       </nav>
       <div class="nav-actions">
-        <button class="icon-btn" id="searchBtn" aria-label="Search">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <button class="icon-btn" id="searchBtn" aria-label="Search vendors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </button>
-        <a class="write-link" href="#review">Write A Review</a>
-        <button class="btn btn-ghost" id="loginBtn">Log In</button>
+        <a class="write-link" href="#review">Write a review</a>
+        <button class="btn btn-ink btn-sm" id="loginBtn">Log in</button>
       </div>
     </div>
   </header>
 
-  <dialog class="search-dialog" id="searchDialog" aria-label="Search vendors">
-    <form method="dialog" class="search-box">
-      <label for="globalSearch">Search vendors, venues and cities</label>
-      <div class="search-row">
-        <input id="globalSearch" type="search" placeholder="Try &quot;banquet hall in Jaipur&quot;" />
-        <button class="btn btn-primary" value="search" id="globalSearchGo">Search</button>
-      </div>
-      <div class="search-chips">
-        <button type="button" data-q="Photographer">Photographer</button>
-        <button type="button" data-q="Makeup">Makeup</button>
-        <button type="button" data-q="Banquet">Banquet</button>
-        <button type="button" data-q="Jaipur">Jaipur</button>
-        <button type="button" data-q="Mumbai">Mumbai</button>
-      </div>
-      <button class="dialog-close" value="cancel" aria-label="Close search">&times;</button>
-    </form>
-  </dialog>
-
   <main id="main">
     <!-- HERO -->
-    <section class="hero">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="hero-content">
-        <p class="eyebrow">India's friendly wedding planning platform</p>
-        <h1>Your Wedding, <span>Your Way</span></h1>
-        <p class="hero-sub">Find the best wedding vendors with thousands of trusted reviews.</p>
-        <form class="hero-search" id="heroSearch">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <h1 id="heroTitle">Your wedding,<br /><span class="hl">without the panic.</span></h1>
+        <p class="hero-sub">Search verified venues, photographers, makeup artists and decorators across India. Compare real prices and read reviews from couples like you.</p>
+
+        <form class="hero-search" id="heroSearch" aria-label="Find wedding vendors">
           <div class="field">
-            <label for="vendorType">Vendor type</label>
+            <label for="vendorType">I need</label>
             <select id="vendorType">
-              <option value="">Select vendor type</option>
+              <option value="">Any vendor</option>
               <option value="Venues">Venues</option>
               <option value="Photographers">Photographers</option>
-              <option value="Makeup">Makeup Artists</option>
+              <option value="Makeup">Makeup artists</option>
               <option value="Decorators">Decorators</option>
               <option value="Invitations">Invitations</option>
-              <option value="Mehndi">Mehndi Artists</option>
+              <option value="Mehndi">Mehndi artists</option>
             </select>
           </div>
           <div class="field">
-            <label for="citySelect">City</label>
+            <label for="citySelect">In city</label>
             <select id="citySelect">
-              <option value="">Select city</option>
+              <option value="">All cities</option>
               <option>Delhi NCR</option>
               <option>Mumbai</option>
               <option>Bengaluru</option>
@@ -93,246 +120,286 @@
               <option>Lucknow</option>
             </select>
           </div>
-          <button class="btn btn-primary" type="submit">Get Started</button>
+          <button class="btn btn-primary" type="submit">Find vendors</button>
         </form>
-        <div class="hero-links">
-          <span>Popular searches:</span>
-          <a href="#vendors" data-filter="Venues">Wedding Venues</a>
-          <a href="#vendors" data-filter="Photographers">Wedding Photographers</a>
-          <a href="#vendors" data-filter="Makeup">Bridal Makeup Artists</a>
-          <a href="#vendors" data-filter="Invitations">Wedding Cards</a>
-        </div>
+
+        <p class="popular">
+          <span>Popular:</span>
+          <a href="#vendors" data-filter="Venues">Wedding venues</a>
+          <a href="#vendors" data-filter="Photographers">Photographers</a>
+          <a href="#vendors" data-filter="Makeup">Bridal makeup</a>
+        </p>
       </div>
-      <p class="hero-credit">Featured decor by <strong>Phool Mandap Studio</strong></p>
+
+      <figure class="hero-art">
+        <div class="hero-frame">
+          <svg viewBox="0 0 600 620" role="img" aria-label="Illustration of a wedding mandap arch with marigold garlands">
+            <rect width="600" height="620" fill="#b3301a"/>
+            <circle cx="300" cy="290" r="200" fill="#f2a21b"/>
+            <circle cx="300" cy="290" r="152" fill="#f6ecd9"/>
+            <path d="M148 560V300a152 152 0 01304 0v260z" fill="#1f5a45"/>
+            <path d="M190 560V310a110 110 0 01220 0v250z" fill="#f6ecd9"/>
+            <circle cx="300" cy="300" r="64" fill="#cf3a1c"/>
+            <circle cx="300" cy="300" r="34" fill="#f2a21b"/>
+            <path d="M214 560V320M386 560V320" stroke="#1f1410" stroke-width="10" stroke-linecap="round"/>
+            <path d="M180 320h240" stroke="#1f1410" stroke-width="12" stroke-linecap="round"/>
+            <!-- marigold garlands: bead rows -->
+            <path d="M110 560C110 250 200 96 300 96s190 154 190 464" fill="none" stroke="#f2a21b" stroke-width="20" stroke-linecap="round" stroke-dasharray="0.1 30"/>
+            <path d="M150 560C150 292 214 150 300 150s150 142 150 410" fill="none" stroke="#d9b25c" stroke-width="14" stroke-linecap="round" stroke-dasharray="0.1 26"/>
+            <!-- hanging strands -->
+            <g stroke="#f2a21b" stroke-width="11" stroke-linecap="round" fill="none">
+              <path d="M236 348v66" stroke-dasharray="0.1 22"/>
+              <path d="M268 330v96" stroke-dasharray="0.1 22"/>
+              <path d="M300 322v108" stroke-dasharray="0.1 22"/>
+              <path d="M332 330v96" stroke-dasharray="0.1 22"/>
+              <path d="M364 348v66" stroke-dasharray="0.1 22"/>
+            </g>
+            <!-- base band -->
+            <path d="M84 560h432" stroke="#f2a21b" stroke-width="20" stroke-linecap="round" stroke-dasharray="0.1 30"/>
+            <rect y="572" width="600" height="48" fill="#1f1410"/>
+            <!-- corner dots -->
+            <g fill="#f6ecd9">
+              <circle cx="56" cy="56" r="7"/><circle cx="80" cy="56" r="7"/><circle cx="56" cy="80" r="7"/>
+              <circle cx="544" cy="56" r="7"/><circle cx="520" cy="56" r="7"/><circle cx="544" cy="80" r="7"/>
+            </g>
+          </svg>
+        </div>
+        <figcaption>Marigold mandap by <strong>Phool Mandap Studio</strong>, Jaipur</figcaption>
+      </figure>
     </section>
 
-    <!-- STATS -->
-    <section class="stats" aria-label="WeddingDost in numbers">
-      <div><strong>50,000+</strong><span>Verified vendors</span></div>
-      <div><strong>2 lakh+</strong><span>Trusted reviews</span></div>
-      <div><strong>500+</strong><span>Cities across India</span></div>
-      <div><strong>4.8/5</strong><span>Couple rating</span></div>
+    <!-- STATS BAND -->
+    <section class="band" aria-label="WeddingDost in numbers">
+      <dl class="stats">
+        <div><dt>Verified vendors</dt><dd>50,000+</dd></div>
+        <div><dt>Trusted reviews</dt><dd>2 lakh+</dd></div>
+        <div><dt>Cities across India</dt><dd>500+</dd></div>
+        <div><dt>Average couple rating</dt><dd>4.8<span>/5</span></dd></div>
+      </dl>
     </section>
 
     <!-- VENUE SEARCHES -->
-    <section class="section" id="venues">
+    <section class="section" id="venues" aria-labelledby="venuesTitle">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Where to celebrate</p>
-          <h2>Popular Venue Searches</h2>
-        </div>
-        <a class="text-link" href="#vendors" data-filter="Venues">View all venues &rarr;</a>
+        <h2 id="venuesTitle">Where will it happen?</h2>
+        <a class="text-link" href="#vendors" data-filter="Venues">See all venues</a>
       </div>
       <div class="venue-grid">
-        <article class="venue-card art-1">
-          <div class="art" aria-hidden="true"><span class="art-icon">&#127976;</span></div>
-          <div class="venue-body">
-            <h3>4 Star &amp; Above Hotels</h3>
-            <p><a href="#vendors" data-filter="Venues" data-city="Delhi NCR">Delhi NCR</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Mumbai">Mumbai</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Jaipur">Jaipur</a></p>
+        <article class="venue-tile vt-a">
+          <div class="vt-art" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><use href="#i-venue"/></svg>
+          </div>
+          <div class="vt-body">
+            <h3>4 star and above hotels</h3>
+            <p><a href="#vendors" data-filter="Venues" data-city="Delhi NCR">Delhi NCR</a> <a href="#vendors" data-filter="Venues" data-city="Mumbai">Mumbai</a> <a href="#vendors" data-filter="Venues" data-city="Jaipur">Jaipur</a></p>
           </div>
         </article>
-        <article class="venue-card art-2">
-          <div class="art" aria-hidden="true"><span class="art-icon">&#127864;</span></div>
-          <div class="venue-body">
-            <h3>Banquet Halls</h3>
-            <p><a href="#vendors" data-filter="Venues" data-city="Delhi NCR">Delhi NCR</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Pune">Pune</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Lucknow">Lucknow</a></p>
+        <article class="venue-tile vt-b">
+          <div class="vt-art" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><use href="#i-venue"/></svg>
+          </div>
+          <div class="vt-body">
+            <h3>Banquet halls</h3>
+            <p><a href="#vendors" data-filter="Venues" data-city="Delhi NCR">Delhi NCR</a> <a href="#vendors" data-filter="Venues" data-city="Pune">Pune</a> <a href="#vendors" data-filter="Venues" data-city="Lucknow">Lucknow</a></p>
           </div>
         </article>
-        <article class="venue-card art-3">
-          <div class="art" aria-hidden="true"><span class="art-icon">&#127793;</span></div>
-          <div class="venue-body">
-            <h3>Marriage Garden / Lawns</h3>
-            <p><a href="#vendors" data-filter="Venues" data-city="Jaipur">Jaipur</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Hyderabad">Hyderabad</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Pune">Pune</a></p>
+        <article class="venue-tile vt-c">
+          <div class="vt-art" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><use href="#i-decor"/></svg>
+          </div>
+          <div class="vt-body">
+            <h3>Marriage gardens and lawns</h3>
+            <p><a href="#vendors" data-filter="Venues" data-city="Jaipur">Jaipur</a> <a href="#vendors" data-filter="Venues" data-city="Hyderabad">Hyderabad</a> <a href="#vendors" data-filter="Venues" data-city="Pune">Pune</a></p>
           </div>
         </article>
-        <article class="venue-card art-4">
-          <div class="art" aria-hidden="true"><span class="art-icon">&#9992;</span></div>
-          <div class="venue-body">
-            <h3>Destination Wedding Venues</h3>
-            <p><a href="#vendors" data-filter="Venues" data-city="Jaipur">Jaipur</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Hyderabad">Hyderabad</a> &middot; <a href="#vendors" data-filter="Venues" data-city="Mumbai">Mumbai</a></p>
+        <article class="venue-tile vt-d">
+          <div class="vt-art" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><use href="#i-spark"/></svg>
+          </div>
+          <div class="vt-body">
+            <h3>Destination wedding venues</h3>
+            <p><a href="#vendors" data-filter="Venues" data-city="Jaipur">Jaipur</a> <a href="#vendors" data-filter="Venues" data-city="Hyderabad">Hyderabad</a> <a href="#vendors" data-filter="Venues" data-city="Mumbai">Mumbai</a></p>
           </div>
         </article>
-      </div>
-    </section>
-
-    <!-- SERVICES -->
-    <section class="section services" id="genie">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">WeddingDost in-house</p>
-          <h2>Dost Services</h2>
-        </div>
-      </div>
-      <div class="service-grid">
-        <article class="service-card">
-          <span class="service-icon" aria-hidden="true">&#128132;</span>
-          <h3>Dost At Home</h3>
-          <p>Family makeup artists at your doorstep, for every function.</p>
-          <a href="#vendors" data-filter="Makeup">Know more &rarr;</a>
-        </article>
-        <article class="service-card">
-          <span class="service-icon" aria-hidden="true">&#129497;</span>
-          <h3>Dost Genie</h3>
-          <p>Plan your dream wedding inside your budget with real price data.</p>
-          <a href="#vendors">Know more &rarr;</a>
-        </article>
-        <article class="service-card">
-          <span class="service-icon" aria-hidden="true">&#128273;</span>
-          <h3>Venue Booking Service</h3>
-          <p>Best price guaranteed on shortlisted venues near you.</p>
-          <a href="#vendors" data-filter="Venues">Know more &rarr;</a>
-        </article>
-      </div>
-    </section>
-
-    <!-- CATEGORIES -->
-    <section class="section" id="categories">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Everything you need</p>
-          <h2>Wedding Categories</h2>
-        </div>
-        <a class="text-link" href="#vendors">View all categories &rarr;</a>
-      </div>
-      <div class="cat-grid">
-        <button class="cat-card cat-1" data-filter="Venues"><span class="cat-icon" aria-hidden="true">&#127917;</span><strong>Venues</strong><small>Banquet halls, lawns, resorts, hotels</small></button>
-        <button class="cat-card cat-2" data-filter="Photographers"><span class="cat-icon" aria-hidden="true">&#128247;</span><strong>Photographers</strong><small>Candid, traditional, content creators</small></button>
-        <button class="cat-card cat-3" data-filter="Makeup"><span class="cat-icon" aria-hidden="true">&#128139;</span><strong>Makeup</strong><small>Bridal makeup and family makeup</small></button>
-        <button class="cat-card cat-4" data-filter="Decorators"><span class="cat-icon" aria-hidden="true">&#127800;</span><strong>Planning &amp; Decor</strong><small>Wedding planners and decorators</small></button>
-        <button class="cat-card cat-5" data-filter="Invitations"><span class="cat-icon" aria-hidden="true">&#9993;</span><strong>Invitations</strong><small>Cards, e-invites and save the dates</small></button>
-        <button class="cat-card cat-6" data-filter="Mehndi"><span class="cat-icon" aria-hidden="true">&#129333;</span><strong>Mehndi</strong><small>Bridal and guest mehendi artists</small></button>
       </div>
     </section>
 
     <!-- FEATURED VENDORS -->
-    <section class="section vendors" id="vendors">
+    <section class="section vendors" id="vendors" aria-labelledby="vendorsTitle">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Handpicked for you</p>
-          <h2>Featured Vendors</h2>
-        </div>
+        <h2 id="vendorsTitle">Booked and loved this week</h2>
+        <p class="section-note">Prices are starting prices shared by each vendor.</p>
       </div>
+
       <div class="vendor-tools">
-        <div class="filter-chips" role="tablist" aria-label="Filter vendors by category">
-          <button class="chip is-active" data-filter="">All</button>
-          <button class="chip" data-filter="Venues">Venues</button>
-          <button class="chip" data-filter="Photographers">Photographers</button>
-          <button class="chip" data-filter="Makeup">Makeup</button>
-          <button class="chip" data-filter="Decorators">Decorators</button>
-          <button class="chip" data-filter="Invitations">Invitations</button>
-          <button class="chip" data-filter="Mehndi">Mehndi</button>
+        <div class="filter-tabs" role="tablist" aria-label="Filter vendors by category">
+          <button class="chip is-active" role="tab" aria-selected="true" data-filter="">All</button>
+          <button class="chip" role="tab" aria-selected="false" data-filter="Venues">Venues</button>
+          <button class="chip" role="tab" aria-selected="false" data-filter="Photographers">Photographers</button>
+          <button class="chip" role="tab" aria-selected="false" data-filter="Makeup">Makeup</button>
+          <button class="chip" role="tab" aria-selected="false" data-filter="Decorators">Decorators</button>
+          <button class="chip" role="tab" aria-selected="false" data-filter="Invitations">Invitations</button>
+          <button class="chip" role="tab" aria-selected="false" data-filter="Mehndi">Mehndi</button>
         </div>
         <label class="vendor-search">
-          <span class="sr-only">Search vendors</span>
-          <input type="search" id="vendorQuery" placeholder="Search by name, city or price" />
+          <span class="sr-only">Search vendors by name, city or price</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="vendorQuery" placeholder="Search name, city or price" />
         </label>
       </div>
       <p class="result-count" id="resultCount" aria-live="polite"></p>
       <div class="vendor-grid" id="vendorGrid"></div>
-      <p class="empty" id="emptyState" hidden>No vendors match your search. Try another category or city.</p>
+      <p class="empty" id="emptyState" hidden>No vendors match your search. Try another category, city or price.</p>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="services" id="services" aria-labelledby="servicesTitle">
+      <div class="section-inner">
+        <div class="section-head light">
+          <h2 id="servicesTitle">Dost does the hard parts</h2>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-makeup"/></svg></span>
+            <h3>Dost At Home</h3>
+            <p>Family makeup artists at your doorstep, for every function.</p>
+            <a href="#vendors" data-filter="Makeup">See makeup artists</a>
+          </article>
+          <article class="service-card">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-spark"/></svg></span>
+            <h3>Dost Genie</h3>
+            <p>Plan your dream wedding inside your budget with real price data.</p>
+            <a href="#chatBtn" id="genieLink">Ask Dost AI</a>
+          </article>
+          <article class="service-card">
+            <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-venue"/></svg></span>
+            <h3>Venue booking service</h3>
+            <p>Best price guaranteed on shortlisted venues near you.</p>
+            <a href="#vendors" data-filter="Venues">See venues</a>
+          </article>
+        </div>
+      </div>
     </section>
 
     <!-- REAL WEDDINGS -->
-    <section class="section" id="stories">
+    <section class="section" id="stories" aria-labelledby="storiesTitle">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Inspiration</p>
-          <h2>Real Wedding Stories</h2>
-        </div>
-        <a class="text-link" href="#stories">View all stories &rarr;</a>
+        <h2 id="storiesTitle">Real weddings</h2>
+        <a class="text-link" href="#stories">All stories</a>
       </div>
       <div class="story-grid">
-        <article class="story-card">
-          <div class="story-art story-1" aria-hidden="true"><span>&#127872;</span></div>
+        <article class="story-lead">
+          <div class="story-art sa-1" aria-hidden="true">
+            <svg viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice">
+              <rect width="600" height="360" fill="#1f5a45"/>
+              <circle cx="430" cy="120" r="150" fill="#f2a21b"/>
+              <path d="M0 360V250c60-70 160-70 220 0v110z" fill="#b3301a"/>
+              <path d="M330 360V210l90-80 90 80v150z" fill="#f6ecd9"/>
+              <path d="M382 360V250a38 38 0 0176 0v110z" fill="#1f1410"/>
+              <path d="M40 90h200" stroke="#f2a21b" stroke-width="18" stroke-linecap="round" stroke-dasharray="0.1 26"/>
+              <path d="M70 140h140" stroke="#f6ecd9" stroke-width="12" stroke-linecap="round" stroke-dasharray="0.1 24"/>
+            </svg>
+          </div>
           <div class="story-body">
+            <p class="story-meta">Jaipur <span>December 2026</span></p>
             <h3>Meera &amp; Arjun</h3>
-            <p>A palace wedding in Jaipur with 200 guests, marigold mandap and a sunset pheras.</p>
-            <span class="tag">Jaipur &middot; Dec 2026</span>
+            <p>A palace wedding with 200 guests, a marigold mandap and pheras at sunset.</p>
           </div>
         </article>
-        <article class="story-card">
-          <div class="story-art story-2" aria-hidden="true"><span>&#127749;</span></div>
-          <div class="story-body">
-            <h3>Sana &amp; Kabir</h3>
-            <p>A beachside nikah in Goa with sea-facing decor and a candlelit dinner.</p>
-            <span class="tag">Goa &middot; Nov 2026</span>
-          </div>
-        </article>
-        <article class="story-card">
-          <div class="story-art story-3" aria-hidden="true"><span>&#127775;</span></div>
-          <div class="story-body">
-            <h3>Ananya &amp; Rohan</h3>
-            <p>An intimate courtyard haldi and a farmhouse reception in Delhi NCR.</p>
-            <span class="tag">Delhi NCR &middot; Oct 2026</span>
-          </div>
-        </article>
+        <div class="story-side">
+          <article class="story-row">
+            <div class="story-art sa-2" aria-hidden="true">
+              <svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid slice">
+                <rect width="240" height="200" fill="#f2a21b"/>
+                <circle cx="170" cy="60" r="58" fill="#f6ecd9"/>
+                <path d="M0 200c40-70 110-70 150 0z" fill="#1f1410"/>
+                <path d="M30 50h180" stroke="#b3301a" stroke-width="12" stroke-linecap="round" stroke-dasharray="0.1 22"/>
+              </svg>
+            </div>
+            <div>
+              <p class="story-meta">Goa <span>November 2026</span></p>
+              <h3>Sana &amp; Kabir</h3>
+              <p>A beachside nikah with sea-facing decor and a candlelit dinner.</p>
+            </div>
+          </article>
+          <article class="story-row">
+            <div class="story-art sa-3" aria-hidden="true">
+              <svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid slice">
+                <rect width="240" height="200" fill="#d9b25c"/>
+                <circle cx="70" cy="70" r="62" fill="#b3301a"/>
+                <path d="M120 200V90l60-46 60 46v110z" fill="#1f1410"/>
+                <path d="M150 200v-62a30 30 0 0160 0v62z" fill="#f6ecd9"/>
+              </svg>
+            </div>
+            <div>
+              <p class="story-meta">Delhi NCR <span>October 2026</span></p>
+              <h3>Ananya &amp; Rohan</h3>
+              <p>An intimate courtyard haldi and a farmhouse reception.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- BLOGS -->
-    <section class="section" id="blogs">
+    <!-- BLOG -->
+    <section class="section" id="ideas" aria-labelledby="ideasTitle">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Ideas and tips</p>
-          <h2>Latest Blogs</h2>
-        </div>
-        <a class="text-link" href="#blogs">Visit the blog &rarr;</a>
+        <h2 id="ideasTitle">The Wedding Dispatch</h2>
+        <a class="text-link" href="#ideas">Visit the blog</a>
       </div>
-      <div class="blog-grid">
-        <article class="blog-card">
-          <div class="blog-art blog-1" aria-hidden="true"></div>
-          <h3>10 budget tricks every couple should know before booking a venue</h3>
-          <p>Ask these five questions about dates, guest count and inclusions before you pay a booking amount.</p>
-          <span>24 Dec 2026 &middot; 5 min read</span>
+      <div class="blog-list">
+        <article class="blog-row">
+          <p class="blog-date">24 Dec 2026 <span>5 min read</span></p>
+          <h3><a href="#ideas">10 budget tricks every couple should know before booking a venue</a></h3>
+          <p class="blog-desc">Ask these five questions about dates, guest count and inclusions before you pay a booking amount.</p>
+          <span class="blog-art ba-1" aria-hidden="true"></span>
         </article>
-        <article class="blog-card">
-          <div class="blog-art blog-2" aria-hidden="true"></div>
-          <h3>Bridal lehenga trends we saw at real weddings this season</h3>
-          <p>Pastel tones, clean lines and family heirlooms are back on the mandap in 2026.</p>
-          <span>21 Dec 2026 &middot; 4 min read</span>
+        <article class="blog-row">
+          <p class="blog-date">21 Dec 2026 <span>4 min read</span></p>
+          <h3><a href="#ideas">Bridal lehenga trends we saw at real weddings this season</a></h3>
+          <p class="blog-desc">Pastel tones, clean lines and family heirlooms are back on the mandap in 2026.</p>
+          <span class="blog-art ba-2" aria-hidden="true"></span>
         </article>
-        <article class="blog-card">
-          <div class="blog-art blog-3" aria-hidden="true"></div>
-          <h3>The sangeet checklist: outfits, choreography and timelines</h3>
-          <p>A week-by-week plan so your sangeet practice never clashes with the rest of the wedding.</p>
-          <span>18 Dec 2026 &middot; 6 min read</span>
+        <article class="blog-row">
+          <p class="blog-date">18 Dec 2026 <span>6 min read</span></p>
+          <h3><a href="#ideas">The sangeet checklist: outfits, choreography and timelines</a></h3>
+          <p class="blog-desc">A week-by-week plan so your sangeet practice never clashes with the rest of the wedding.</p>
+          <span class="blog-art ba-3" aria-hidden="true"></span>
         </article>
       </div>
     </section>
 
     <!-- GALLERY -->
-    <section class="section" id="photos">
+    <section class="section" id="photos" aria-labelledby="photosTitle">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Photo gallery</p>
-          <h2>Gallery to Look For</h2>
-        </div>
+        <h2 id="photosTitle">Lookbook</h2>
+        <p class="section-note">Ideas couples are saving right now.</p>
       </div>
       <div class="gallery-grid">
-        <a href="#photos" class="gallery-tile g-1"><span>Bridal Lehenga</span></a>
-        <a href="#photos" class="gallery-tile g-2"><span>Outfits</span></a>
-        <a href="#photos" class="gallery-tile g-3"><span>Blouse Designs</span></a>
-        <a href="#photos" class="gallery-tile g-4"><span>Wedding Sarees</span></a>
-        <a href="#photos" class="gallery-tile g-5"><span>Mehndi Designs</span></a>
-        <a href="#photos" class="gallery-tile g-6"><span>Wedding Decor</span></a>
+        <a href="#photos" class="gallery-tile gt-a"><span>Bridal lehenga</span></a>
+        <a href="#photos" class="gallery-tile gt-b"><span>Outfits</span></a>
+        <a href="#photos" class="gallery-tile gt-c"><span>Blouse designs</span></a>
+        <a href="#photos" class="gallery-tile gt-d"><span>Wedding sarees</span></a>
+        <a href="#photos" class="gallery-tile gt-e"><span>Mehndi designs</span></a>
+        <a href="#photos" class="gallery-tile gt-f"><span>Wedding decor</span></a>
       </div>
     </section>
 
     <!-- APP -->
-    <section class="section app-banner" id="app">
+    <section class="app-band" id="app" aria-labelledby="appTitle">
       <div class="app-text">
-        <h2>Download the WeddingDost App Today!</h2>
+        <h2 id="appTitle">Plan from your pocket.</h2>
+        <p class="app-lead">Get the WeddingDost app and keep your shortlist, ideas and checklist in one place.</p>
         <ul class="app-points">
-          <li>Save wedding ideas</li>
-          <li>Shortlist vendors</li>
-          <li>Get a free wedding checklist</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Save wedding ideas</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Shortlist vendors</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Free wedding checklist</li>
         </ul>
-        <p class="app-note">You will receive an SMS with a link to download the app.</p>
+        <p class="app-note">Enter your number and we will text you the download link.</p>
         <form class="app-form" id="appForm">
-          <span class="cc">&#127470;&#127475; +91</span>
-          <label class="sr-only" for="phone">Mobile number</label>
-          <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter your mobile number" required />
-          <button class="btn btn-primary" type="submit">Download the App</button>
+          <label class="cc" for="phone">+91</label>
+          <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel-national" required />
+          <button class="btn btn-ink" type="submit">Send link</button>
         </form>
         <p class="form-msg" id="appMsg" role="status"></p>
       </div>
@@ -348,14 +415,14 @@
     </section>
 
     <!-- REVIEW -->
-    <section class="section review" id="review">
+    <section class="section review" id="review" aria-labelledby="reviewTitle">
       <div class="review-card">
-        <h2>Write a Review</h2>
-        <p>Just got married? Share your experience and help another couple plan better.</p>
+        <h2 id="reviewTitle">Just got married? Tell us how it went.</h2>
+        <p>Your review helps another couple plan with less worry.</p>
         <form id="reviewForm" class="review-form">
           <label class="sr-only" for="reviewText">Your review</label>
           <textarea id="reviewText" rows="3" placeholder="What helped you most during planning?" required></textarea>
-          <button class="btn btn-primary" type="submit">Post Review</button>
+          <button class="btn btn-primary" type="submit">Post review</button>
         </form>
         <p class="form-msg" id="reviewMsg" role="status"></p>
       </div>
@@ -365,46 +432,68 @@
   <footer class="site-footer">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand light" href="#top"><span class="brand-mark" aria-hidden="true">W&#9825;</span><span class="brand-name">Wedding<em>Dost</em></span></a>
-        <p>WeddingDost is an Indian wedding planning website and app. Find wedding vendors with prices and reviews, get outfit and decor ideas, and plan your whole wedding with a checklist in one place.</p>
-        <p class="contact"><strong>For users:</strong> hello@weddingdost.com</p>
-        <p class="contact"><strong>For vendors:</strong> partners@weddingdost.com</p>
+        <a class="brand light" href="#top">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#i-flower"/></svg></span>
+          <span class="brand-name">Wedding<strong>Dost</strong></span>
+        </a>
+        <p>An Indian wedding planning website and app. Find vendors with prices and reviews, get outfit and decor ideas, and plan your whole wedding in one place.</p>
+        <p class="contact"><span>For couples</span> hello@weddingdost.com</p>
+        <p class="contact"><span>For vendors</span> partners@weddingdost.com</p>
       </div>
       <div>
-        <h3>Start Planning</h3>
+        <h3>Start planning</h3>
         <a href="#vendors">Search by vendor</a>
         <a href="#venues">Search by city</a>
-        <a href="#app">Download our app</a>
-        <a href="#vendors">Top rated vendors</a>
+        <a href="#app">Download the app</a>
       </div>
       <div>
-        <h3>Wedding Ideas</h3>
-        <a href="#blogs">Wedding blog</a>
-        <a href="#photos">Inspiration gallery</a>
+        <h3>Wedding ideas</h3>
+        <a href="#ideas">The Dispatch blog</a>
+        <a href="#photos">Lookbook</a>
         <a href="#stories">Real weddings</a>
-        <a href="#review">Submit your wedding</a>
+        <a href="#review">Write a review</a>
       </div>
       <div>
         <h3>Company</h3>
         <a href="#top">About us</a>
-        <a href="#top">Careers</a>
         <a href="#top">Contact us</a>
-        <a href="#top">Terms &amp; privacy</a>
+        <a href="#top">Terms and privacy</a>
       </div>
     </div>
     <div class="footer-bottom">
       <span>&copy; 2026 WeddingDost</span>
-      <span>Made with &#9825; for Indian couples</span>
+      <span>Made for Indian couples</span>
     </div>
   </footer>
 
-  <!-- AI CHAT -->
-  <div class="chat-widget" id="chatWidget" hidden>
+  <!-- SEARCH DIALOG -->
+  <dialog class="search-dialog" id="searchDialog" aria-label="Search vendors">
+    <form method="dialog" class="search-box">
+      <label for="globalSearch">Search vendors, venues and cities</label>
+      <div class="search-row">
+        <input id="globalSearch" type="search" placeholder="Try “banquet hall in Jaipur”" />
+        <button class="btn btn-primary" value="search" id="globalSearchGo">Search</button>
+      </div>
+      <div class="search-chips">
+        <button type="button" data-q="Photographer">Photographer</button>
+        <button type="button" data-q="Makeup">Makeup</button>
+        <button type="button" data-q="Banquet">Banquet</button>
+        <button type="button" data-q="Jaipur">Jaipur</button>
+        <button type="button" data-q="Mumbai">Mumbai</button>
+      </div>
+      <button class="dialog-close" value="cancel" aria-label="Close search" type="button" id="dialogClose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <!-- CHAT -->
+  <div class="chat-widget" id="chatWidget" role="dialog" aria-label="Dost AI chat" hidden>
     <div class="chat-head">
-      <strong>Dost AI</strong>
-      <button id="chatClose" aria-label="Close chat">&times;</button>
+      <span class="chat-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg> Dost AI</span>
+      <button id="chatClose" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
-    <div class="chat-log" id="chatLog">
+    <div class="chat-log" id="chatLog" aria-live="polite">
       <p class="bot">Hi! I can help with venue budgets, vendor shortlists and timelines. Ask me something.</p>
     </div>
     <form class="chat-form" id="chatForm">
@@ -414,7 +503,7 @@
     </form>
   </div>
   <button class="chat-fab" id="chatBtn" aria-label="Open Dost AI chat">
-    <span aria-hidden="true">&#10022;</span> Dost AI
+    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg> Ask Dost AI
   </button>
 
   <script src="app.js"></script>
