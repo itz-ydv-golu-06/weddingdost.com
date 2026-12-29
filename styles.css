@@ -77,9 +77,11 @@ h1, h2, h3, p, dl, dd, figure, blockquote { margin: 0; }
   display: flex; align-items: center; gap: 26px; position: relative;
 }
 .brand {
+  display: inline-flex; align-items: center; gap: 9px;
   font-family: var(--serif); font-weight: 700; font-size: 27px; line-height: 1;
   letter-spacing: -0.01em; color: var(--maroon); text-decoration: none; flex-shrink: 0;
 }
+.brand-logo { height: 34px; width: auto; display: block; }
 .main-nav { display: flex; gap: 24px; margin: 0 auto; }
 .main-nav a {
   text-decoration: none; font-size: 13.5px; color: var(--ink-soft); font-weight: 500;
@@ -441,7 +443,8 @@ h1, h2, h3, p, dl, dd, figure, blockquote { margin: 0; }
   max-width: var(--max); margin: 0 auto; display: grid;
   grid-template-columns: 1.7fr 1fr 1fr 0.95fr 0.85fr; gap: 32px;
 }
-.footer-logo { font-family: var(--serif); font-weight: 600; font-size: 28px; color: #fff; text-decoration: none; }
+.footer-logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 600; font-size: 28px; color: #fff; text-decoration: none; }
+.footer-logo-img { height: 36px; width: auto; display: block; }
 .footer-tag { color: var(--gold); font-size: 12.5px; margin-top: 4px; }
 .footer-brand > p:not(.footer-tag) {
   font-size: 12.5px; line-height: 1.65; color: #b6adb1; margin-top: 12px; max-width: 34ch;
@@ -623,6 +626,7 @@ h1, h2, h3, p, dl, dd, figure, blockquote { margin: 0; }
 }
 @media (max-width: 500px) {
   .brand { font-size: 24px; }
+  .brand-logo { height: 30px; }
   .hero { min-height: 0; }
   .hero-actions .btn { flex: 1 1 160px; }
   .hero-search { grid-template-columns: 1fr; }
