@@ -7,114 +7,8 @@
 
   var IMG = '../assets/img/';
 
-  /* Venue list for the page. Prices are in rupees. */
-  var VENUES = [
-    {
-      name: 'Mogra Marriage Garden', type: 'Marriage Garden', city: 'Jaipur', state: 'Rajasthan', locality: 'Ajmer Road',
-      rating: 4.7, reviews: 124, plate: 1100, rental: 120000, capacity: 500, featured: 1, photos: 8,
-      features: ['Outdoor', 'Indoor', 'Lawn'], capacityText: 'Outdoor & indoor',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration'], img: 'venue-mogra.jpg'
-    },
-    {
-      name: 'Crystal Grand Banquets', type: 'Banquet Hall', city: 'Jaipur', state: 'Rajasthan', locality: 'Bani Park',
-      rating: 4.6, reviews: 98, plate: 900, rental: 85000, capacity: 800, featured: 2, photos: 8,
-      features: ['Indoor', 'AC Hall', 'Lawn'], capacityText: 'Indoor',
-      catering: ['In-house catering'], accommodation: [],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'venue-crystal.jpg'
-    },
-    {
-      name: 'Pink Petal Ballroom', type: 'Hotel', city: 'Jaipur', state: 'Rajasthan', locality: 'Tonk Road',
-      rating: 4.8, reviews: 211, plate: 1500, rental: 200000, capacity: 350, featured: 3, photos: 8,
-      features: ['Indoor', 'AC Hall', 'Poolside'], capacityText: 'Indoor, AC hall',
-      catering: ['In-house catering'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'insp-decor.jpg'
-    },
-    {
-      name: 'Heritage Palace Retreat', type: 'Palace', city: 'Jaipur', state: 'Rajasthan', locality: 'Amer Road',
-      rating: 4.9, reviews: 143, plate: 2200, rental: 350000, capacity: 300, featured: 4, photos: 8,
-      features: ['Indoor', 'Outdoor', 'Lawn', 'AC Hall'], capacityText: 'Indoor & outdoor',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'venue-heritage.jpg'
-    },
-    {
-      name: 'Chokhi Lawn Estates', type: 'Farmhouse', city: 'Jaipur', state: 'Rajasthan', locality: 'Ajmer Road',
-      rating: 4.5, reviews: 76, plate: 700, rental: 60000, capacity: 1000, featured: 5, photos: 8,
-      features: ['Outdoor', 'Lawn'], capacityText: 'Outdoor lawn',
-      catering: ['Outside catering allowed'], accommodation: [],
-      facilities: ['Parking', 'Bridal room', 'Decoration'], img: 'insp-mandap.jpg'
-    },
-    {
-      name: 'Samskara Resort', type: 'Resort', city: 'Jaipur', state: 'Rajasthan', locality: 'Amer Road',
-      rating: 4.7, reviews: 188, plate: 1300, rental: 180000, capacity: 450, featured: 6, photos: 8,
-      features: ['Indoor', 'Poolside', 'Lawn', 'AC Hall'], capacityText: 'Poolside & indoor',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'cat-venues.jpg'
-    },
-    {
-      name: 'Lakeview Luxury Resort', type: 'Resort', city: 'Udaipur', state: 'Rajasthan', locality: 'Lake Pichola',
-      rating: 4.9, reviews: 167, plate: 3000, rental: 450000, capacity: 600, featured: 7, photos: 12,
-      features: ['Poolside', 'Lawn', 'Outdoor', 'Indoor'], capacityText: 'Poolside & lawn',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'venue-lakeview.jpg'
-    },
-    {
-      name: 'Lakeside Estate', type: 'Resort', city: 'Udaipur', state: 'Rajasthan', locality: 'Lake Pichola',
-      rating: 4.8, reviews: 132, plate: 2600, rental: 380000, capacity: 500, featured: 8, photos: 10,
-      features: ['Outdoor', 'Lawn', 'Poolside'], capacityText: 'Outdoor & poolside',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'cat-venues.jpg'
-    },
-    {
-      name: 'Samskara Poolside Resort', type: 'Resort', city: 'Jaipur', state: 'Rajasthan', locality: 'Amer Road',
-      rating: 4.7, reviews: 188, plate: 1300, rental: 180000, capacity: 450, featured: 9, photos: 8,
-      features: ['Poolside', 'Lawn', 'Indoor'], capacityText: 'Poolside & indoor',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'venue-lakeview.jpg'
-    },
-    {
-      name: 'Mandap Grounds', type: 'Marriage Garden', city: 'Jodhpur', state: 'Rajasthan', locality: 'Ratanada',
-      rating: 4.3, reviews: 54, plate: 550, rental: 45000, capacity: 1200, featured: 10, photos: 6,
-      features: ['Outdoor', 'Lawn'], capacityText: 'Outdoor lawn',
-      catering: ['Outside catering allowed'], accommodation: [],
-      facilities: ['Parking', 'Bridal room', 'Decoration'], img: 'cat-decorators.jpg'
-    },
-    {
-      name: 'City Banquet Hall', type: 'Banquet Hall', city: 'Delhi NCR', state: 'Delhi', locality: '',
-      rating: 4.4, reviews: 67, plate: 600, rental: 70000, capacity: 500, featured: 11, photos: 7,
-      features: ['Indoor', 'AC Hall'], capacityText: 'Indoor, AC hall',
-      catering: ['In-house catering'], accommodation: [],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'cat-djs.jpg'
-    },
-    {
-      name: 'Beachside Mandap Resort', type: 'Destination Wedding Venue', city: 'Goa', state: 'Goa', locality: 'Candolim',
-      rating: 4.6, reviews: 89, plate: 2800, rental: 400000, capacity: 400, featured: 12, photos: 9,
-      features: ['Outdoor', 'Poolside', 'Lawn'], capacityText: 'Beachside & poolside',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'cat-decorators.jpg'
-    },
-    {
-      name: 'Sunset Shore Resort', type: 'Resort', city: 'Goa', state: 'Goa', locality: 'Anjuna',
-      rating: 4.5, reviews: 72, plate: 2400, rental: 320000, capacity: 300, featured: 13, photos: 8,
-      features: ['Outdoor', 'Poolside', 'Indoor'], capacityText: 'Poolside & indoor',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'cat-venues.jpg'
-    },
-    {
-      name: 'Khaas Courtyard Haveli', type: 'Destination Wedding Venue', city: 'Jodhpur', state: 'Rajasthan', locality: 'Old City',
-      rating: 4.8, reviews: 118, plate: 1900, rental: 280000, capacity: 250, featured: 14, photos: 10,
-      features: ['Outdoor', 'Indoor', 'AC Hall'], capacityText: 'Courtyard & indoor',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'venue-heritage.jpg'
-    },
-    {
-      name: 'Ajit Heritage Palace', type: 'Palace', city: 'Jodhpur', state: 'Rajasthan', locality: 'Old City',
-      rating: 4.7, reviews: 95, plate: 2500, rental: 320000, capacity: 350, featured: 15, photos: 8,
-      features: ['Indoor', 'Outdoor', 'Lawn', 'AC Hall'], capacityText: 'Indoor & outdoor',
-      catering: ['In-house catering', 'Outside catering allowed'], accommodation: ['Rooms available', 'Guest accommodation'],
-      facilities: ['Parking', 'Bridal room', 'Decoration', 'Alcohol allowed'], img: 'insp-decor.jpg'
-    }
-  ];
+  /* Venue list and details come from venue-data.js. */
+  var VENUES = window.WD_VENUES || [];
 
   /* Venue names for each collection row, in the PDF order. */
   var COLLECTIONS = {
@@ -328,7 +222,7 @@
           '<p class="vp-rental">Venue rental ' + rupees(v.rental) + ' onwards</p>' +
           '<p class="vp-facts">Up to ' + Number(v.capacity).toLocaleString('en-IN') + ' guests \u00B7 ' + escapeHtml(v.capacityText) + '</p>' +
           '<div class="vp-actions">' +
-            '<button class="btn vp-btn-light" type="button" data-quote="Tell me about ' + escapeHtml(v.name) + '">View Details</button>' +
+            '<a class="btn vp-btn-light" href="venue.html?venue=' + encodeURIComponent(v.slug) + '">View Details</a>' +
             '<button class="btn btn-maroon" type="button" data-quote="I want a quote for ' + escapeHtml(v.name) + '">Get Quote</button>' +
           '</div>' +
         '</div>' +
@@ -450,33 +344,15 @@
         var v = VENUES.filter(function (x) { return x.name === name; })[0];
         if (!v) return '';
         return (
-          '<button class="vp-mini" type="button" data-open-venue="' + escapeHtml(v.name) + '">' +
+          '<a class="vp-mini" href="venue.html?venue=' + encodeURIComponent(v.slug) + '">' +
             '<span class="vp-mini-img"><img src="' + IMG + escapeHtml(v.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></span>' +
             '<h3>' + escapeHtml(v.name) + '</h3>' +
             '<p>' + escapeHtml(v.city) + '</p>' +
             '<p class="vp-mini-price">From ' + rupees(v.plate) + ' per plate</p>' +
-          '</button>'
+          '</a>'
         );
       }).join('');
     });
-  }
-
-  document.querySelectorAll('[data-open-venue]').forEach(function (b) {
-    b.addEventListener('click', function () { openVenue(b.getAttribute('data-open-venue')); });
-  });
-
-  function openVenue(name) {
-    var v = VENUES.filter(function (x) { return x.name === name; })[0];
-    if (!v) return;
-    resetFilters(false);
-    citySelect.value = v.city;
-    fillLocalities(v.city);
-    queryInput.value = v.name;
-    state.city = v.city;
-    state.query = v.name;
-    state.visible = PAGE_SIZE;
-    render();
-    $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   document.querySelectorAll('[data-collection]').forEach(function (b) {

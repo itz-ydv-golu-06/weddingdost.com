@@ -44,6 +44,12 @@ const STATIC_PATHS = new Map([
   ['/venues/index.html', 'venues/index.html'],
   ['/venues/venues.css', 'venues/venues.css'],
   ['/venues/venues.js', 'venues/venues.js'],
+  ['/venues/venue-data.js', 'venues/venue-data.js'],
+  /* Venue details page, one venue from ?venue=slug. */
+  ['/venues/venue', 'venues/venue.html'],
+  ['/venues/venue.html', 'venues/venue.html'],
+  ['/venues/venue.css', 'venues/venue.css'],
+  ['/venues/venue.js', 'venues/venue.js'],
 ]);
 
 const SESSION_DAYS = 30;

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venue Details — WeddingDost</title>
+  <meta name="description" content="See photos, prices, capacity, packages and reviews for a wedding venue on WeddingDost." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../font.css" />
+  <link rel="stylesheet" href="../styles.css?v=4" />
+  <link rel="stylesheet" href="venue.css?v=1" />
+</head>
+<body>
+  <a class="skip-link" href="#venueMain">Skip to venue details</a>
+
+  <!-- ICON SPRITE -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../" aria-label="WeddingDost home">WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../">Home</a>
+        <a class="is-current" href="./">Venues</a>
+        <a href="../#vendors">Vendors</a>
+        <a href="../#stories">Real Weddings</a>
+        <a href="../#inspiration">Inspiration</a>
+        <a href="../#review">Write a review</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-btn" href="./" aria-label="Search venues">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        </a>
+        <button class="login-link" id="loginBtn">Login</button>
+        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="venueMain">
+    <div id="venueRoot">
+      <!-- PAGE HEAD -->
+      <section class="vd-head">
+        <div class="vd-wrap">
+          <nav class="vd-crumbs" aria-label="Breadcrumb">
+            <a href="../">Home</a> <span aria-hidden="true">/</span>
+            <a href="./">Venues</a> <span aria-hidden="true">/</span>
+            <a id="crumbCity" href="./">Wedding Venues</a> <span aria-hidden="true">/</span>
+            <span id="crumbName" aria-current="page"></span>
+          </nav>
+          <h1 id="venueName"></h1>
+          <p class="vd-badges">
+            <span class="verified vd-verified">Verified Vendor</span>
+            <span class="vd-loc" id="venueLoc"></span>
+            <span class="vd-rating" id="venueRating"></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- PHOTOS + QUOTE FORM -->
+      <section class="vd-wrap vd-hero">
+        <div class="vd-gallery">
+          <figure class="vd-shot vd-shot-main">
+            <img id="photoMain" src="" alt="" />
+            <figcaption class="vd-counter" id="photoCounter">1 / 1</figcaption>
+          </figure>
+          <div class="vd-side">
+            <figure class="vd-shot"><img id="photoSide1" src="" alt="" /></figure>
+            <figure class="vd-shot vd-shot-last">
+              <img id="photoSide2" src="" alt="" />
+              <button class="vd-viewall vd-viewall-btn" type="button" id="viewAllPhotos">View all photos</button>
+            </figure>
+          </div>
+        </div>
+
+        <div class="vd-side-col">
+          <div class="vd-quote">
+            <p class="vd-label">Starting price</p>
+            <p class="vd-plate" id="platePrice"></p>
+            <p class="vd-rental" id="rentalPrice"></p>
+
+            <form id="quoteForm" novalidate>
+              <div class="vd-field">
+                <label for="qDate">WEDDING DATE</label>
+                <input id="qDate" type="date" required />
+              </div>
+              <div class="vd-field">
+                <label for="qGuests">GUEST COUNT</label>
+                <input id="qGuests" type="number" inputmode="numeric" min="10" max="5000" placeholder="Enter number of guests" required />
+              </div>
+              <div class="vd-field">
+                <label for="qName">YOUR NAME</label>
+                <input id="qName" type="text" placeholder="Full name" autocomplete="name" required />
+              </div>
+              <div class="vd-field">
+                <label for="qPhone">PHONE NUMBER</label>
+                <input id="qPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel-national" required />
+              </div>
+              <p class="vd-hint">Please enter a valid 10-digit mobile number so the venue can reach you.</p>
+              <p class="vd-form-msg" id="quoteMsg" role="status"></p>
+              <button class="btn btn-maroon vd-quote-btn" type="submit">Get Quote</button>
+            </form>
+          </div>
+
+          <div class="vd-glance">
+            <h2>At a glance</h2>
+            <dl>
+              <div><dt>Venue type</dt><dd id="gType"></dd></div>
+              <div><dt>Indoor capacity</dt><dd id="gIndoor"></dd></div>
+              <div><dt>Outdoor capacity</dt><dd id="gOutdoor"></dd></div>
+              <div><dt>Rooms</dt><dd id="gRooms"></dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT + CAPACITY + PACKAGES -->
+      <section class="vd-band vd-band-soft">
+        <div class="vd-wrap vd-about-grid">
+          <div class="vd-col">
+            <h2>About the venue</h2>
+            <p id="aboutText"></p>
+            <h2>Venue facilities</h2>
+            <ul class="vd-chips" id="facilityList"></ul>
+            <h2>Catering policies</h2>
+            <ul class="vd-list" id="cateringList"></ul>
+            <h2>Accommodation</h2>
+            <p id="accomText"></p>
+          </div>
+          <div class="vd-col">
+            <h2>Indoor &amp; outdoor capacity</h2>
+            <table class="vd-cap">
+              <caption class="sr-only">Guest capacity by seating style</caption>
+              <thead><tr><th scope="col"><span class="sr-only">Seating style</span></th><th scope="col">Indoor</th><th scope="col">Outdoor</th></tr></thead>
+              <tbody id="capBody"></tbody>
+            </table>
+            <h2>Pricing &amp; packages</h2>
+            <div class="vd-packages" id="packageList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REVIEWS -->
+      <section class="vd-band">
+        <div class="vd-wrap">
+          <h2>Customer reviews</h2>
+          <div class="vd-reviews" id="reviewList"></div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="vd-band vd-band-soft">
+        <div class="vd-wrap">
+          <h2>Frequently asked questions</h2>
+          <div class="vd-faqs" id="faqList"></div>
+        </div>
+      </section>
+
+      <!-- SIMILAR VENUES -->
+      <section class="vd-band">
+        <div class="vd-wrap">
+          <div class="vd-sim-head"><h2>Similar recommended venues</h2><a class="vd-viewall" href="./">View All <span aria-hidden="true">→</span></a></div>
+          <div class="vd-sim" id="similarList"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="vd-band vd-wrap" id="venueMissing" hidden>
+      <h1>Venue not found</h1>
+      <p class="vd-lead">This venue is not on our list. See all venues and pick another one.</p>
+      <p class="vd-missing-link"><a class="btn btn-maroon" href="./">See all venues</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="../">WeddingDost</a>
+        <p class="footer-tag">Your Dream Wedding Starts Here.</p>
+        <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
+        <p><a class="footer-about" href="../#top">About WeddingDost</a></p>
+        <form class="app-form" id="appForm">
+          <label class="footer-col-title" for="phone">Get the app</label>
+          <div class="app-row">
+            <span class="cc">+91</span>
+            <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel-national" required />
+            <button class="btn btn-gold" type="submit">Send link</button>
+          </div>
+          <p class="form-msg" id="appMsg" role="status"></p>
+        </form>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore Vendors</h3>
+        <a href="./">Wedding Venues</a>
+        <a href="../#vendors">Photographers</a>
+        <a href="../#vendors">Makeup Artists</a>
+        <a href="../#vendors">Decorators</a>
+        <a href="../#vendors">Mehndi Artists</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Wedding Planning</h3>
+        <a href="../#assistant">Budget Planner</a>
+        <a href="../#assistant">AI Assistant</a>
+        <a href="../#inspiration">Inspiration</a>
+        <a href="../#review">Write a Review</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">For Vendors</h3>
+        <a href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a href="../#top">Vendor Login</a>
+        <a href="mailto:hello@weddingdost.com">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Social</h3>
+        <a href="https://www.instagram.com/" rel="noopener" target="_blank">Instagram</a>
+        <a href="https://www.facebook.com/" rel="noopener" target="_blank">Facebook</a>
+        <a href="https://www.youtube.com/" rel="noopener" target="_blank">YouTube</a>
+        <a href="https://www.pinterest.com/" rel="noopener" target="_blank">Pinterest</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+      <span><a href="../#top">Privacy Policy</a> · <a href="../#top">Terms and Conditions</a></span>
+    </div>
+  </footer>
+
+  <!-- PHOTO DIALOG -->
+  <dialog class="login-dialog vd-photo-dialog" id="photoDialog" aria-labelledby="photoTitle">
+    <div class="login-box vd-photo-box">
+      <h2 id="photoTitle">Photos</h2>
+      <div class="vd-photo-grid" id="photoGrid"></div>
+      <button class="dialog-close" type="button" id="photoClose" aria-label="Close photos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- LOGIN DIALOG -->
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">We will text you a 6 digit code.</p>
+
+      <div class="login-step" id="loginStepPhone">
+        <label for="loginPhone">Mobile number</label>
+        <div class="login-row">
+          <span class="cc">+91</span>
+          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit number" required />
+        </div>
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Send code</button>
+      </div>
+
+      <div class="login-step" id="loginStepCode" hidden>
+        <label for="loginCode">6 digit code</label>
+        <input id="loginCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+        <p class="login-hint" id="loginHint"></p>
+        <div class="login-actions">
+          <button class="btn btn-maroon" type="submit" id="loginVerifyBtn">Log in</button>
+          <button class="btn-link" type="button" id="loginResendBtn">Send a new code</button>
+        </div>
+      </div>
+
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountPhone"></strong></p>
+        <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
+      </div>
+
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <!-- CHAT -->
+  <div class="chat-widget" id="chatWidget" role="dialog" aria-label="Dost AI chat" hidden>
+    <div class="chat-head">
+      <span class="chat-title">Dost AI</span>
+      <button id="chatClose" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="chat-log" id="chatLog" aria-live="polite">
+      <p class="bot">Hi! I can help with venue budgets, shortlists and guest counts. Ask me something.</p>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <label class="sr-only" for="chatInput">Message</label>
+      <input id="chatInput" placeholder="Ask Dost AI..." autocomplete="off" />
+      <button class="btn btn-maroon" type="submit">Send</button>
+    </form>
+  </div>
+  <button class="chat-fab" id="chatBtn" aria-label="Open Dost AI chat">
+    Ask Dost AI
+  </button>
+
+  <script src="venue-data.js?v=1"></script>
+  <script src="venue.js?v=1"></script>
+</body>
+</html>
