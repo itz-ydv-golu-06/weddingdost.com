@@ -21,10 +21,14 @@ const STATIC_TYPES = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
 
 /* Public images live in assets/img. Nothing outside that folder is served. */
 const ASSETS_DIR = path.join(ROOT_DIR, 'assets', 'img');
+/* The hero scroll video lives in assets/video. */
+const VIDEO_DIR = path.join(ROOT_DIR, 'assets', 'video');
 
 /* Only these public files are served. server/, .git and docs/ are never exposed. */
 const STATIC_PATHS = new Map([
@@ -111,6 +115,12 @@ function serveStatic(req, res, pathname) {
       filePath = path.join(ASSETS_DIR, name);
       typePath = name;
     }
+  } else if (pathname.startsWith('/assets/video/')) {
+    const name = pathname.slice('/assets/video/'.length);
+    if (/^[a-z0-9][a-z0-9-]*\.(mp4|webm)$/i.test(name)) {
+      filePath = path.join(VIDEO_DIR, name);
+      typePath = name;
+    }
   } else {
     const rel = STATIC_PATHS.get(pathname);
     if (rel) {
@@ -119,6 +129,11 @@ function serveStatic(req, res, pathname) {
     }
   }
   if (!filePath) throw new HttpError(404, 'NOT_FOUND', 'Not found.');
+  const type = STATIC_TYPES[path.extname(typePath)] || 'application/octet-stream';
+  if (type.startsWith('video/')) {
+    serveVideo(req, res, filePath, type);
+    return;
+  }
   let data;
   try {
     data = fs.readFileSync(filePath);
@@ -126,11 +141,61 @@ function serveStatic(req, res, pathname) {
     throw new HttpError(404, 'NOT_FOUND', 'Not found.');
   }
   res.writeHead(200, {
-    'Content-Type': STATIC_TYPES[path.extname(typePath)] || 'application/octet-stream',
+    'Content-Type': type,
     'Content-Length': data.length,
     'Cache-Control': 'public, max-age=3600',
   });
   res.end(req.method === 'HEAD' ? undefined : data);
+}
+
+/* Videos support Range requests, so the browser can jump to any frame while it scrubs. */
+function serveVideo(req, res, filePath, type) {
+  let size;
+  try {
+    size = fs.statSync(filePath).size;
+  } catch {
+    throw new HttpError(404, 'NOT_FOUND', 'Not found.');
+  }
+  const headers = {
+    'Content-Type': type,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, max-age=3600',
+  };
+  let start = 0;
+  let end = size - 1;
+  const range = req.headers.range;
+  if (typeof range === 'string') {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (!match || (match[1] === '' && match[2] === '')) {
+      res.writeHead(416, { 'Content-Range': 'bytes */' + size });
+      res.end();
+      return;
+    }
+    if (match[1] === '') start = Math.max(0, size - Number(match[2]));
+    else {
+      start = Number(match[1]);
+      if (match[2] !== '') end = Math.min(size - 1, Number(match[2]));
+    }
+    if (start > end || start >= size) {
+      res.writeHead(416, { 'Content-Range': 'bytes */' + size });
+      res.end();
+      return;
+    }
+    res.writeHead(206, {
+      ...headers,
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + size,
+      'Content-Length': end - start + 1,
+    });
+  } else {
+    res.writeHead(200, { ...headers, 'Content-Length': size });
+  }
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  const stream = fs.createReadStream(filePath, { start, end });
+  stream.on('error', () => res.destroy());
+  stream.pipe(res);
 }
 
 /* ---------- Router ---------- */

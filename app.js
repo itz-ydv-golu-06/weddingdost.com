@@ -719,5 +719,124 @@
     sendChat(text);
   });
 
+  /* ---------- Hero scroll video ---------- */
+
+  /* On wide screens the hero stays pinned and the video moves forward as the page scrolls.
+     On small screens, or when the content does not fit, the video plays in a loop instead. */
+  function setupHeroVideo() {
+    var wrap = document.getElementById('heroScroll');
+    var video = document.getElementById('heroVideo');
+    if (!wrap || !video) return;
+    var headerEl = document.querySelector('.site-header');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var saveData = navigator.connection && navigator.connection.saveData;
+    if (reduce || saveData) return; /* keep the still photo */
+
+    var mode = '';
+    var duration = 10;
+    var targetTime = 0;
+    var currentTime = 0;
+    var ticking = false;
+    var loaded = false;
+
+    function rememberHeader() {
+      if (headerEl) document.documentElement.style.setProperty('--header-h', headerEl.offsetHeight + 'px');
+    }
+
+    function loadVideo() {
+      if (loaded) return;
+      loaded = true;
+      video.preload = 'auto';
+      video.load();
+    }
+
+    function fitsScrub() {
+      wrap.classList.add('is-scrub');
+      var head = headerEl ? headerEl.offsetHeight : 68;
+      var inner = wrap.querySelector('.hero-inner');
+      var ok = !!inner && inner.scrollHeight + head <= window.innerHeight;
+      if (!ok) wrap.classList.remove('is-scrub');
+      return ok;
+    }
+
+    function progress() {
+      var total = wrap.offsetHeight - window.innerHeight;
+      if (total <= 0) return 0;
+      var p = -wrap.getBoundingClientRect().top / total;
+      return Math.min(1, Math.max(0, p));
+    }
+
+    function tick() {
+      ticking = false;
+      var diff = targetTime - currentTime;
+      if (Math.abs(diff) < 0.01) currentTime = targetTime;
+      else currentTime += diff * 0.22;
+      if (video.readyState >= 2 && Math.abs(video.currentTime - currentTime) > 0.004) {
+        try { video.currentTime = currentTime; } catch (e) { /* seek not ready yet */ }
+      }
+      if (currentTime !== targetTime) {
+        ticking = true;
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function onScroll() {
+      if (mode !== 'scrub') return;
+      targetTime = progress() * duration;
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function applyMode() {
+      rememberHeader();
+      var wantScrub = window.innerWidth >= 900 && fitsScrub();
+      if (wantScrub) {
+        if (mode === 'scrub') return;
+        mode = 'scrub';
+        video.pause();
+        video.loop = false;
+        loadVideo();
+        targetTime = currentTime = progress() * duration;
+        if (video.readyState >= 1) {
+          try { video.currentTime = currentTime; } catch (e) { /* wait for metadata */ }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+      } else {
+        wrap.classList.remove('is-scrub');
+        if (mode === 'loop') return;
+        mode = 'loop';
+        window.removeEventListener('scroll', onScroll);
+        loadVideo();
+        video.loop = true;
+        video.muted = true;
+        var played = video.play();
+        if (played && played.catch) played.catch(function () { /* the still photo stays */ });
+      }
+    }
+
+    function markReady() {
+      video.classList.add('ready');
+    }
+
+    video.addEventListener('loadedmetadata', function () {
+      if (isFinite(video.duration) && video.duration > 0) duration = video.duration;
+      if (mode === 'scrub') {
+        targetTime = currentTime = progress() * duration;
+        try { video.currentTime = currentTime; } catch (e) { /* seek not ready yet */ }
+      }
+    });
+    video.addEventListener('loadeddata', markReady);
+    video.addEventListener('playing', markReady);
+
+    applyMode();
+    window.addEventListener('resize', function () {
+      applyMode();
+      if (mode === 'scrub') onScroll();
+    });
+  }
+
+  setupHeroVideo();
   fetchVendors();
 })();
