@@ -1,4 +1,4 @@
-/* All Vendors page: categories, full vendor list with filters, sort, Grid/List view and Load More. Data comes from vendor-data.js. */
+/* All Vendors page: hero search, category rows, full vendor list with filters, sort, Grid/List view, Load More and card carousels. Data comes from vendor-data.js. */
 (function () {
   'use strict';
 
@@ -7,6 +7,7 @@
   var CATS = window.WD_VENDOR_CATEGORIES || [];
   var CITY_COUNTS = window.WD_VENDOR_CITIES || [];
   var PAGE = window.WD_VENDOR_PAGE_SIZE || 6;
+  var MAX_PRICE = 200000;
 
   var $ = function (id) { return document.getElementById(id); };
   var IMG = '../assets/img/';
@@ -52,7 +53,7 @@
   var likes = {};
   try { likes = JSON.parse(localStorage.getItem(LIKES_KEY) || '{}') || {}; } catch (e) { likes = {}; }
 
-  function saveLike(name) {
+  function saveLike() {
     try { localStorage.setItem(LIKES_KEY, JSON.stringify(likes)); } catch (e) { /* private mode */ }
   }
 
@@ -83,7 +84,7 @@
     );
   }
 
-  /* ---------- Category groups ---------- */
+  /* ---------- Category rows ---------- */
 
   function drawGroups() {
     $('catGroups').innerHTML = GROUPS.map(function (g) {
@@ -97,8 +98,9 @@
             g.items.map(function (it) {
               return (
                 '<a class="vnd-service-card" href="' + escapeHtml(it.href) + '">' +
+                  '<span class="vnd-service-img"><img src="' + IMG + escapeHtml(it.img) + '" alt="' + escapeHtml(it.label) + '" loading="lazy" /></span>' +
                   '<strong>' + escapeHtml(it.label) + '</strong>' +
-                  '<span>' + escapeHtml(it.note) + '</span>' +
+                  '<span class="vnd-service-note">' + escapeHtml(it.note) + '</span>' +
                   '<em>Explore <span aria-hidden="true">\u2192</span></em>' +
                 '</a>'
               );
@@ -109,7 +111,7 @@
     }).join('');
   }
 
-  /* ---------- Search selects and filter panel ---------- */
+  /* ---------- Hero search selects and filter panel ---------- */
 
   function fillSelect(el) {
     cities().forEach(function (c) {
@@ -143,14 +145,40 @@
     }).join('');
   }
 
+  /* ---------- Price range slider ---------- */
+
+  var minRange = $('fMinRange');
+  var maxRange = $('fMaxRange');
+
+  function drawRange() {
+    var lo = Number(minRange.value);
+    var hi = Number(maxRange.value);
+    var fill = $('rangeFill');
+    fill.style.left = (lo / MAX_PRICE * 100) + '%';
+    fill.style.width = ((hi - lo) / MAX_PRICE * 100) + '%';
+    $('rangeLabel').textContent = (lo === 0 && hi === MAX_PRICE)
+      ? 'Any budget'
+      : rupees(lo) + ' \u2013 ' + rupees(hi) + (hi === MAX_PRICE ? '+' : '');
+  }
+
+  minRange.addEventListener('input', function () {
+    if (Number(minRange.value) > Number(maxRange.value)) minRange.value = maxRange.value;
+    drawRange();
+  });
+  maxRange.addEventListener('input', function () {
+    if (Number(maxRange.value) < Number(minRange.value)) maxRange.value = minRange.value;
+    drawRange();
+  });
+
   /* Puts the state into the form controls. */
   function syncControls() {
     $('fCity').value = state.city;
     $('searchCity').value = state.city;
     $('searchCat').value = state.cats.length === 1 ? state.cats[0] : '';
     $('searchQ').value = state.q;
-    $('fMin').value = state.min === null ? '' : state.min;
-    $('fMax').value = state.max === null ? '' : state.max;
+    minRange.value = state.min === null ? 0 : state.min;
+    maxRange.value = state.max === null ? MAX_PRICE : Math.min(state.max, MAX_PRICE);
+    drawRange();
     $('fVerified').checked = state.verified;
     document.querySelectorAll('input[name="fRating"]').forEach(function (r) {
       r.checked = Number(r.value) === state.rating;
@@ -194,7 +222,7 @@
     $('vendorList').classList.toggle('is-list', state.view === 'list');
     $('vendorEmpty').hidden = list.length > 0;
     $('loadMore').hidden = list.length <= state.visible;
-    $('vendorShown').textContent = 'Showing ' + shown.length + ' of ' + list.length + (list.length === 1 ? ' vendor' : ' vendors');
+    $('vendorShown').textContent = 'Showing ' + shown.length + ' of ' + list.length + (list.length === 1 ? ' vendor' : ' vendors') + ' \u00B7 sample data';
 
     var parts = [];
     if (state.cats.length) parts.push(state.cats.map(function (s) { return PLURAL[s] || s; }).join(', '));
@@ -207,12 +235,10 @@
     state.city = $('fCity').value;
     state.cats = [];
     $('fCats').querySelectorAll('input[type="checkbox"]:checked').forEach(function (cb) { state.cats.push(cb.value); });
-    var minRaw = $('fMin').value.trim();
-    var maxRaw = $('fMax').value.trim();
-    state.min = minRaw === '' ? null : Number(minRaw);
-    state.max = maxRaw === '' ? null : Number(maxRaw);
-    if (state.min !== null && (isNaN(state.min) || state.min < 0)) state.min = null;
-    if (state.max !== null && (isNaN(state.max) || state.max < 0)) state.max = null;
+    var lo = Number(minRange.value);
+    var hi = Number(maxRange.value);
+    state.min = lo <= 0 ? null : lo;
+    state.max = hi >= MAX_PRICE ? null : hi;
     var checked = document.querySelector('input[name="fRating"]:checked');
     state.rating = checked ? Number(checked.value) : 0;
     state.verified = $('fVerified').checked;
@@ -288,21 +314,50 @@
     var name = btn.getAttribute('data-like');
     likes[name] = !likes[name];
     if (!likes[name]) delete likes[name];
-    saveLike(name);
+    saveLike();
     btn.classList.toggle('is-liked', !!likes[name]);
     btn.setAttribute('aria-pressed', likes[name] ? 'true' : 'false');
   });
 
-  /* ---------- Strips and city grid ---------- */
+  /* ---------- Card carousels (Popular Wedding Photographers, Top Bridal Makeup Artists) ---------- */
+
+  function setupCarousel(id, list) {
+    var track = $(id);
+    if (!track) return;
+    track.innerHTML = list.map(cardHtml).join('');
+    var box = track.closest('.vnd-carousel');
+    var step = function () {
+      var card = track.querySelector('.vnd-card');
+      return card ? card.getBoundingClientRect().width + 18 : 280;
+    };
+    box.querySelectorAll('.vnd-arrow').forEach(function (b) {
+      b.addEventListener('click', function () {
+        track.scrollBy({ left: (b.getAttribute('data-dir') === 'next' ? 1 : -1) * step(), behavior: 'smooth' });
+      });
+    });
+    var update = function () {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      box.querySelector('.vnd-arrow[data-dir="prev"]').disabled = track.scrollLeft <= 2;
+      box.querySelector('.vnd-arrow[data-dir="next"]').disabled = track.scrollLeft >= max;
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
 
   function drawStrips() {
-    $('topPhotogs').innerHTML = ALL.filter(function (v) { return v.category === 'Photographers'; }).slice(0, 4).map(cardHtml).join('');
-    $('topMakeup').innerHTML = ALL.filter(function (v) { return v.category === 'Makeup'; }).slice(0, 4).map(cardHtml).join('');
+    setupCarousel('topPhotogs', ALL.filter(function (v) { return v.category === 'Photographers'; }));
+    setupCarousel('topMakeup', ALL.filter(function (v) { return v.category === 'Makeup'; }));
+  }
+
+  /* ---------- City tiles ---------- */
+
+  function drawCities() {
     $('cityGrid').innerHTML = CITY_COUNTS.map(function (c) {
       return (
         '<a class="vnd-city" href="?city=' + encodeURIComponent(c.name) + '">' +
-          '<strong>' + escapeHtml(c.name) + '</strong>' +
-          '<span>' + c.count + '+ vendors</span>' +
+          '<img src="' + IMG + escapeHtml(c.img) + '" alt="Wedding vendors in ' + escapeHtml(c.name) + '" loading="lazy" />' +
+          '<span class="vnd-city-text"><strong>' + escapeHtml(c.name) + '</strong><em>' + c.count + '+ vendors</em></span>' +
         '</a>'
       );
     }).join('');
@@ -333,6 +388,7 @@
   drawGroups();
   drawFilterOptions();
   drawStrips();
+  drawCities();
   syncControls();
   $('sortBy').value = state.sort;
   render();

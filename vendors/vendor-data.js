@@ -6,73 +6,73 @@
     {
       title: 'Wedding Venues', seeAll: '../venues/',
       items: [
-        { label: 'Banquet Halls', note: 'Grand halls for 300+ guests', href: '../venues/' },
-        { label: 'Marriage Gardens', note: 'Open lawns and garden stages', href: '../venues/' },
-        { label: 'Resorts', note: 'Lakeside and poolside stays', href: '../venues/' },
-        { label: 'Palaces', note: 'Heritage venues in Rajasthan', href: '../venues/' }
+        { label: 'Banquet Halls', note: 'Grand halls for 300+ guests', img: 'venue-crystal.jpg', href: '../venues/' },
+        { label: 'Marriage Gardens', note: 'Open lawns and garden stages', img: 'venue-mogra.jpg', href: '../venues/' },
+        { label: 'Resorts', note: 'Lakeside and poolside stays', img: 'venue-lakeview.jpg', href: '../venues/' },
+        { label: 'Palaces', note: 'Heritage venues in Rajasthan', img: 'venue-heritage.jpg', href: '../venues/' }
       ]
     },
     {
       title: 'Photography & Videography', seeAll: '?category=Photographers',
       items: [
-        { label: 'Wedding Photographers', note: 'Candid and traditional coverage', href: '?category=Photographers' },
-        { label: 'Cinematographers', note: 'Cinematic wedding films', href: '?category=Cinematographers' },
-        { label: 'Pre-Wedding Photographers', note: 'Couple shoots on location', href: '?category=Photographers' },
-        { label: 'Drone Photography', note: 'Aerial coverage for venues', href: '?category=Cinematographers' }
+        { label: 'Wedding Photographers', note: 'Candid and traditional coverage', img: 'vendor-photographer.jpg', href: '?category=Photographers' },
+        { label: 'Cinematographers', note: 'Cinematic wedding films', img: 'insp-photography.jpg', href: '?category=Cinematographers' },
+        { label: 'Pre-Wedding Photographers', note: 'Couple shoots on location', img: 'cat-photographers.jpg', href: '?category=Photographers' },
+        { label: 'Drone Photography', note: 'Aerial coverage for venues', img: 'story-ananya.jpg', href: '?category=Cinematographers' }
       ]
     },
     {
       title: 'Bridal Makeup & Beauty', seeAll: '?category=Makeup',
       items: [
-        { label: 'Bridal Makeup Artists', note: 'HD and airbrush bridal looks', href: '?category=Makeup' },
-        { label: 'Makeup Studios', note: 'Bridal and party makeovers', href: '?category=Makeup' },
-        { label: 'Hairstylists', note: 'Bridal hair and styling', href: '?category=Hairstylists' },
-        { label: 'Mehndi Artists', note: 'Traditional and modern henna', href: '?category=Mehndi' }
+        { label: 'Bridal Makeup Artists', note: 'HD and airbrush bridal looks', img: 'vendor-makeup.jpg', href: '?category=Makeup' },
+        { label: 'Makeup Studios', note: 'Bridal and party makeovers', img: 'cat-makeup.jpg', href: '?category=Makeup' },
+        { label: 'Hairstylists', note: 'Bridal hair and styling', img: 'insp-bridal.jpg', href: '?category=Hairstylists' },
+        { label: 'Mehndi Artists', note: 'Traditional and modern henna', img: 'cat-mehndi.jpg', href: '?category=Mehndi' }
       ]
     },
     {
       title: 'Wedding Planning & Decoration', seeAll: '?category=Planners',
       items: [
-        { label: 'Wedding Planners', note: 'End-to-end wedding management', href: '?category=Planners' },
-        { label: 'Decorators', note: 'Mandap and venue decor', href: '?category=Decorators' },
-        { label: 'Floral Designers', note: 'Seasonal flower styling', href: '?category=Decorators' },
-        { label: 'Stage Decorators', note: 'Sangeet and reception stages', href: '?category=Decorators' }
+        { label: 'Wedding Planners', note: 'End-to-end wedding management', img: 'cat-planners.jpg', href: '?category=Planners' },
+        { label: 'Decorators', note: 'Mandap and venue decor', img: 'vendor-decorator.jpg', href: '?category=Decorators' },
+        { label: 'Floral Designers', note: 'Seasonal flower styling', img: 'insp-decor.jpg', href: '?category=Decorators' },
+        { label: 'Stage Decorators', note: 'Sangeet and reception stages', img: 'insp-mandap.jpg', href: '?category=Decorators' }
       ]
     },
     {
       title: 'Music & Entertainment', seeAll: '?category=DJs',
       items: [
-        { label: 'DJs', note: 'Sangeet and reception playlists', href: '?category=DJs' },
-        { label: 'Live Bands', note: 'Dhol, brass and live sets', href: '?category=DJs' },
-        { label: 'Wedding Singers', note: 'Classic and folk singers', href: '../coming-soon/' },
-        { label: 'Choreographers', note: 'Sangeet dance routines', href: '../coming-soon/' }
+        { label: 'DJs', note: 'Sangeet and reception playlists', img: 'cat-djs.jpg', href: '?category=DJs' },
+        { label: 'Live Bands', note: 'Dhol, brass and live sets', img: 'vendor-decorator.jpg', href: '?category=DJs' },
+        { label: 'Wedding Singers', note: 'Classic and folk singers', img: 'story-meera.jpg', href: '../coming-soon/' },
+        { label: 'Choreographers', note: 'Sangeet dance routines', img: 'insp-photography.jpg', href: '../coming-soon/' }
       ]
     },
     {
       title: 'Food & Catering', seeAll: '?category=Caterers',
       items: [
-        { label: 'Wedding Caterers', note: 'Multi-cuisine buffets', href: '?category=Caterers' },
-        { label: 'Cake Designers', note: 'Custom wedding cakes', href: '../coming-soon/' },
-        { label: 'Wedding Food Services', note: 'Live counters and chaat', href: '?category=Caterers' },
-        { label: 'Beverage Bars', note: 'Mocktail and juice counters', href: '../coming-soon/' }
+        { label: 'Wedding Caterers', note: 'Multi-cuisine buffets', img: 'vendor-caterer.jpg', href: '?category=Caterers' },
+        { label: 'Cake Designers', note: 'Custom wedding cakes', img: 'cat-caterers.jpg', href: '../coming-soon/' },
+        { label: 'Wedding Food Services', note: 'Live counters and chaat', img: 'cat-caterers.jpg', href: '?category=Caterers' },
+        { label: 'Beverage Bars', note: 'Mocktail and juice counters', img: 'vendor-caterer.jpg', href: '../coming-soon/' }
       ]
     },
     {
       title: 'Bridal & Groom Shopping', seeAll: '../coming-soon/',
       items: [
-        { label: 'Bridal Lehengas', note: 'Designer bridal wear', href: '../coming-soon/' },
-        { label: 'Wedding Sarees', note: 'Banarasi and Kanjivaram', href: '../coming-soon/' },
-        { label: 'Sherwanis', note: 'Tailored groom wear', href: '../coming-soon/' },
-        { label: 'Jewellery', note: 'Bridal sets and kundan', href: '../coming-soon/' }
+        { label: 'Bridal Lehengas', note: 'Designer bridal wear', img: 'cat-bridal.jpg', href: '../coming-soon/' },
+        { label: 'Wedding Sarees', note: 'Banarasi and Kanjivaram', img: 'insp-bridal.jpg', href: '../coming-soon/' },
+        { label: 'Sherwanis', note: 'Tailored groom wear', img: 'insp-outfits.jpg', href: '../coming-soon/' },
+        { label: 'Jewellery', note: 'Bridal sets and kundan', img: 'cat-jewellery.jpg', href: '../coming-soon/' }
       ]
     },
     {
       title: 'Other Wedding Services', seeAll: '../coming-soon/',
       items: [
-        { label: 'Invitations', note: 'Printed and e-cards', href: '../coming-soon/' },
-        { label: 'Pandits', note: 'Ceremony priests', href: '../coming-soon/' },
-        { label: 'Transportation', note: 'Baraat cars and buses', href: '../coming-soon/' },
-        { label: 'Wedding Content Creators', note: 'Reels and social stories', href: '../coming-soon/' }
+        { label: 'Invitations', note: 'Printed and e-cards', img: 'cat-planners.jpg', href: '../coming-soon/' },
+        { label: 'Pandits', note: 'Ceremony priests', img: 'insp-mandap.jpg', href: '../coming-soon/' },
+        { label: 'Transportation', note: 'Baraat cars and buses', img: 'hero.jpg', href: '../coming-soon/' },
+        { label: 'Wedding Content Creators', note: 'Reels and social stories', img: 'insp-mehndi.jpg', href: '../coming-soon/' }
       ]
     }
   ];
@@ -124,11 +124,17 @@
   /* Pages of 6 cards, like the design. */
   window.WD_VENDOR_PAGE_SIZE = 6;
 
-  /* Sample city counts shown in the "Discover by city" strip. */
+  /* Sample city counts and tile photos shown in the "Vendors in your city" strip. */
   window.WD_VENDOR_CITIES = [
-    { name: 'Jaipur', count: 120 }, { name: 'Delhi NCR', count: 210 }, { name: 'Mumbai', count: 185 },
-    { name: 'Udaipur', count: 90 }, { name: 'Jodhpur', count: 64 }, { name: 'Bengaluru', count: 140 },
-    { name: 'Hyderabad', count: 110 }, { name: 'Chandigarh', count: 58 }, { name: 'Goa', count: 75 },
-    { name: 'Kolkata', count: 95 }
+    { name: 'Jaipur', count: 120, img: 'venue-mogra.jpg' },
+    { name: 'Delhi NCR', count: 210, img: 'venue-crystal.jpg' },
+    { name: 'Mumbai', count: 185, img: 'venue-lakeview.jpg' },
+    { name: 'Udaipur', count: 90, img: 'venue-lakeview.jpg' },
+    { name: 'Jodhpur', count: 64, img: 'venue-heritage.jpg' },
+    { name: 'Bengaluru', count: 140, img: 'venue-crystal.jpg' },
+    { name: 'Hyderabad', count: 110, img: 'venue-mogra.jpg' },
+    { name: 'Chandigarh', count: 58, img: 'venue-heritage.jpg' },
+    { name: 'Goa', count: 75, img: 'cat-venues.jpg' },
+    { name: 'Kolkata', count: 95, img: 'venue-crystal.jpg' }
   ];
 })();
