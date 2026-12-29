@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding Venues — WeddingDost</title>
+  <meta name="description" content="Find the perfect wedding venue for your special day. Explore banquet halls, luxury resorts, farmhouses and destination wedding venues." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../font.css" />
+  <link rel="stylesheet" href="../styles.css?v=4" />
+  <link rel="stylesheet" href="venues.css?v=1" />
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to venues</a>
+
+  <!-- ICON SPRITE -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 20.3l-1.4-1.3C5.9 14.7 3 12.1 3 8.9 3 6.4 4.9 4.5 7.4 4.5c1.4 0 2.8.7 3.7 1.8l.9 1.1.9-1.1c.9-1.1 2.3-1.8 3.7-1.8 2.5 0 4.4 1.9 4.4 4.4 0 3.2-2.9 5.8-7.6 10.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M8 16l8-8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../" aria-label="WeddingDost home">WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../">Home</a>
+        <a class="is-current" href="./" aria-current="page">Venues</a>
+        <a href="../#vendors">Vendors</a>
+        <a href="../#stories">Real Weddings</a>
+        <a href="../#inspiration">Inspiration</a>
+        <a href="../#review">Write a review</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="searchBtn" aria-label="Search venues">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        </button>
+        <button class="login-link" id="loginBtn">Login</button>
+        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- PAGE HEAD -->
+    <section class="vp-head">
+      <div class="vp-wrap">
+        <nav class="vp-crumbs" aria-label="Breadcrumb">
+          <a href="../">Home</a> <span aria-hidden="true">/</span>
+          <a href="../#vendors">Vendors</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Wedding Venues</span>
+        </nav>
+        <h1>Wedding Venues</h1>
+        <p class="vp-lead">Find the perfect wedding venue for your special day. Explore beautiful banquet halls, luxury resorts, farmhouses and destination wedding venues.</p>
+
+        <form class="vp-search" id="venueSearch" aria-label="Search wedding venues">
+          <div class="vp-field">
+            <label for="venueCity">CITY</label>
+            <select id="venueCity">
+              <option value="">All cities</option>
+              <option selected>Jaipur</option>
+              <option>Udaipur</option>
+              <option>Jodhpur</option>
+              <option>Delhi NCR</option>
+              <option>Mumbai</option>
+              <option>Goa</option>
+            </select>
+          </div>
+          <div class="vp-field">
+            <label for="venueDate">WEDDING DATE</label>
+            <input id="venueDate" type="date" />
+          </div>
+          <div class="vp-field vp-field-grow">
+            <label for="venueQuery">SEARCH VENUES</label>
+            <input id="venueQuery" type="search" placeholder="Name, area or venue type" />
+          </div>
+          <button class="btn btn-maroon vp-search-btn" type="submit">Search</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- FILTERS + RESULTS -->
+    <div class="vp-wrap vp-layout">
+      <button class="vp-filters-toggle" id="filtersToggle" type="button" aria-expanded="false" aria-controls="filterPanel">Filters</button>
+      <aside class="vp-filters" id="filterPanel" aria-label="Filters">
+        <div class="vp-filters-head">
+          <h2>Filters</h2>
+          <button class="vp-link" type="button" data-clear-top>Clear All Filters</button>
+        </div>
+
+        <fieldset class="vp-group">
+          <legend>Venue Type</legend>
+          <label><input type="checkbox" name="vtype" value="Banquet Hall" /> Banquet Hall</label>
+          <label><input type="checkbox" name="vtype" value="Farmhouse" /> Farmhouse</label>
+          <label><input type="checkbox" name="vtype" value="Resort" /> Resort</label>
+          <label><input type="checkbox" name="vtype" value="Hotel" /> Hotel</label>
+          <label><input type="checkbox" name="vtype" value="Marriage Garden" /> Marriage Garden</label>
+          <label><input type="checkbox" name="vtype" value="Destination Wedding Venue" /> Destination Wedding Venue</label>
+          <label><input type="checkbox" name="vtype" value="Palace" /> Palace</label>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Location</legend>
+          <div class="vp-loc-row"><span>City:</span> <strong id="locCity">Jaipur</strong></div>
+          <label class="vp-sr" for="localitySelect">Locality</label>
+          <select id="localitySelect" class="vp-select"></select>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Price Range</legend>
+          <div class="vp-seg" role="group" aria-label="Price type">
+            <button type="button" class="is-active" data-price-mode="plate">Price per plate</button>
+            <button type="button" data-price-mode="rental">Venue rental</button>
+          </div>
+          <label class="vp-sr" for="priceSlider">Price range</label>
+          <input type="range" id="priceSlider" min="1000" max="500000" step="1000" value="500000" />
+          <p class="vp-price-label" id="priceLabel">₹1,000 – ₹5,00,000 per plate</p>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Guest Capacity</legend>
+          <label><input type="checkbox" name="capacity" value="0-100" /> 0–100</label>
+          <label><input type="checkbox" name="capacity" value="100-300" /> 100–300</label>
+          <label><input type="checkbox" name="capacity" value="300-500" /> 300–500</label>
+          <label><input type="checkbox" name="capacity" value="500-1000" /> 500–1000</label>
+          <label><input type="checkbox" name="capacity" value="1000+" /> 1000+</label>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Venue Features</legend>
+          <label><input type="checkbox" name="feature" value="Indoor" /> Indoor</label>
+          <label><input type="checkbox" name="feature" value="Outdoor" /> Outdoor</label>
+          <label><input type="checkbox" name="feature" value="Poolside" /> Poolside</label>
+          <label><input type="checkbox" name="feature" value="Lawn" /> Lawn</label>
+          <label><input type="checkbox" name="feature" value="AC Hall" /> AC Hall</label>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Catering</legend>
+          <label><input type="checkbox" name="catering" value="In-house catering" /> In-house catering</label>
+          <label><input type="checkbox" name="catering" value="Outside catering allowed" /> Outside catering allowed</label>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Accommodation</legend>
+          <label><input type="checkbox" name="accommodation" value="Rooms available" /> Rooms available</label>
+          <label><input type="checkbox" name="accommodation" value="Guest accommodation" /> Guest accommodation</label>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Other Facilities</legend>
+          <label><input type="checkbox" name="facility" value="Parking" /> Parking</label>
+          <label><input type="checkbox" name="facility" value="Bridal room" /> Bridal room</label>
+          <label><input type="checkbox" name="facility" value="Decoration" /> Decoration</label>
+          <label><input type="checkbox" name="facility" value="Alcohol allowed" /> Alcohol allowed</label>
+        </fieldset>
+
+        <fieldset class="vp-group">
+          <legend>Rating</legend>
+          <label><input type="checkbox" name="rating" value="4" /> 4+ stars</label>
+          <label><input type="checkbox" name="rating" value="3" /> 3+ stars</label>
+        </fieldset>
+
+        <div class="vp-filter-actions">
+          <button class="btn vp-btn-outline" type="button" data-clear-all>Clear All</button>
+          <button class="btn btn-maroon" type="button" id="applyFilters">Apply Filters</button>
+        </div>
+      </aside>
+
+      <section class="vp-results" id="results" aria-labelledby="resultsTitle">
+        <div class="vp-results-head">
+          <div>
+            <h2 id="resultsTitle">Wedding Venues in Jaipur</h2>
+            <p class="vp-count" id="venueCount" aria-live="polite"></p>
+          </div>
+          <div class="vp-view-tools">
+            <label class="vp-sort">SORT BY
+              <select id="venueSort">
+                <option value="recommended">Recommended</option>
+                <option value="rating">Highest rated</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+              </select>
+            </label>
+            <div class="vp-toggle" role="group" aria-label="Layout">
+              <button type="button" class="is-active" data-view="grid">Grid</button>
+              <button type="button" data-view="list">List</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="vp-grid" id="venueList"></div>
+        <p class="empty" id="venueEmpty" hidden>No venues match your filters. Try fewer options or another city.</p>
+        <div class="vp-more" id="venueMore" hidden>
+          <p id="shownCount"></p>
+          <button class="btn btn-maroon" type="button" id="loadMore">Load More Venues</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- VENUE COLLECTIONS -->
+    <section class="vp-band vp-band-soft">
+      <div class="vp-wrap">
+        <div class="vp-coll-head"><h2>Popular Wedding Venues in Jaipur</h2><button class="vp-viewall" type="button" data-collection="popular">View All <span aria-hidden="true">→</span></button></div>
+        <div class="vp-collections" data-collection-list="popular"></div>
+      </div>
+    </section>
+    <section class="vp-band">
+      <div class="vp-wrap">
+        <div class="vp-coll-head"><h2>Luxury Wedding Venues</h2><button class="vp-viewall" type="button" data-collection="luxury">View All <span aria-hidden="true">→</span></button></div>
+        <div class="vp-collections" data-collection-list="luxury"></div>
+      </div>
+    </section>
+    <section class="vp-band vp-band-soft">
+      <div class="vp-wrap">
+        <div class="vp-coll-head"><h2>Budget-Friendly Wedding Venues</h2><button class="vp-viewall" type="button" data-collection="budget">View All <span aria-hidden="true">→</span></button></div>
+        <div class="vp-collections" data-collection-list="budget"></div>
+      </div>
+    </section>
+    <section class="vp-band">
+      <div class="vp-wrap">
+        <div class="vp-coll-head"><h2>Destination Wedding Venues</h2><button class="vp-viewall" type="button" data-collection="destination">View All <span aria-hidden="true">→</span></button></div>
+        <div class="vp-collections" data-collection-list="destination"></div>
+      </div>
+    </section>
+    <section class="vp-band vp-band-soft">
+      <div class="vp-wrap">
+        <div class="vp-coll-head"><h2>Popular Wedding Venues in Rajasthan</h2><button class="vp-viewall" type="button" data-collection="rajasthan">View All <span aria-hidden="true">→</span></button></div>
+        <div class="vp-collections" data-collection-list="rajasthan"></div>
+      </div>
+    </section>
+    <section class="vp-band">
+      <div class="vp-wrap">
+        <div class="vp-coll-head"><h2>Recently Viewed Venues</h2><button class="vp-viewall" type="button" data-collection="recent">View All <span aria-hidden="true">→</span></button></div>
+        <div class="vp-collections" data-collection-list="recent"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="../">WeddingDost</a>
+        <p class="footer-tag">Your Dream Wedding Starts Here.</p>
+        <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
+        <p><a class="footer-about" href="../">About WeddingDost</a></p>
+        <form class="app-form" id="appForm">
+          <label class="footer-col-title" for="phone">Get the app</label>
+          <div class="app-row">
+            <span class="cc">+91</span>
+            <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel-national" required />
+            <button class="btn btn-gold" type="submit">Send link</button>
+          </div>
+          <p class="form-msg" id="appMsg" role="status"></p>
+        </form>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore Vendors</h3>
+        <a href="./">Wedding Venues</a>
+        <a href="../#vendors">Photographers</a>
+        <a href="../#vendors">Makeup Artists</a>
+        <a href="../#vendors">Decorators</a>
+        <a href="../#vendors">Mehndi Artists</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Wedding Planning</h3>
+        <a href="../#assistant">Budget Planner</a>
+        <a href="../#assistant">AI Assistant</a>
+        <a href="../#inspiration">Inspiration</a>
+        <a href="../#review">Write a Review</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">For Vendors</h3>
+        <a href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a href="../#top">Vendor Login</a>
+        <a href="mailto:hello@weddingdost.com">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Social</h3>
+        <a href="https://www.instagram.com/" rel="noopener" target="_blank">Instagram</a>
+        <a href="https://www.facebook.com/" rel="noopener" target="_blank">Facebook</a>
+        <a href="https://www.youtube.com/" rel="noopener" target="_blank">YouTube</a>
+        <a href="https://www.pinterest.com/" rel="noopener" target="_blank">Pinterest</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+      <span><a href="../#top">Privacy Policy</a> · <a href="../#top">Terms and Conditions</a></span>
+    </div>
+  </footer>
+
+  <!-- LOGIN DIALOG -->
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">We will text you a 6 digit code.</p>
+
+      <div class="login-step" id="loginStepPhone">
+        <label for="loginPhone">Mobile number</label>
+        <div class="login-row">
+          <span class="cc">+91</span>
+          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit number" required />
+        </div>
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Send code</button>
+      </div>
+
+      <div class="login-step" id="loginStepCode" hidden>
+        <label for="loginCode">6 digit code</label>
+        <input id="loginCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
+        <p class="login-hint" id="loginHint"></p>
+        <div class="login-actions">
+          <button class="btn btn-maroon" type="submit" id="loginVerifyBtn">Log in</button>
+          <button class="btn-link" type="button" id="loginResendBtn">Send a new code</button>
+        </div>
+      </div>
+
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountPhone"></strong></p>
+        <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
+      </div>
+
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <!-- CHAT -->
+  <div class="chat-widget" id="chatWidget" role="dialog" aria-label="Dost AI chat" hidden>
+    <div class="chat-head">
+      <span class="chat-title">Dost AI</span>
+      <button id="chatClose" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="chat-log" id="chatLog" aria-live="polite">
+      <p class="bot">Hi! I can help with venue budgets, shortlists and guest counts. Ask me something.</p>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <label class="sr-only" for="chatInput">Message</label>
+      <input id="chatInput" placeholder="Ask Dost AI..." autocomplete="off" />
+      <button class="btn btn-maroon" type="submit">Send</button>
+    </form>
+  </div>
+  <button class="chat-fab" id="chatBtn" aria-label="Open Dost AI chat">
+    Ask Dost AI
+  </button>
+
+  <script src="venues.js?v=1"></script>
+</body>
+</html>

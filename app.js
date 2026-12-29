@@ -240,7 +240,8 @@
   /* Highlight current section in nav */
   var navLinks = Array.prototype.slice.call(mainNav.querySelectorAll('a'));
   var sections = navLinks.map(function (a) {
-    return document.querySelector(a.getAttribute('href'));
+    var href = a.getAttribute('href') || '';
+    return href.charAt(0) === '#' ? document.querySelector(href) : null;
   });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -248,7 +249,7 @@
         if (!entry.isIntersecting) return;
         var id = '#' + entry.target.id;
         navLinks.forEach(function (a) {
-          a.classList.toggle('is-current', a.getAttribute('href') === id);
+          if ((a.getAttribute('href') || '').charAt(0) === '#') a.classList.toggle('is-current', a.getAttribute('href') === id);
         });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });

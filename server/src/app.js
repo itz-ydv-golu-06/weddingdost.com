@@ -38,6 +38,12 @@ const STATIC_PATHS = new Map([
   ['/app.js', 'app.js'],
   ['/font.css', 'font.css'],
   ['/OFL.txt', 'OFL.txt'],
+  /* Venues page lives in its own folder and uses ../ for shared files. */
+  ['/venues', 'venues/index.html'],
+  ['/venues/', 'venues/index.html'],
+  ['/venues/index.html', 'venues/index.html'],
+  ['/venues/venues.css', 'venues/venues.css'],
+  ['/venues/venues.js', 'venues/venues.js'],
 ]);
 
 const SESSION_DAYS = 30;
