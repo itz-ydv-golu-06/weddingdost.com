@@ -73,20 +73,43 @@
 
   /* ---------- Vendors ---------- */
 
+  var CAT_IMG = {
+    Venues: 'assets/img/venue-heritage.jpg',
+    Photographers: 'assets/img/vendor-photographer.jpg',
+    Makeup: 'assets/img/vendor-makeup.jpg',
+    Decorators: 'assets/img/vendor-decorator.jpg',
+    Invitations: 'assets/img/cat-planners.jpg',
+    Mehndi: 'assets/img/cat-mehndi.jpg'
+  };
+  var CAT_LABEL = {
+    Venues: 'Venue',
+    Photographers: 'Photographer',
+    Makeup: 'Makeup Artist',
+    Decorators: 'Decorator',
+    Invitations: 'Invitations',
+    Mehndi: 'Mehndi Artist'
+  };
+
   function formatPrice(v) {
     return '\u20B9' + Number(v.price).toLocaleString('en-IN') + ' <small>' + escapeHtml(v.unit) + '</small>';
   }
 
   function cardHtml(v) {
+    var img = CAT_IMG[v.category] || 'assets/img/cat-venues.jpg';
+    var label = CAT_LABEL[v.category] || v.category;
     return (
       '<article class="vendor-card">' +
-        '<div class="vendor-top">' +
-          '<span class="vendor-cat">' + escapeHtml(v.category) + '</span>' +
-          '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + Number(v.rating).toFixed(1) + '</span>' +
+        '<div class="vendor-photo">' +
+          '<img src="' + img + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
+          '<span class="verified">Verified</span>' +
+          '<span class="vendor-like" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>' +
         '</div>' +
+        '<p class="vendor-cat">' + escapeHtml(label) + '</p>' +
         '<h3>' + escapeHtml(v.name) + '</h3>' +
-        '<p class="vendor-meta">' + escapeHtml(v.city) + ', India \u00B7 ' + Number(v.reviews) + ' reviews</p>' +
-        '<p class="vendor-price">' + formatPrice(v) + '</p>' +
+        '<p class="vendor-meta">' + escapeHtml(v.city) + ', India</p>' +
+        '<p class="vendor-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + Number(v.rating).toFixed(1) + ' \u00B7 ' + Number(v.reviews) + ' reviews</p>' +
+        '<p class="vendor-price">Starting from ' + formatPrice(v) + '</p>' +
+        '<button class="card-btn profile-btn" type="button" data-vendor="' + escapeHtml(v.name) + '">View Profile</button>' +
       '</article>'
     );
   }
@@ -488,10 +511,19 @@
     updateLoginButton();
   });
 
-  /* Dost Genie link opens chat */
+  /* Dost AI links open chat */
   document.getElementById('genieLink').addEventListener('click', function (e) {
     e.preventDefault();
     chatWidget.hidden = false;
+    chatInput.focus();
+  });
+
+  /* "View Profile" on a vendor card asks Dost AI about that vendor. */
+  grid.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.profile-btn') : null;
+    if (!btn) return;
+    chatWidget.hidden = false;
+    chatInput.value = 'Tell me about ' + btn.getAttribute('data-vendor');
     chatInput.focus();
   });
 

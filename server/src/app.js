@@ -16,7 +16,15 @@ const STATIC_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
 };
+
+/* Public images live in assets/img. Nothing outside that folder is served. */
+const ASSETS_DIR = path.join(ROOT_DIR, 'assets', 'img');
 
 /* Only these public files are served. server/, .git and docs/ are never exposed. */
 const STATIC_PATHS = new Map([
@@ -95,18 +103,32 @@ function serveStatic(req, res, pathname) {
     res.end();
     return;
   }
-  const rel = STATIC_PATHS.get(pathname);
-  if (!rel) throw new HttpError(404, 'NOT_FOUND', 'Not found.');
+  let filePath = null;
+  let typePath = null;
+  if (pathname.startsWith('/assets/img/')) {
+    const name = pathname.slice('/assets/img/'.length);
+    if (/^[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp|svg)$/i.test(name)) {
+      filePath = path.join(ASSETS_DIR, name);
+      typePath = name;
+    }
+  } else {
+    const rel = STATIC_PATHS.get(pathname);
+    if (rel) {
+      filePath = path.join(ROOT_DIR, rel);
+      typePath = rel;
+    }
+  }
+  if (!filePath) throw new HttpError(404, 'NOT_FOUND', 'Not found.');
   let data;
   try {
-    data = fs.readFileSync(path.join(ROOT_DIR, rel));
+    data = fs.readFileSync(filePath);
   } catch {
     throw new HttpError(404, 'NOT_FOUND', 'Not found.');
   }
   res.writeHead(200, {
-    'Content-Type': STATIC_TYPES[path.extname(rel)] || 'application/octet-stream',
+    'Content-Type': STATIC_TYPES[path.extname(typePath)] || 'application/octet-stream',
     'Content-Length': data.length,
-    'Cache-Control': 'no-cache',
+    'Cache-Control': 'public, max-age=3600',
   });
   res.end(req.method === 'HEAD' ? undefined : data);
 }
