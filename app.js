@@ -22,13 +22,7 @@
     { slug: 'mehendi-kaar', name: 'Mehendi Kaar', category: 'Mehndi', city: 'Delhi NCR', price: 9000, unit: 'bridal', rating: 4.5, reviews: 58 }
   ];
 
-  var state = { category: '', city: '', query: '' };
-
   var grid = document.getElementById('vendorGrid');
-  var countEl = document.getElementById('resultCount');
-  var emptyEl = document.getElementById('emptyState');
-  var queryEl = document.getElementById('vendorQuery');
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
 
   /* ---------- API helper ---------- */
 
@@ -71,14 +65,23 @@
     return '+91 ' + p.slice(0, 2) + '\u2022\u2022\u2022 \u2022\u2022' + p.slice(-3);
   }
 
-  /* ---------- Vendors ---------- */
+  /* ---------- Home featured vendors: six only. The full list lives on the All Vendors page. ---------- */
+
+  var FEATURED = [
+    { name: 'Royal Garden Banquets', category: 'Venues', city: 'Delhi NCR', price: 1800, unit: 'per plate', rating: 4.8, reviews: 212 },
+    { name: 'Candid Clicks Studio', category: 'Photographers', city: 'Mumbai', price: 65000, unit: 'per day', rating: 4.7, reviews: 148 },
+    { name: 'Glow by Naina', category: 'Makeup', city: 'Delhi NCR', price: 28000, unit: 'bridal package', rating: 4.9, reviews: 203 },
+    { name: 'Phool Mandap Decor', category: 'Decorators', city: 'Jaipur', price: 150000, unit: 'onwards', rating: 4.8, reviews: 139 },
+    { name: 'Saffron Kitchen', category: 'Caterers', city: 'New Delhi', price: 800, unit: 'per plate', rating: 4.7, reviews: 310 },
+    { name: 'Henna by Kavya', category: 'Mehndi', city: 'Mumbai', price: 12000, unit: 'bridal', rating: 4.9, reviews: 165 }
+  ];
 
   var CAT_IMG = {
     Venues: 'assets/img/venue-heritage.jpg',
     Photographers: 'assets/img/vendor-photographer.jpg',
     Makeup: 'assets/img/vendor-makeup.jpg',
     Decorators: 'assets/img/vendor-decorator.jpg',
-    Invitations: 'assets/img/cat-planners.jpg',
+    Caterers: 'assets/img/vendor-caterer.jpg',
     Mehndi: 'assets/img/cat-mehndi.jpg'
   };
   var CAT_LABEL = {
@@ -86,7 +89,7 @@
     Photographers: 'Photographer',
     Makeup: 'Makeup Artist',
     Decorators: 'Decorator',
-    Invitations: 'Invitations',
+    Caterers: 'Caterer',
     Mehndi: 'Mehndi Artist'
   };
 
@@ -109,117 +112,31 @@
         '<p class="vendor-meta">' + escapeHtml(v.city) + ', India</p>' +
         '<p class="vendor-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + Number(v.rating).toFixed(1) + ' \u00B7 ' + Number(v.reviews) + ' reviews</p>' +
         '<p class="vendor-price">Starting from ' + formatPrice(v) + '</p>' +
-        '<button class="card-btn profile-btn" type="button" data-vendor="' + escapeHtml(v.name) + '">View Profile</button>' +
+        '<a class="card-btn profile-btn" href="vendors/">View Profile</a>' +
       '</article>'
     );
   }
 
-  function drawVendors(items, total) {
-    grid.innerHTML = items.map(cardHtml).join('');
-    emptyEl.hidden = items.length > 0;
-    var parts = [];
-    if (state.category) parts.push(state.category);
-    if (state.city) parts.push('in ' + state.city);
-    var label = parts.length ? parts.join(' ') : 'All vendors';
-    countEl.textContent = total + (total === 1 ? ' vendor found' : ' vendors found') + ' \u00B7 ' + label;
-    chips.forEach(function (c) {
-      var active = c.getAttribute('data-filter') === state.category;
-      c.classList.toggle('is-active', active);
-      c.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+  function renderFeatured() {
+    if (!grid) return;
+    grid.innerHTML = FEATURED.map(cardHtml).join('');
   }
 
-  function filterLocal() {
-    var q = state.query.trim().toLowerCase();
-    var words = q ? q.split(/\s+/) : [];
-    var list = FALLBACK_VENDORS.filter(function (v) {
-      if (state.category && v.category !== state.category) return false;
-      if (state.city && v.city !== state.city) return false;
-      if (words.length) {
-        var hay = (v.name + ' ' + v.category + ' ' + v.city + ' ' + v.price + ' ' + v.slug).toLowerCase();
-        for (var i = 0; i < words.length; i++) {
-          if (hay.indexOf(words[i]) === -1) return false;
-        }
-      }
-      return true;
-    });
-    return { items: list, total: list.length };
-  }
-
-  var renderSeq = 0;
-
-  function fetchVendors() {
-    var seq = ++renderSeq;
-    var params = new URLSearchParams();
-    if (state.category) params.set('category', state.category);
-    if (state.city) params.set('city', state.city);
-    if (state.query.trim()) params.set('q', state.query.trim());
-    params.set('limit', '50');
-    countEl.textContent = 'Loading vendors\u2026';
-    api('/api/vendors?' + params.toString()).then(function (data) {
-      if (seq !== renderSeq) return;
-      drawVendors(data.items, data.total);
-    }).catch(function (err) {
-      if (seq !== renderSeq) return;
-      if (err.code === 'NETWORK') {
-        /* Static host with no API: keep the page useful with the built-in list. */
-        var local = filterLocal();
-        drawVendors(local.items, local.total);
-        return;
-      }
-      countEl.textContent = err.message || 'Could not load vendors. Try again.';
-    });
-  }
-
-  function showVendors(opts) {
-    opts = opts || {};
-    if (opts.category !== undefined) state.category = opts.category;
-    if (opts.city !== undefined) state.city = opts.city;
-    if (opts.query !== undefined) {
-      state.query = opts.query;
-      queryEl.value = opts.query;
-    }
-    fetchVendors();
-    var target = document.getElementById('vendors');
-    if (target && opts.scroll !== false) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      showVendors({ category: c.getAttribute('data-filter') || '', city: '', query: '', scroll: false });
-    });
-  });
-
-  var queryTimer = null;
-  queryEl.addEventListener('input', function () {
-    state.query = queryEl.value;
-    clearTimeout(queryTimer);
-    queryTimer = setTimeout(fetchVendors, 250);
-  });
-
-  document.querySelectorAll('[data-filter]').forEach(function (el) {
-    if (el.classList.contains('chip')) return;
-    el.addEventListener('click', function (e) {
-      e.preventDefault();
-      var cat = el.getAttribute('data-filter') || '';
-      var city = el.getAttribute('data-city');
-      if (city !== null) {
-        showVendors({ category: cat, city: city, query: '' });
-      } else {
-        showVendors({ category: cat, city: '', query: '' });
-      }
-    });
-  });
-
-  /* Hero search */
+  /* Hero search sends the choice to the All Vendors page. */
   var heroForm = document.getElementById('heroSearch');
   heroForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    showVendors({
-      category: document.getElementById('vendorType').value,
-      city: document.getElementById('citySelect').value,
-      query: ''
-    });
+    var category = document.getElementById('vendorType').value;
+    var city = document.getElementById('citySelect').value;
+    if (category === 'Venues') {
+      location.href = 'venues/';
+      return;
+    }
+    var params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (city) params.set('city', city);
+    var query = params.toString();
+    location.href = 'vendors/' + (query ? '?' + query : '');
   });
 
   /* Mobile menu */
@@ -270,52 +187,11 @@
     if (dialog.open) dialog.close();
   });
 
-  var CITIES = ['Delhi NCR', 'Mumbai', 'Bengaluru', 'Pune', 'Jaipur', 'Hyderabad', 'Lucknow'];
-  var CAT_WORDS = [
-    ['venues?', 'Venues'],
-    ['photo(?:graphers?|s)?', 'Photographers'],
-    ['makeup', 'Makeup'],
-    ['decor(?:ators?)?', 'Decorators'],
-    ['invit(?:ations?|es?)', 'Invitations'],
-    ['me+h?ndi', 'Mehndi']
-  ];
-
-  /* Turns text like "photographer in Jaipur" into a category, a city and the remaining words. */
-  function parseQuery(raw) {
-    var text = ' ' + raw.toLowerCase() + ' ';
-    var cat = '';
-    var city = '';
-    var i;
-    for (i = 0; i < CAT_WORDS.length; i++) {
-      var re = new RegExp('\\b' + CAT_WORDS[i][0] + '\\b', 'i');
-      if (re.test(text)) {
-        cat = CAT_WORDS[i][1];
-        text = text.replace(re, ' ');
-      }
-    }
-    for (i = 0; i < CITIES.length; i++) {
-      var first = CITIES[i].split(' ')[0];
-      var cRe = new RegExp('\\b' + first + '(?: ncr)?\\b', 'i');
-      if (cRe.test(text)) {
-        city = CITIES[i];
-        text = text.replace(cRe, ' ');
-      }
-    }
-    text = text.replace(/\b(in|near|at|the|a|an|for|and|of|to|best)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    return { category: cat, city: city, query: text };
-  }
-
+  /* The search dialog sends the words to the All Vendors page. */
   function runGlobalSearch(value) {
     var q = (value || '').trim();
-    var parsed = parseQuery(q);
-    state.category = parsed.category;
-    state.city = parsed.city;
-    state.query = parsed.query;
-    queryEl.value = parsed.query;
-    fetchVendors();
     if (dialog.open) dialog.close();
-    var target = document.getElementById('vendors');
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    location.href = 'vendors/' + (q ? '?q=' + encodeURIComponent(q) : '');
   }
 
   document.getElementById('globalSearchGo').addEventListener('click', function (e) {
@@ -516,15 +392,6 @@
   document.getElementById('genieLink').addEventListener('click', function (e) {
     e.preventDefault();
     chatWidget.hidden = false;
-    chatInput.focus();
-  });
-
-  /* "View Profile" on a vendor card asks Dost AI about that vendor. */
-  grid.addEventListener('click', function (e) {
-    var btn = e.target.closest ? e.target.closest('.profile-btn') : null;
-    if (!btn) return;
-    chatWidget.hidden = false;
-    chatInput.value = 'Tell me about ' + btn.getAttribute('data-vendor');
     chatInput.focus();
   });
 
@@ -839,5 +706,5 @@
   }
 
   setupHeroVideo();
-  fetchVendors();
+  renderFeatured();
 })();

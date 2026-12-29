@@ -50,6 +50,19 @@ const STATIC_PATHS = new Map([
   ['/venues/venue.html', 'venues/venue.html'],
   ['/venues/venue.css', 'venues/venue.css'],
   ['/venues/venue.js', 'venues/venue.js'],
+  /* All Vendors page lives in its own folder. */
+  ['/vendors', 'vendors/index.html'],
+  ['/vendors/', 'vendors/index.html'],
+  ['/vendors/index.html', 'vendors/index.html'],
+  ['/vendors/vendors.css', 'vendors/vendors.css'],
+  ['/vendors/vendors.js', 'vendors/vendors.js'],
+  ['/vendors/vendor-data.js', 'vendors/vendor-data.js'],
+  /* Coming Soon page for Photos, Real Weddings, Inspiration and Write a Review. */
+  ['/coming-soon', 'coming-soon/index.html'],
+  ['/coming-soon/', 'coming-soon/index.html'],
+  ['/coming-soon/index.html', 'coming-soon/index.html'],
+  ['/coming-soon/coming-soon.css', 'coming-soon/coming-soon.css'],
+  ['/coming-soon/coming-soon.js', 'coming-soon/coming-soon.js'],
 ]);
 
 const SESSION_DAYS = 30;

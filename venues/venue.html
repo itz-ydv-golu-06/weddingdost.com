@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../font.css" />
-  <link rel="stylesheet" href="../styles.css?v=5" />
+  <link rel="stylesheet" href="../styles.css?v=6" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
-  <link rel="stylesheet" href="venue.css?v=1" />
+  <link rel="stylesheet" href="venue.css?v=2" />
 </head>
 <body>
   <a class="skip-link" href="#venueMain">Skip to venue details</a>
@@ -41,10 +41,10 @@
       <nav class="main-nav" id="mainNav" aria-label="Main">
         <a href="../">Home</a>
         <a class="is-current" href="./">Venues</a>
-        <a href="../#vendors">Vendors</a>
-        <a href="../#stories">Real Weddings</a>
-        <a href="../#inspiration">Inspiration</a>
-        <a href="../#review">Write a review</a>
+        <a href="../vendors/">Vendors</a>
+        <a href="../coming-soon/">Real Weddings</a>
+        <a href="../coming-soon/">Inspiration</a>
+        <a href="../coming-soon/">Write a review</a>
       </nav>
       <div class="nav-actions">
         <a class="icon-btn" href="./" aria-label="Search venues">
@@ -87,7 +87,7 @@
             <figure class="vd-shot"><img id="photoSide1" src="" alt="" /></figure>
             <figure class="vd-shot vd-shot-last">
               <img id="photoSide2" src="" alt="" />
-              <button class="vd-viewall vd-viewall-btn" type="button" id="viewAllPhotos">View all photos</button>
+              <a class="vd-viewall vd-viewall-btn" id="viewAllPhotos" href="../coming-soon/">View all photos</a>
             </figure>
           </div>
         </div>
@@ -211,17 +211,17 @@
       <div class="footer-col">
         <h3 class="footer-col-title">Explore Vendors</h3>
         <a href="./">Wedding Venues</a>
-        <a href="../#vendors">Photographers</a>
-        <a href="../#vendors">Makeup Artists</a>
-        <a href="../#vendors">Decorators</a>
-        <a href="../#vendors">Mehndi Artists</a>
+        <a href="../vendors/?category=Photographers">Photographers</a>
+        <a href="../vendors/?category=Makeup">Makeup Artists</a>
+        <a href="../vendors/?category=Decorators">Decorators</a>
+        <a href="../vendors/?category=Mehndi">Mehndi Artists</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Wedding Planning</h3>
         <a href="../#assistant">Budget Planner</a>
         <a href="../#assistant">AI Assistant</a>
-        <a href="../#inspiration">Inspiration</a>
-        <a href="../#review">Write a Review</a>
+        <a href="../coming-soon/">Inspiration</a>
+        <a href="../coming-soon/">Write a Review</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">For Vendors</h3>
@@ -242,17 +242,6 @@
       <span><a href="../#top">Privacy Policy</a> · <a href="../#top">Terms and Conditions</a></span>
     </div>
   </footer>
-
-  <!-- PHOTO DIALOG -->
-  <dialog class="login-dialog vd-photo-dialog" id="photoDialog" aria-labelledby="photoTitle">
-    <div class="login-box vd-photo-box">
-      <h2 id="photoTitle">Photos</h2>
-      <div class="vd-photo-grid" id="photoGrid"></div>
-      <button class="dialog-close" type="button" id="photoClose" aria-label="Close photos">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-    </div>
-  </dialog>
 
   <!-- LOGIN DIALOG -->
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">

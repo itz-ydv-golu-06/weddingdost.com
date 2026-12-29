@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Wedding Vendors — WeddingDost</title>
+  <meta name="description" content="Find the perfect wedding vendors for your big day. Browse photographers, makeup artists, decorators, planners, caterers and more on WeddingDost." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../font.css" />
+  <link rel="stylesheet" href="../styles.css?v=6" />
+  <link rel="stylesheet" href="vendors.css?v=1" />
+  <link rel="icon" type="image/png" href="../assets/img/logo.png" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ICON SPRITE -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 20.3l-1.4-1.3C5.9 14.7 3 12.1 3 8.9 3 6.4 4.9 4.5 7.4 4.5c1.4 0 2.8.7 3.7 1.8l.9 1.1.9-1.1c.9-1.1 2.3-1.8 3.7-1.8 2.5 0 4.4 1.9 4.4 4.4 0 3.2-2.9 5.8-7.6 10.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M8 16l8-8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../" aria-label="WeddingDost home"><img class="brand-logo" src="../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../venues/">Venues</a>
+        <a class="is-current" href="./" aria-current="page">Vendors</a>
+        <a href="../coming-soon/">Real Weddings</a>
+        <a href="../coming-soon/">Inspiration</a>
+        <a href="../coming-soon/">Write a review</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="searchBtn" aria-label="Search vendors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        </button>
+        <a class="login-link" href="../">Login</a>
+        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- PAGE HEAD -->
+    <section class="vp-head">
+      <div class="vp-wrap">
+        <nav class="vp-crumbs" aria-label="Breadcrumb">
+          <a href="../">Home</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Vendors</span>
+        </nav>
+        <p class="vp-eyebrow">All wedding vendors</p>
+        <h1>Find the Perfect Wedding Vendors for Your Big Day</h1>
+        <p class="vp-lead">Discover talented wedding professionals, explore their work and bring your dream wedding to life.</p>
+
+        <form class="vp-search" id="vendorSearch" aria-label="Search wedding vendors">
+          <div class="vp-field">
+            <label for="searchCity">SELECT CITY</label>
+            <select id="searchCity"><option value="">All cities</option></select>
+          </div>
+          <div class="vp-field">
+            <label for="searchCat">SELECT VENDOR CATEGORY</label>
+            <select id="searchCat"><option value="">All categories</option></select>
+          </div>
+          <div class="vp-field vp-field-grow">
+            <label for="searchQ">SEARCH VENDOR</label>
+            <input id="searchQ" type="search" placeholder="Name, city or service" />
+          </div>
+          <button class="btn btn-maroon vp-search-btn" type="submit">Search Vendor</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="vp-band vp-band-soft" aria-labelledby="catsTitle">
+      <div class="vp-wrap">
+        <p class="vp-eyebrow">Categories</p>
+        <h2 id="catsTitle" class="vp-h2">Browse every wedding service</h2>
+        <div class="vnd-groups" id="catGroups"></div>
+      </div>
+    </section>
+
+    <!-- ALL VENDORS + FILTERS -->
+    <section class="vp-band" id="results" aria-labelledby="allTitle">
+      <div class="vp-wrap vnd-layout">
+        <button class="vnd-filters-toggle btn" type="button" id="filtersToggle" aria-expanded="false" aria-controls="filterPanel">Filters</button>
+        <aside class="vnd-filters" id="filterPanel" aria-label="Filters">
+          <div class="vnd-filters-head">
+            <h2>Filters</h2>
+            <button class="vnd-clear" type="button" id="clearFilters">Clear All Filters</button>
+          </div>
+          <div class="vnd-fgroup">
+            <label class="vnd-flabel" for="fCity">City</label>
+            <select id="fCity"><option value="">All cities</option></select>
+          </div>
+          <fieldset class="vnd-fgroup">
+            <legend class="vnd-flabel">Vendor category</legend>
+            <div class="vnd-checks" id="fCats"></div>
+          </fieldset>
+          <fieldset class="vnd-fgroup">
+            <legend class="vnd-flabel">Price range</legend>
+            <div class="vnd-price-row">
+              <label class="sr-only" for="fMin">Minimum price</label>
+              <input id="fMin" type="number" min="0" step="500" placeholder="Min ₹" />
+              <span aria-hidden="true">–</span>
+              <label class="sr-only" for="fMax">Maximum price</label>
+              <input id="fMax" type="number" min="0" step="500" placeholder="Max ₹" />
+            </div>
+          </fieldset>
+          <fieldset class="vnd-fgroup">
+            <legend class="vnd-flabel">Rating</legend>
+            <label class="vnd-check"><input type="radio" name="fRating" value="0" checked /> <span>Any rating</span></label>
+            <label class="vnd-check"><input type="radio" name="fRating" value="4" /> <span>4+ stars</span></label>
+            <label class="vnd-check"><input type="radio" name="fRating" value="3" /> <span>3+ stars</span></label>
+          </fieldset>
+          <div class="vnd-fgroup">
+            <label class="vnd-check"><input type="checkbox" id="fVerified" /> <span>Verified vendors only</span></label>
+          </div>
+          <button class="btn btn-maroon vnd-apply" type="button" id="applyFilters">Apply Filters</button>
+        </aside>
+
+        <div class="vnd-results">
+          <div class="vnd-results-head">
+            <div>
+              <h2 id="allTitle" class="vp-h2">All Wedding Vendors</h2>
+              <p class="vnd-count" id="vendorCount" aria-live="polite"></p>
+            </div>
+            <div class="vnd-tools">
+              <label class="vnd-sort">
+                <span class="sr-only">Sort vendors by</span>
+                <select id="sortBy">
+                  <option value="recommended">SORT BY: Recommended</option>
+                  <option value="rating">Highest rated</option>
+                  <option value="price-asc">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                </select>
+              </label>
+              <div class="vnd-view" role="group" aria-label="Grid or list view">
+                <button type="button" class="is-active" data-view="grid" aria-pressed="true">Grid</button>
+                <button type="button" data-view="list" aria-pressed="false">List</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="vnd-grid" id="vendorList"></div>
+          <p class="vnd-empty" id="vendorEmpty" hidden>No vendors match your filters. Try another city, category or price range.</p>
+
+          <div class="vnd-more">
+            <span id="vendorShown"></span>
+            <button class="btn vnd-loadmore" type="button" id="loadMore">Load More Vendors</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POPULAR PHOTOGRAPHERS -->
+    <section class="vp-band vp-band-soft" aria-labelledby="photogsTitle">
+      <div class="vp-wrap">
+        <div class="vnd-strip-head">
+          <h2 id="photogsTitle" class="vp-h2">Popular Wedding Photographers</h2>
+          <a class="vnd-textlink" href="?category=Photographers">View All <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="vnd-strip" id="topPhotogs"></div>
+      </div>
+    </section>
+
+    <!-- TOP MAKEUP ARTISTS -->
+    <section class="vp-band" aria-labelledby="makeupTitle">
+      <div class="vp-wrap">
+        <div class="vnd-strip-head">
+          <h2 id="makeupTitle" class="vp-h2">Top Bridal Makeup Artists</h2>
+          <a class="vnd-textlink" href="?category=Makeup">View All <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="vnd-strip" id="topMakeup"></div>
+      </div>
+    </section>
+
+    <!-- DISCOVER BY CITY -->
+    <section class="vp-band vp-band-soft" aria-labelledby="citiesTitle">
+      <div class="vp-wrap">
+        <div class="vnd-strip-head">
+          <div>
+            <p class="vp-eyebrow">Discover by city</p>
+            <h2 id="citiesTitle" class="vp-h2">Vendors in your city</h2>
+          </div>
+        </div>
+        <div class="vnd-cities" id="cityGrid"></div>
+      </div>
+    </section>
+
+    <!-- POPULAR SERVICES -->
+    <section class="vp-band" aria-labelledby="servicesTitle">
+      <div class="vp-wrap">
+        <p class="vp-eyebrow">Popular services</p>
+        <h2 id="servicesTitle" class="vp-h2">Top-rated across every service</h2>
+        <div class="vnd-services">
+          <a href="?category=Photographers">Best Wedding Photographers <span aria-hidden="true">→</span></a>
+          <a href="?category=Makeup">Top Bridal Makeup Artists <span aria-hidden="true">→</span></a>
+          <a href="?category=Decorators">Wedding Decorators <span aria-hidden="true">→</span></a>
+          <a href="?category=Planners">Wedding Planners <span aria-hidden="true">→</span></a>
+          <a href="?category=Caterers">Wedding Caterers <span aria-hidden="true">→</span></a>
+          <a href="../venues/">Luxury Wedding Venues <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSPIRATION -->
+    <section class="vp-band vp-band-soft" aria-labelledby="inspTitle">
+      <div class="vp-wrap">
+        <p class="vp-eyebrow">Inspiration</p>
+        <h2 id="inspTitle" class="vp-h2">Pin it, save it, share it</h2>
+        <div class="vnd-insp">
+          <a class="vnd-insp-tile" href="../coming-soon/">
+            <img src="../assets/img/insp-photography.jpg" alt="Indian couple wedding portrait" loading="lazy" />
+            <span>Wedding photography</span>
+          </a>
+          <a class="vnd-insp-tile" href="../coming-soon/">
+            <img src="../assets/img/insp-mehndi.jpg" alt="Bridal mehndi design on hands" loading="lazy" />
+            <span>Mehndi designs</span>
+          </a>
+          <a class="vnd-insp-tile" href="../coming-soon/">
+            <img src="../assets/img/insp-decor.jpg" alt="Wedding stage decoration with blue drapes and flowers" loading="lazy" />
+            <span>Wedding decorations</span>
+          </a>
+          <a class="vnd-insp-tile" href="../coming-soon/">
+            <img src="../assets/img/insp-bridal.jpg" alt="Bridal red lehenga with gold jewellery" loading="lazy" />
+            <span>Bridal fashion</span>
+          </a>
+          <a class="vnd-insp-tile" href="../coming-soon/">
+            <img src="../assets/img/insp-mandap.jpg" alt="Marigold mandap decoration" loading="lazy" />
+            <span>Mandap designs</span>
+          </a>
+          <a class="vnd-insp-tile" href="../coming-soon/">
+            <img src="../assets/img/insp-outfits.jpg" alt="Groom in an embroidered sherwani" loading="lazy" />
+            <span>Wedding themes</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOR PROFESSIONALS -->
+    <section class="vnd-pro-band" aria-labelledby="proTitle">
+      <div class="vp-wrap">
+        <p class="vp-eyebrow gold">For wedding professionals</p>
+        <h2 id="proTitle">Are You a Wedding Professional?</h2>
+        <p>Showcase your work, connect with couples and grow your wedding business with WeddingDost.</p>
+        <a class="btn btn-gold" href="mailto:partners@weddingdost.com">List Your Business</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="../"><img class="footer-logo-img" src="../assets/img/logo-white.png" alt="" width="36" height="36" />WeddingDost</a>
+        <p class="footer-tag">Your Dream Wedding Starts Here.</p>
+        <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
+        <p><a class="footer-about" href="../#top">About WeddingDost</a></p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore Vendors</h3>
+        <a href="../venues/">Wedding Venues</a>
+        <a href="?category=Photographers">Photographers</a>
+        <a href="?category=Makeup">Makeup Artists</a>
+        <a href="?category=Decorators">Decorators</a>
+        <a href="?category=Mehndi">Mehndi Artists</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Wedding Planning</h3>
+        <a href="../#assistant">Budget Planner</a>
+        <a href="../#assistant">AI Assistant</a>
+        <a href="../coming-soon/">Inspiration</a>
+        <a href="../coming-soon/">Write a Review</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">For Vendors</h3>
+        <a href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a href="../#top">Vendor Login</a>
+        <a href="mailto:hello@weddingdost.com">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Social</h3>
+        <a href="https://www.instagram.com/" rel="noopener" target="_blank">Instagram</a>
+        <a href="https://www.facebook.com/" rel="noopener" target="_blank">Facebook</a>
+        <a href="https://www.youtube.com/" rel="noopener" target="_blank">YouTube</a>
+        <a href="https://www.pinterest.com/" rel="noopener" target="_blank">Pinterest</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+      <span><a href="../#top">Privacy Policy</a> · <a href="../#top">Terms and Conditions</a></span>
+    </div>
+  </footer>
+
+  <script src="vendor-data.js?v=1"></script>
+  <script src="vendors.js?v=1"></script>
+</body>
+</html>

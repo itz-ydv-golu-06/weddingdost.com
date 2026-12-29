@@ -122,11 +122,6 @@
       return '<div class="vd-faq"><h3>' + escapeHtml(f.q) + '</h3><p>' + escapeHtml(f.a) + '</p></div>';
     }).join('');
 
-    $('photoTitle').textContent = v.name + ' \u2014 ' + v.photos + ' photos';
-    $('photoGrid').innerHTML = g.map(function (name, i) {
-      return '<img src="' + IMG + escapeHtml(name) + '" alt="' + escapeHtml(v.name) + ' photo ' + (i + 1) + '" loading="lazy" />';
-    }).join('');
-
     var sim = VENUES.filter(function (x) {
       return x.slug !== v.slug && (x.type === v.type || x.city === v.city);
     });
@@ -144,22 +139,6 @@
       '</a>';
     }).join('');
   }
-
-  /* ---------- Photo dialog ---------- */
-
-  var photoDialog = $('photoDialog');
-  function closePhotoDialog() {
-    if (typeof photoDialog.close === 'function' && photoDialog.open) photoDialog.close();
-    else photoDialog.removeAttribute('open');
-  }
-  $('viewAllPhotos').addEventListener('click', function () {
-    if (typeof photoDialog.showModal === 'function') photoDialog.showModal();
-    else photoDialog.setAttribute('open', '');
-    $('photoClose').focus();
-  });
-  $('photoClose').addEventListener('click', closePhotoDialog);
-  photoDialog.addEventListener('click', function (e) { if (e.target === photoDialog) closePhotoDialog(); });
-  photoDialog.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePhotoDialog(); });
 
   /* ---------- Quote form ---------- */
 
