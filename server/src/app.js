@@ -143,7 +143,8 @@ function serveStatic(req, res, pathname) {
   res.writeHead(200, {
     'Content-Type': type,
     'Content-Length': data.length,
-    'Cache-Control': 'public, max-age=3600',
+    /* Images can be cached. Pages, styles and scripts must refresh on each visit. */
+    'Cache-Control': type.startsWith('image/') ? 'public, max-age=3600' : 'no-cache',
   });
   res.end(req.method === 'HEAD' ? undefined : data);
 }
