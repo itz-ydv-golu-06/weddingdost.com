@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Profile — WeddingDost</title>
+  <meta name="description" content="See photos, prices, services and reviews for a wedding vendor on WeddingDost." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../font.css" />
+  <link rel="stylesheet" href="../../styles.css?v=7" />
+  <link rel="stylesheet" href="profile.css?v=1" />
+  <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ICON SPRITE -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../../" aria-label="WeddingDost home"><img class="brand-logo" src="../../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../../">Home</a>
+        <a href="../../venues/">Venues</a>
+        <a class="is-current" href="../" aria-current="page">Vendors</a>
+        <a href="../../coming-soon/">Real Weddings</a>
+        <a href="../../coming-soon/">Inspiration</a>
+        <a href="../../coming-soon/">Write a review</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-btn" href="../all/" aria-label="Search vendors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        </a>
+        <a class="login-link" href="../../">Login</a>
+        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="profileRoot">
+      <!-- PAGE HEAD -->
+      <section class="vpf-head">
+        <div class="vpf-wrap">
+          <nav class="vpf-crumbs" aria-label="Breadcrumb">
+            <a href="../../">Home</a> <span aria-hidden="true">/</span>
+            <a href="../">Vendors</a> <span aria-hidden="true">/</span>
+            <a href="../all/">All Wedding Vendors</a> <span aria-hidden="true">/</span>
+            <span id="crumbName" aria-current="page"></span>
+          </nav>
+          <p class="vpf-eyebrow" id="vendorCat"></p>
+          <h1 id="vendorName"></h1>
+          <p class="vpf-badges">
+            <span class="vpf-verified" id="vendorVerified"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Verified Vendor</span>
+            <span class="vpf-loc" id="vendorLoc"></span>
+            <span class="vpf-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg><span id="vendorRating"></span></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- PHOTOS + QUOTE FORM -->
+      <section class="vpf-wrap vpf-hero">
+        <div class="vpf-gallery">
+          <figure class="vpf-shot vpf-shot-main"><img id="photoMain" src="" alt="" /></figure>
+          <div class="vpf-side">
+            <figure class="vpf-shot"><img id="photoSide1" src="" alt="" /></figure>
+            <figure class="vpf-shot"><img id="photoSide2" src="" alt="" /></figure>
+          </div>
+        </div>
+
+        <div class="vpf-side-col">
+          <div class="vpf-quote" id="quote">
+            <p class="vpf-label">Starting price</p>
+            <p class="vpf-price" id="vendorPrice"></p>
+            <p class="vpf-price-note" id="vendorPriceNote"></p>
+
+            <form id="quoteForm" novalidate>
+              <div class="vpf-field">
+                <label for="qDate">WEDDING DATE</label>
+                <input id="qDate" type="date" required />
+              </div>
+              <div class="vpf-field">
+                <label for="qGuests">GUEST COUNT</label>
+                <input id="qGuests" type="number" inputmode="numeric" min="10" max="5000" placeholder="Enter number of guests" required />
+              </div>
+              <div class="vpf-field">
+                <label for="qName">YOUR NAME</label>
+                <input id="qName" type="text" placeholder="Full name" autocomplete="name" required />
+              </div>
+              <div class="vpf-field">
+                <label for="qPhone">PHONE NUMBER</label>
+                <input id="qPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel-national" required />
+              </div>
+              <p class="vpf-hint">Enter a valid 10 digit mobile number so the vendor can reach you.</p>
+              <p class="vpf-form-msg" id="quoteMsg" role="status"></p>
+              <button class="btn btn-maroon vpf-quote-btn" type="submit">Get Quote</button>
+            </form>
+          </div>
+
+          <div class="vpf-glance">
+            <h2>At a glance</h2>
+            <dl>
+              <div><dt>Category</dt><dd id="gCat"></dd></div>
+              <div><dt>City</dt><dd id="gCity"></dd></div>
+              <div><dt>Rating</dt><dd id="gRating"></dd></div>
+              <div><dt>Reviews</dt><dd id="gReviews"></dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT + SERVICES + PACKAGES -->
+      <section class="vpf-band vpf-band-soft">
+        <div class="vpf-wrap vpf-about-grid">
+          <div class="vpf-col">
+            <h2>About the vendor</h2>
+            <p id="aboutText"></p>
+            <h2>Services offered</h2>
+            <ul class="vpf-chips" id="serviceList"></ul>
+            <h2>Why couples choose them</h2>
+            <ul class="vpf-list" id="whyList"></ul>
+          </div>
+          <div class="vpf-col">
+            <h2>Pricing &amp; packages</h2>
+            <div class="vpf-packages" id="packageList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REVIEWS -->
+      <section class="vpf-band">
+        <div class="vpf-wrap">
+          <h2>Customer reviews</h2>
+          <div class="vpf-reviews" id="reviewList"></div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="vpf-band vpf-band-soft">
+        <div class="vpf-wrap">
+          <h2>Frequently asked questions</h2>
+          <div class="vpf-faqs" id="faqList"></div>
+        </div>
+      </section>
+
+      <!-- SIMILAR VENDORS -->
+      <section class="vpf-band">
+        <div class="vpf-wrap">
+          <div class="vpf-sim-head"><h2>Similar recommended vendors</h2><a class="vpf-textlink" href="../all/">View All <span aria-hidden="true">→</span></a></div>
+          <div class="vpf-sim" id="similarList"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="vpf-band vpf-wrap" id="profileMissing" hidden>
+      <h1>Vendor not found</h1>
+      <p class="vpf-lead">This vendor is not on our list. See all vendors and pick another one.</p>
+      <p><a class="btn btn-maroon" href="../all/">See all vendors</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="../../"><img class="footer-logo-img" src="../../assets/img/logo-white.png" alt="" width="36" height="36" />WeddingDost</a>
+        <p class="footer-tag">Your Dream Wedding Starts Here.</p>
+        <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
+        <p><a class="footer-about" href="../../#top">About WeddingDost</a></p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore Vendors</h3>
+        <a href="../../venues/">Wedding Venues</a>
+        <a href="../all/?category=Photographers">Photographers</a>
+        <a href="../all/?category=Makeup">Makeup Artists</a>
+        <a href="../all/?category=Decorators">Decorators</a>
+        <a href="../all/?category=Mehndi">Mehndi Artists</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Wedding Planning</h3>
+        <a href="../../#assistant">Budget Planner</a>
+        <a href="../../#assistant">AI Assistant</a>
+        <a href="../../coming-soon/">Inspiration</a>
+        <a href="../../coming-soon/">Write a Review</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">For Vendors</h3>
+        <a href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a href="../../#top">Vendor Login</a>
+        <a href="mailto:hello@weddingdost.com">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Social</h3>
+        <a href="https://www.instagram.com/" rel="noopener" target="_blank">Instagram</a>
+        <a href="https://www.facebook.com/" rel="noopener" target="_blank">Facebook</a>
+        <a href="https://www.youtube.com/" rel="noopener" target="_blank">YouTube</a>
+        <a href="https://www.pinterest.com/" rel="noopener" target="_blank">Pinterest</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+      <span><a href="../../#top">Privacy Policy</a> · <a href="../../#top">Terms and Conditions</a></span>
+    </div>
+  </footer>
+
+  <script src="../vendor-data.js?v=3"></script>
+  <script src="profile.js?v=1"></script>
+</body>
+</html>

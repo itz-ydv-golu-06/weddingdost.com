@@ -13,47 +13,47 @@
       ]
     },
     {
-      title: 'Photography & Videography', seeAll: '?category=Photographers',
+      title: 'Photography & Videography', seeAll: 'all/?category=Photographers',
       items: [
-        { label: 'Wedding Photographers', note: 'Candid and traditional coverage', img: 'vendor-photographer.jpg', href: '?category=Photographers' },
-        { label: 'Cinematographers', note: 'Cinematic wedding films', img: 'insp-photography.jpg', href: '?category=Cinematographers' },
-        { label: 'Pre-Wedding Photographers', note: 'Couple shoots on location', img: 'cat-photographers.jpg', href: '?category=Photographers' },
-        { label: 'Drone Photography', note: 'Aerial coverage for venues', img: 'story-ananya.jpg', href: '?category=Cinematographers' }
+        { label: 'Wedding Photographers', note: 'Candid and traditional coverage', img: 'vendor-photographer.jpg', href: 'all/?category=Photographers' },
+        { label: 'Cinematographers', note: 'Cinematic wedding films', img: 'insp-photography.jpg', href: 'all/?category=Cinematographers' },
+        { label: 'Pre-Wedding Photographers', note: 'Couple shoots on location', img: 'cat-photographers.jpg', href: 'all/?category=Photographers' },
+        { label: 'Drone Photography', note: 'Aerial coverage for venues', img: 'story-ananya.jpg', href: 'all/?category=Cinematographers' }
       ]
     },
     {
-      title: 'Bridal Makeup & Beauty', seeAll: '?category=Makeup',
+      title: 'Bridal Makeup & Beauty', seeAll: 'all/?category=Makeup',
       items: [
-        { label: 'Bridal Makeup Artists', note: 'HD and airbrush bridal looks', img: 'vendor-makeup.jpg', href: '?category=Makeup' },
-        { label: 'Makeup Studios', note: 'Bridal and party makeovers', img: 'cat-makeup.jpg', href: '?category=Makeup' },
-        { label: 'Hairstylists', note: 'Bridal hair and styling', img: 'insp-bridal.jpg', href: '?category=Hairstylists' },
-        { label: 'Mehndi Artists', note: 'Traditional and modern henna', img: 'cat-mehndi.jpg', href: '?category=Mehndi' }
+        { label: 'Bridal Makeup Artists', note: 'HD and airbrush bridal looks', img: 'vendor-makeup.jpg', href: 'all/?category=Makeup' },
+        { label: 'Makeup Studios', note: 'Bridal and party makeovers', img: 'cat-makeup.jpg', href: 'all/?category=Makeup' },
+        { label: 'Hairstylists', note: 'Bridal hair and styling', img: 'insp-bridal.jpg', href: 'all/?category=Hairstylists' },
+        { label: 'Mehndi Artists', note: 'Traditional and modern henna', img: 'cat-mehndi.jpg', href: 'all/?category=Mehndi' }
       ]
     },
     {
-      title: 'Wedding Planning & Decoration', seeAll: '?category=Planners',
+      title: 'Wedding Planning & Decoration', seeAll: 'all/?category=Planners',
       items: [
-        { label: 'Wedding Planners', note: 'End-to-end wedding management', img: 'cat-planners.jpg', href: '?category=Planners' },
-        { label: 'Decorators', note: 'Mandap and venue decor', img: 'vendor-decorator.jpg', href: '?category=Decorators' },
-        { label: 'Floral Designers', note: 'Seasonal flower styling', img: 'insp-decor.jpg', href: '?category=Decorators' },
-        { label: 'Stage Decorators', note: 'Sangeet and reception stages', img: 'insp-mandap.jpg', href: '?category=Decorators' }
+        { label: 'Wedding Planners', note: 'End-to-end wedding management', img: 'cat-planners.jpg', href: 'all/?category=Planners' },
+        { label: 'Decorators', note: 'Mandap and venue decor', img: 'vendor-decorator.jpg', href: 'all/?category=Decorators' },
+        { label: 'Floral Designers', note: 'Seasonal flower styling', img: 'insp-decor.jpg', href: 'all/?category=Decorators' },
+        { label: 'Stage Decorators', note: 'Sangeet and reception stages', img: 'insp-mandap.jpg', href: 'all/?category=Decorators' }
       ]
     },
     {
-      title: 'Music & Entertainment', seeAll: '?category=DJs',
+      title: 'Music & Entertainment', seeAll: 'all/?category=DJs',
       items: [
-        { label: 'DJs', note: 'Sangeet and reception playlists', img: 'cat-djs.jpg', href: '?category=DJs' },
-        { label: 'Live Bands', note: 'Dhol, brass and live sets', img: 'vendor-decorator.jpg', href: '?category=DJs' },
+        { label: 'DJs', note: 'Sangeet and reception playlists', img: 'cat-djs.jpg', href: 'all/?category=DJs' },
+        { label: 'Live Bands', note: 'Dhol, brass and live sets', img: 'vendor-decorator.jpg', href: 'all/?category=DJs' },
         { label: 'Wedding Singers', note: 'Classic and folk singers', img: 'story-meera.jpg', href: '../coming-soon/' },
         { label: 'Choreographers', note: 'Sangeet dance routines', img: 'insp-photography.jpg', href: '../coming-soon/' }
       ]
     },
     {
-      title: 'Food & Catering', seeAll: '?category=Caterers',
+      title: 'Food & Catering', seeAll: 'all/?category=Caterers',
       items: [
-        { label: 'Wedding Caterers', note: 'Multi-cuisine buffets', img: 'vendor-caterer.jpg', href: '?category=Caterers' },
+        { label: 'Wedding Caterers', note: 'Multi-cuisine buffets', img: 'vendor-caterer.jpg', href: 'all/?category=Caterers' },
         { label: 'Cake Designers', note: 'Custom wedding cakes', img: 'cat-caterers.jpg', href: '../coming-soon/' },
-        { label: 'Wedding Food Services', note: 'Live counters and chaat', img: 'cat-caterers.jpg', href: '?category=Caterers' },
+        { label: 'Wedding Food Services', note: 'Live counters and chaat', img: 'cat-caterers.jpg', href: 'all/?category=Caterers' },
         { label: 'Beverage Bars', note: 'Mocktail and juice counters', img: 'vendor-caterer.jpg', href: '../coming-soon/' }
       ]
     },
@@ -120,6 +120,13 @@
     { name: 'Shutter Stories', category: 'Photographers', city: 'Bengaluru', loc: 'Bengaluru, Karnataka', price: 52000, unit: '', rating: 4.8, reviews: 121, verified: false },
     { name: 'Phool Mandap Decor', category: 'Decorators', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 150000, unit: '', rating: 4.8, reviews: 139, verified: true }
   ];
+
+  /* One URL slug per vendor, made from the name (for example vendors/profile/?vendor=lumiere-frames). */
+  window.WD_VENDORS.forEach(function (v) {
+    var s = v.name;
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    v.slug = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  });
 
   /* Pages of 6 cards, like the design. */
   window.WD_VENDOR_PAGE_SIZE = 6;

@@ -1,0 +1,149 @@
+/* Vendor profile page: one vendor from ../vendor-data.js, based on the ?vendor= URL value. Uses the tokens from ../../styles.css. */
+
+.vpf-wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--side); }
+a.login-link { text-decoration: none; }
+
+/* ---------- Page head ---------- */
+.vpf-head { background: var(--bg-soft); padding: clamp(1.6rem, 3vw, 2.4rem) 0 clamp(1.4rem, 3vw, 2rem); }
+.vpf-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
+.vpf-crumbs a { color: var(--maroon); text-decoration: none; }
+.vpf-crumbs a:hover { text-decoration: underline; }
+.vpf-eyebrow {
+  margin-top: 18px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--pink);
+}
+.vpf-head h1 {
+  font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em;
+  font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.1; margin-top: 6px;
+}
+.vpf-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; font-size: 13px; color: var(--ink-soft); }
+.vpf-verified {
+  display: inline-flex; align-items: center; gap: 4px; background: #fff; color: var(--maroon);
+  border: 1px solid var(--gold); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+}
+.vpf-verified svg { width: 12px; height: 12px; }
+.vpf-rating { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--ink); }
+.vpf-rating svg { width: 14px; height: 14px; color: var(--gold); }
+
+/* ---------- Galleries + quote card ---------- */
+.vpf-hero {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(1.2rem, 2.6vw, 2.2rem); align-items: start;
+  padding-top: clamp(1.8rem, 3.4vw, 2.6rem); padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+.vpf-gallery { display: grid; gap: 10px; }
+.vpf-shot { margin: 0; overflow: hidden; border-radius: 8px; background: #eadfd8; }
+.vpf-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vpf-shot-main { aspect-ratio: 16 / 9.5; }
+.vpf-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vpf-side .vpf-shot { aspect-ratio: 16 / 10; }
+
+.vpf-side-col { display: grid; gap: 16px; }
+.vpf-quote {
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px 20px 22px;
+  box-shadow: 0 10px 28px rgba(60, 15, 28, 0.06);
+}
+.vpf-label { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.vpf-price { margin-top: 4px; font-family: var(--serif); font-weight: 500; font-size: 1.85rem; line-height: 1.15; color: var(--maroon); }
+.vpf-price-note { margin-top: 2px; font-size: 12px; color: var(--muted); }
+.vpf-quote form { margin-top: 16px; display: grid; gap: 12px; }
+.vpf-field label {
+  display: block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+}
+.vpf-field input {
+  width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  font: inherit; font-size: 14px; color: var(--ink); padding: 6px 0;
+}
+.vpf-field input:focus { outline: none; border-color: var(--maroon); }
+.vpf-hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.vpf-form-msg { font-size: 12.5px; color: var(--green, #256b42); line-height: 1.45; min-height: 0; }
+.vpf-form-msg.error { color: #a3242d; }
+.vpf-quote-btn { width: 100%; padding: 13px 16px; font-size: 14px; }
+
+.vpf-glance { background: var(--bg-soft); border-radius: 8px; padding: 18px 20px; }
+.vpf-glance h2 { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; line-height: 1.2; }
+.vpf-glance dl { margin-top: 10px; display: grid; gap: 8px; }
+.vpf-glance dl div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid var(--line); padding-top: 8px; }
+.vpf-glance dt { color: var(--muted); }
+.vpf-glance dd { margin: 0; font-weight: 500; color: var(--ink); text-align: right; }
+
+/* ---------- Bands ---------- */
+.vpf-band { padding: clamp(2.4rem, 5vw, 3.8rem) 0; }
+.vpf-band-soft { background: var(--bg-soft); }
+.vpf-band h2 {
+  font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem); line-height: 1.2;
+}
+.vpf-band h2 + h2, .vpf-col p + h2, .vpf-col ul + h2 { margin-top: 26px; }
+.vpf-col p { margin-top: 10px; font-size: 14.5px; line-height: 1.7; color: var(--ink-soft); }
+.vpf-lead { margin-top: 10px; font-size: 15px; color: var(--ink-soft); }
+
+.vpf-about-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.4rem); align-items: start; }
+
+.vpf-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; list-style: none; padding: 0; }
+.vpf-chips li {
+  background: #fff; border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 13px; font-size: 12.5px; color: var(--ink-soft);
+}
+.vpf-list { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; }
+.vpf-list li { position: relative; padding-left: 22px; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.vpf-list li::before {
+  content: ""; position: absolute; left: 0; top: 8px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--gold);
+}
+
+.vpf-packages { display: grid; gap: 12px; margin-top: 14px; }
+.vpf-pkg {
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px;
+  display: grid; gap: 4px;
+}
+.vpf-pkg h3 { font-family: var(--serif); font-weight: 500; font-size: 1.15rem; line-height: 1.2; }
+.vpf-pkg-price { font-size: 13.5px; font-weight: 600; color: var(--maroon); }
+.vpf-pkg p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+/* ---------- Reviews ---------- */
+.vpf-reviews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.vpf-review { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.vpf-stars { color: var(--gold); letter-spacing: 2px; font-size: 13px; margin: 0; }
+.vpf-review blockquote { margin: 10px 0 0; font-size: 14px; line-height: 1.65; color: var(--ink-soft); }
+.vpf-review cite { display: block; margin-top: 12px; font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* ---------- FAQ ---------- */
+.vpf-faqs { display: grid; gap: 12px; margin-top: 16px; }
+.vpf-faq { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.vpf-faq h3 { font-family: var(--serif); font-weight: 500; font-size: 1.1rem; line-height: 1.3; }
+.vpf-faq p { margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: var(--ink-soft); }
+
+/* ---------- Similar vendors ---------- */
+.vpf-sim-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vpf-textlink { font-size: 13px; font-weight: 500; color: var(--maroon); text-decoration: none; white-space: nowrap; }
+.vpf-textlink:hover { text-decoration: underline; }
+.vpf-sim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.vpf-sim-card {
+  display: flex; flex-direction: column; text-decoration: none; color: inherit;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; padding-bottom: 14px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.vpf-sim-card:hover { border-color: var(--gold); box-shadow: 0 12px 26px rgba(60, 15, 28, 0.07); }
+.vpf-sim-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #eadfd8; }
+.vpf-sim-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; }
+.vpf-sim-card:hover .vpf-sim-img img { transform: scale(1.04); }
+.vpf-sim-card h3 { margin: 12px 14px 0; font-family: var(--serif); font-weight: 500; font-size: 1.15rem; line-height: 1.25; }
+.vpf-sim-card p { margin: 3px 14px 0; font-size: 12px; color: var(--muted); }
+.vpf-sim-price { font-weight: 600; color: var(--maroon) !important; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .vpf-hero { grid-template-columns: 1fr; }
+  .vpf-about-grid { grid-template-columns: 1fr; }
+  .vpf-reviews { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+  .vpf-reviews { grid-template-columns: 1fr; }
+  .vpf-sim { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vpf-sim-card, .vpf-sim-img img { transition: none; }
+  .vpf-sim-card:hover .vpf-sim-img img { transform: none; }
+}

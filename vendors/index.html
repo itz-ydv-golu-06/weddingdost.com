@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../font.css" />
-  <link rel="stylesheet" href="../styles.css?v=6" />
-  <link rel="stylesheet" href="vendors.css?v=2" />
+  <link rel="stylesheet" href="../styles.css?v=7" />
+  <link rel="stylesheet" href="vendors.css?v=3" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
 </head>
 <body>
@@ -95,88 +95,13 @@
       </div>
     </section>
 
-    <!-- ALL VENDORS + FILTERS -->
-    <section class="vp-band vp-band-soft" id="results" aria-labelledby="allTitle">
-      <div class="vp-wrap vnd-layout">
-        <button class="vnd-filters-toggle btn" type="button" id="filtersToggle" aria-expanded="false" aria-controls="filterPanel">Filters</button>
-        <aside class="vnd-filters" id="filterPanel" aria-label="Filters">
-          <div class="vnd-filters-head">
-            <h2>Filters</h2>
-          </div>
-          <div class="vnd-fgroup">
-            <label class="vnd-flabel" for="fCity">City</label>
-            <select id="fCity"><option value="">All cities</option></select>
-          </div>
-          <fieldset class="vnd-fgroup">
-            <legend class="vnd-flabel">Vendor category</legend>
-            <div class="vnd-checks" id="fCats"></div>
-          </fieldset>
-          <fieldset class="vnd-fgroup">
-            <legend class="vnd-flabel">Price range</legend>
-            <div class="vnd-range">
-              <div class="vnd-range-track"><span id="rangeFill"></span></div>
-              <input id="fMinRange" type="range" min="0" max="200000" step="1000" value="0" aria-label="Minimum price" />
-              <input id="fMaxRange" type="range" min="0" max="200000" step="1000" value="200000" aria-label="Maximum price" />
-            </div>
-            <p class="vnd-range-label" id="rangeLabel">Any budget</p>
-          </fieldset>
-          <fieldset class="vnd-fgroup">
-            <legend class="vnd-flabel">Rating</legend>
-            <label class="vnd-check"><input type="radio" name="fRating" value="0" checked /> <span>Any rating</span></label>
-            <label class="vnd-check"><input type="radio" name="fRating" value="4" /> <span>4+ stars</span></label>
-            <label class="vnd-check"><input type="radio" name="fRating" value="3" /> <span>3+ stars</span></label>
-          </fieldset>
-          <div class="vnd-fgroup">
-            <label class="vnd-check"><input type="checkbox" id="fVerified" /> <span>Verified vendors only</span></label>
-          </div>
-          <div class="vnd-filter-actions">
-            <button class="btn vnd-clear-btn" type="button" id="clearFilters">Clear All</button>
-            <button class="btn btn-maroon vnd-apply" type="button" id="applyFilters">Apply</button>
-          </div>
-        </aside>
-
-        <div class="vnd-results">
-          <div class="vnd-results-head">
-            <div>
-              <p class="vp-eyebrow">All wedding vendors</p>
-              <h2 id="allTitle" class="vp-h2">All Wedding Vendors</h2>
-              <p class="vnd-count" id="vendorCount" aria-live="polite"></p>
-            </div>
-            <div class="vnd-tools">
-              <label class="vnd-sort">
-                <span class="sr-only">Sort vendors by</span>
-                <select id="sortBy">
-                  <option value="recommended">SORT BY: Recommended</option>
-                  <option value="rating">Highest rated</option>
-                  <option value="price-asc">Price: low to high</option>
-                  <option value="price-desc">Price: high to low</option>
-                </select>
-              </label>
-              <div class="vnd-view" role="group" aria-label="Grid or list view">
-                <button type="button" class="is-active" data-view="grid" aria-pressed="true">Grid</button>
-                <button type="button" data-view="list" aria-pressed="false">List</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="vnd-grid" id="vendorList"></div>
-          <p class="vnd-empty" id="vendorEmpty" hidden>No vendors match your filters. Try another city, category or price range.</p>
-
-          <div class="vnd-more">
-            <span id="vendorShown"></span>
-            <button class="btn btn-maroon vnd-loadmore" type="button" id="loadMore">Load More Vendors</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- POPULAR PHOTOGRAPHERS + TOP MAKEUP ARTISTS -->
     <section class="vp-band" aria-labelledby="photogsTitle">
       <div class="vp-wrap">
         <div class="vnd-strip-block">
           <div class="vnd-strip-head">
             <h2 id="photogsTitle" class="vp-h2">Popular Wedding Photographers</h2>
-            <a class="vnd-textlink" href="?category=Photographers">View All <span aria-hidden="true">→</span></a>
+            <a class="vnd-textlink" href="all/?category=Photographers">View All <span aria-hidden="true">→</span></a>
           </div>
           <div class="vnd-carousel">
             <div class="vnd-strip" id="topPhotogs"></div>
@@ -190,7 +115,7 @@
         <div class="vnd-strip-block" aria-labelledby="makeupTitle">
           <div class="vnd-strip-head">
             <h2 id="makeupTitle" class="vp-h2">Top Bridal Makeup Artists</h2>
-            <a class="vnd-textlink" href="?category=Makeup">View All <span aria-hidden="true">→</span></a>
+            <a class="vnd-textlink" href="all/?category=Makeup">View All <span aria-hidden="true">→</span></a>
           </div>
           <div class="vnd-carousel">
             <div class="vnd-strip" id="topMakeup"></div>
@@ -223,23 +148,23 @@
         <p class="vp-eyebrow">Popular services</p>
         <h2 id="servicesTitle" class="vp-h2">Top-rated across every service</h2>
         <div class="vnd-services">
-          <a class="vnd-service-tile" href="?category=Photographers">
+          <a class="vnd-service-tile" href="all/?category=Photographers">
             <img src="../assets/img/insp-photography.jpg" alt="Indian couple wedding portrait" loading="lazy" />
             <span><strong>Best Wedding Photographers</strong><em>Explore <span aria-hidden="true">→</span></em></span>
           </a>
-          <a class="vnd-service-tile" href="?category=Makeup">
+          <a class="vnd-service-tile" href="all/?category=Makeup">
             <img src="../assets/img/vendor-makeup.jpg" alt="Bride with bridal makeup and jewellery" loading="lazy" />
             <span><strong>Top Bridal Makeup Artists</strong><em>Explore <span aria-hidden="true">→</span></em></span>
           </a>
-          <a class="vnd-service-tile" href="?category=Decorators">
+          <a class="vnd-service-tile" href="all/?category=Decorators">
             <img src="../assets/img/insp-decor.jpg" alt="Wedding stage decoration with blue drapes and flowers" loading="lazy" />
             <span><strong>Wedding Decorators</strong><em>Explore <span aria-hidden="true">→</span></em></span>
           </a>
-          <a class="vnd-service-tile" href="?category=Planners">
+          <a class="vnd-service-tile" href="all/?category=Planners">
             <img src="../assets/img/cat-planners.jpg" alt="Wedding planning notebook with flowers" loading="lazy" />
             <span><strong>Wedding Planners</strong><em>Explore <span aria-hidden="true">→</span></em></span>
           </a>
-          <a class="vnd-service-tile" href="?category=Caterers">
+          <a class="vnd-service-tile" href="all/?category=Caterers">
             <img src="../assets/img/vendor-caterer.jpg" alt="Wedding catering buffet" loading="lazy" />
             <span><strong>Wedding Caterers</strong><em>Explore <span aria-hidden="true">→</span></em></span>
           </a>
@@ -342,10 +267,10 @@
       <div class="footer-col">
         <h3 class="footer-col-title">Explore Vendors</h3>
         <a href="../venues/">Wedding Venues</a>
-        <a href="?category=Photographers">Photographers</a>
-        <a href="?category=Makeup">Makeup Artists</a>
-        <a href="?category=Decorators">Decorators</a>
-        <a href="?category=Mehndi">Mehndi Artists</a>
+        <a href="all/?category=Photographers">Photographers</a>
+        <a href="all/?category=Makeup">Makeup Artists</a>
+        <a href="all/?category=Decorators">Decorators</a>
+        <a href="all/?category=Mehndi">Mehndi Artists</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Wedding Planning</h3>
@@ -374,7 +299,7 @@
     </div>
   </footer>
 
-  <script src="vendor-data.js?v=2"></script>
-  <script src="vendors.js?v=2"></script>
+  <script src="vendor-data.js?v=3"></script>
+  <script src="vendors.js?v=3"></script>
 </body>
 </html>

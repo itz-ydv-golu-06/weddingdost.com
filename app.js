@@ -67,14 +67,16 @@
 
   /* ---------- Home featured vendors: six only. The full list lives on the All Vendors page. ---------- */
 
-  var FEATURED = [
-    { name: 'Royal Garden Banquets', category: 'Venues', city: 'Delhi NCR', price: 1800, unit: 'per plate', rating: 4.8, reviews: 212 },
-    { name: 'Candid Clicks Studio', category: 'Photographers', city: 'Mumbai', price: 65000, unit: 'per day', rating: 4.7, reviews: 148 },
-    { name: 'Glow by Naina', category: 'Makeup', city: 'Delhi NCR', price: 28000, unit: 'bridal package', rating: 4.9, reviews: 203 },
-    { name: 'Phool Mandap Decor', category: 'Decorators', city: 'Jaipur', price: 150000, unit: 'onwards', rating: 4.8, reviews: 139 },
-    { name: 'Saffron Kitchen', category: 'Caterers', city: 'New Delhi', price: 800, unit: 'per plate', rating: 4.7, reviews: 310 },
-    { name: 'Henna by Kavya', category: 'Mehndi', city: 'Mumbai', price: 12000, unit: 'bridal', rating: 4.9, reviews: 165 }
-  ];
+  /* Six featured vendors from vendors/vendor-data.js. Each card opens its vendor profile page. */
+  var FEATURED_SLUGS = ['lumiere-frames', 'glow-by-ananya', 'mandap-co', 'saffron-kitchen', 'reel-story-studio', 'dhol-dhun-live'];
+  var ALL_VENDORS = window.WD_VENDORS || [];
+  var FEATURED = FEATURED_SLUGS.map(function (s) {
+    return ALL_VENDORS.filter(function (v) { return v.slug === s; })[0];
+  }).filter(Boolean);
+  var CAT_META = {};
+  (window.WD_VENDOR_CATEGORIES || []).forEach(function (c) {
+    CAT_META[c.slug] = { img: 'assets/img/' + c.img, label: c.label };
+  });
 
   var CAT_IMG = {
     Venues: 'assets/img/venue-heritage.jpg',
@@ -94,25 +96,25 @@
   };
 
   function formatPrice(v) {
-    return '\u20B9' + Number(v.price).toLocaleString('en-IN') + ' <small>' + escapeHtml(v.unit) + '</small>';
+    return '\u20B9' + Number(v.price).toLocaleString('en-IN') + (v.unit ? ' <small>' + escapeHtml(v.unit) + '</small>' : '');
   }
 
   function cardHtml(v) {
-    var img = CAT_IMG[v.category] || 'assets/img/cat-venues.jpg';
-    var label = CAT_LABEL[v.category] || v.category;
+    var meta = CAT_META[v.category] || { img: CAT_IMG[v.category] || 'assets/img/cat-venues.jpg', label: CAT_LABEL[v.category] || v.category };
+    var url = 'vendors/profile/?vendor=' + encodeURIComponent(v.slug);
     return (
       '<article class="vendor-card">' +
-        '<div class="vendor-photo">' +
-          '<img src="' + img + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
-          '<span class="verified">Verified</span>' +
+        '<a class="vendor-photo" href="' + url + '" aria-label="' + escapeHtml(v.name) + '">' +
+          '<img src="' + meta.img + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
+          (v.verified ? '<span class="verified">Verified</span>' : '') +
           '<span class="vendor-like" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>' +
-        '</div>' +
-        '<p class="vendor-cat">' + escapeHtml(label) + '</p>' +
-        '<h3>' + escapeHtml(v.name) + '</h3>' +
-        '<p class="vendor-meta">' + escapeHtml(v.city) + ', India</p>' +
+        '</a>' +
+        '<p class="vendor-cat">' + escapeHtml(meta.label) + '</p>' +
+        '<h3><a href="' + url + '">' + escapeHtml(v.name) + '</a></h3>' +
+        '<p class="vendor-meta">' + escapeHtml(v.loc) + '</p>' +
         '<p class="vendor-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + Number(v.rating).toFixed(1) + ' \u00B7 ' + Number(v.reviews) + ' reviews</p>' +
         '<p class="vendor-price">Starting from ' + formatPrice(v) + '</p>' +
-        '<a class="card-btn profile-btn" href="vendors/">View Profile</a>' +
+        '<a class="card-btn profile-btn" href="' + url + '">View Profile</a>' +
       '</article>'
     );
   }
@@ -136,7 +138,7 @@
     if (category) params.set('category', category);
     if (city) params.set('city', city);
     var query = params.toString();
-    location.href = 'vendors/' + (query ? '?' + query : '');
+    location.href = 'vendors/all/' + (query ? '?' + query : '');
   });
 
   /* Mobile menu */
@@ -191,7 +193,7 @@
   function runGlobalSearch(value) {
     var q = (value || '').trim();
     if (dialog.open) dialog.close();
-    location.href = 'vendors/' + (q ? '?q=' + encodeURIComponent(q) : '');
+    location.href = 'vendors/all/' + (q ? '?q=' + encodeURIComponent(q) : '');
   }
 
   document.getElementById('globalSearchGo').addEventListener('click', function (e) {

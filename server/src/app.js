@@ -57,6 +57,18 @@ const STATIC_PATHS = new Map([
   ['/vendors/vendors.css', 'vendors/vendors.css'],
   ['/vendors/vendors.js', 'vendors/vendors.js'],
   ['/vendors/vendor-data.js', 'vendors/vendor-data.js'],
+  /* All Vendors list with filters, moved out of the All Vendors page. */
+  ['/vendors/all', 'vendors/all/index.html'],
+  ['/vendors/all/', 'vendors/all/index.html'],
+  ['/vendors/all/index.html', 'vendors/all/index.html'],
+  ['/vendors/all/all.css', 'vendors/all/all.css'],
+  ['/vendors/all/all.js', 'vendors/all/all.js'],
+  /* Vendor profile page, one vendor from ?vendor=slug. */
+  ['/vendors/profile', 'vendors/profile/index.html'],
+  ['/vendors/profile/', 'vendors/profile/index.html'],
+  ['/vendors/profile/index.html', 'vendors/profile/index.html'],
+  ['/vendors/profile/profile.css', 'vendors/profile/profile.css'],
+  ['/vendors/profile/profile.js', 'vendors/profile/profile.js'],
   /* Coming Soon page for Photos, Real Weddings, Inspiration and Write a Review. */
   ['/coming-soon', 'coming-soon/index.html'],
   ['/coming-soon/', 'coming-soon/index.html'],

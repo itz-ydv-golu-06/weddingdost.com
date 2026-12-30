@@ -1,0 +1,19 @@
+/* All Vendors list page: page head, breadcrumb and inline search. Reuses ../vendors.css for the filters and cards. */
+
+.vnd-listhead { background: var(--bg-soft); padding: clamp(1.6rem, 3vw, 2.4rem) 0 clamp(1.8rem, 3.4vw, 2.6rem); }
+.vnd-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+.vnd-crumbs a { color: var(--maroon); text-decoration: none; }
+.vnd-crumbs a:hover { text-decoration: underline; }
+.vnd-listhead h1 {
+  font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em;
+  font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.1; margin-top: 8px;
+}
+.vnd-listhead .vnd-count { margin-top: 8px; font-size: 13px; }
+.vnd-listhead .vnd-search {
+  margin-top: 22px; border: 1px solid var(--line); box-shadow: none;
+}
+.vnd-tools-only { justify-content: flex-end; margin-bottom: 22px; }
+
+@media (max-width: 640px) {
+  .vnd-tools-only { justify-content: flex-start; }
+}
