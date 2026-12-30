@@ -30,6 +30,12 @@
     el.classList.toggle('error', !!isError);
   }
 
+  function sayLogin(text, isError) {
+    var el = $('devLoginMsg');
+    el.textContent = text;
+    el.classList.toggle('error', !!isError);
+  }
+
   function showGate(text) {
     gate.hidden = false;
     panel.hidden = true;
@@ -365,20 +371,42 @@
     loadPlans();
   }
 
-  $('devLoginBtn').addEventListener('click', function () {
-    if (window.WD_LOGIN) window.WD_LOGIN.open();
+  $('devLoginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var username = $('devUsername').value.trim();
+    var password = $('devPassword').value;
+    if (!username || !password) return sayLogin('Enter your username and password.', true);
+    var btn = $('devLoginSubmit');
+    btn.disabled = true;
+    sayLogin('Checking username and password\u2026');
+    var r = await sb.rpc('developer_login', { p_username: username, p_password: password });
+    if (r.error) {
+      btn.disabled = false;
+      return sayLogin(r.error.message || 'Could not log in. Run supabase/upgrade-all.sql first.', true);
+    }
+    if (!r.data) {
+      btn.disabled = false;
+      return sayLogin('Wrong username or password.', true);
+    }
+    var sign = await sb.auth.signInWithPassword({ email: r.data, password: password });
+    btn.disabled = false;
+    if (sign.error) return sayLogin(sign.error.message || 'Could not log in. Try again.', true);
+    $('devPassword').value = '';
+    sayLogin('Logged in.');
   });
 
   async function checkUser() {
     if (!sb) { showGate('Login is not set up yet.'); return; }
-    if (!user) { showGate('Log in with a developer account to open the panel.'); return; }
+    if (!user) { showGate('Log in with your developer username and password.'); return; }
     var res = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
     if (res.error || !res.data || res.data.role !== 'developer') {
       isDev = false;
-      showGate('This account is not a developer. In Supabase Table Editor, open profiles and set your role to developer.');
+      showGate('This account is not a developer. Log in with your developer username and password.');
       return;
     }
     isDev = true;
+    sayLogin('');
+    $('devGate').hidden = true;
     loadAll();
   }
 

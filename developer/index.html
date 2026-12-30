@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../font.css" />
   <link rel="stylesheet" href="../styles.css?v=7" />
   <link rel="stylesheet" href="../admin/admin.css?v=1" />
-  <link rel="stylesheet" href="developer.css?v=1" />
+  <link rel="stylesheet" href="developer.css?v=2" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
 </head>
 <body>
@@ -42,8 +42,21 @@
     <h1>Developer panel</h1>
 
     <div id="devGate" hidden class="adm-gate">
-      <p id="devGateText">Log in with a developer account to open the panel.</p>
-      <button class="btn btn-maroon" type="button" id="devLoginBtn">Log in</button>
+      <p id="devGateText">Log in with your developer username and password.</p>
+      <form id="devLoginForm" class="dev-login" novalidate>
+        <div class="dev-field">
+          <label for="devUsername">USERNAME</label>
+          <input id="devUsername" type="text" autocomplete="username" maxlength="30" required />
+        </div>
+        <div class="dev-field">
+          <label for="devPassword">PASSWORD</label>
+          <input id="devPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="dev-field">
+          <button class="btn btn-maroon" type="submit" id="devLoginSubmit">Log in</button>
+        </div>
+      </form>
+      <p class="adm-msg" id="devLoginMsg" role="status"></p>
     </div>
 
     <div id="devPanel" hidden>
@@ -136,6 +149,6 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/wd-supabase.js"></script>
   <script src="../js/wd-login.js"></script>
-  <script src="developer.js?v=1"></script>
+  <script src="developer.js?v=2"></script>
 </body>
 </html>

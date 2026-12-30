@@ -9,7 +9,7 @@
 
 `upgrade-all.sql` is one complete file for everything: base tables, profiles, vendor accounts, reviews, messages, recently viewed, enquiries, bookings, vendor views, plans, subscriptions, payments, roles, the developer role and photo storage rules. It is safe to run on a new database. It is also safe to run on an old database that missed upgrade-2, upgrade-3, upgrade-4 or upgrade-5. It keeps your existing data.
 
-You do not need to run the older files (`schema.sql`, `upgrade-2.sql`, `upgrade-3.sql`, `upgrade-4.sql`, `upgrade-5.sql`) if you run `upgrade-all.sql`. If you already ran `upgrade-all.sql` before roles were added, run `upgrade-5.sql` once or run the new `upgrade-all.sql` again.
+You do not need to run the older files (`schema.sql`, `upgrade-2.sql`, `upgrade-3.sql`, `upgrade-4.sql`, `upgrade-5.sql`) if you run `upgrade-all.sql`. If you already ran `upgrade-all.sql` before roles or the developer login table were added, run `upgrade-5.sql` and `upgrade-6.sql` once, or run the new `upgrade-all.sql` again.
 
 ## After the upgrade
 
@@ -27,12 +27,9 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 - The admin panel is at `/admin/`. Admin and developer accounts can open it.
 - The developer panel is at `/developer/`. Only the `developer` role can open it.
-- Make your own account the developer. In the SQL Editor, replace the email and run:
-
-```sql
-update public.profiles set role = 'developer' where email = 'you@example.com';
-```
-
+- **Developer login table:** open **Table Editor > developers** and insert a row. Put a username (3 to 30 letters, numbers, `_`, `.` or `-`) and a password (at least 6 characters). Press Save. A trigger hashes the password and creates the matching Supabase login with the `developer` role. Then log in at `/developer/` with that username and password.
+- To change the developer password, type a new plain password in the `password` column and save. Do not change the username; delete the row and add a new one if you need a new username.
+- Only the Supabase dashboard can read or edit the `developers` table. The site cannot read it.
 - In the developer panel you can create roles, give any role to any user, make a user an admin, delete users, and manage businesses, properties, messages and plans.
 - Only a developer can change a role. System roles (`developer`, `admin`, `vendor`, `guest`) cannot be deleted.
 
@@ -44,6 +41,7 @@ update public.profiles set role = 'developer' where email = 'you@example.com';
 | `venues` | Venue data |
 | `profiles` | User profile, role (any code from `roles`), photo, notification settings |
 | `roles` | Role list: system roles and custom roles made by a developer |
+| `developers` | Developer login: username and hashed password (private table) |
 | `conversations` | One message thread per guest and vendor |
 | `messages` | Messages in each thread |
 | `reviews` | Vendor reviews, rating and vendor reply |

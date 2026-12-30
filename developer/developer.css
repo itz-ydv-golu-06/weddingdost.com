@@ -8,6 +8,7 @@
 .dev-gap { margin-top: 28px; }
 .adm-select { border: 1px solid #d9c6b6; border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 0.84rem; background: #fff; }
 .adm-actions { align-items: center; flex-wrap: wrap; }
+.dev-login { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; margin-top: 12px; }
 @media (max-width: 640px) {
   .dev-field-wide { grid-column: span 1; }
 }
