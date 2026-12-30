@@ -86,12 +86,22 @@
     var form = document.querySelector('form.lg-form[data-mode="' + mode + '"]');
     openPanel(form);
     forms.forEach(function (f) { say(formMsg(f), ''); });
+    revealPanel(mode, form);
     try {
       var url = new URL(location.href);
       url.searchParams.set('mode', mode);
       url.searchParams.delete('type');
       history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch (e) { /* old browser */ }
+  }
+
+  /* On small screens the cards are tall. Move the active form into view. */
+  function revealPanel(mode, form) {
+    if (mode === state.lastRevealedMode) return;
+    state.lastRevealedMode = mode;
+    if (!form || !window.matchMedia('(max-width: 820px)').matches) return;
+    if (!revealPanel.ready) { revealPanel.ready = true; return; }
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* ---------- Google ---------- */

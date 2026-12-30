@@ -28,12 +28,18 @@ button, input, select { font-family: inherit; font-size: 100%; }
   display: grid;
   grid-template-columns: minmax(0, 44%) minmax(0, 56%);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ---------- Left photo panel ---------- */
 
 .lg-visual {
-  position: relative;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background-color: #2a1218;
   background-image: url("../assets/img/story-ananya.jpg");
   background-size: cover;
@@ -54,17 +60,18 @@ button, input, select { font-family: inherit; font-size: 100%; }
 .lg-visual-inner {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 46px 48px 72px;
+  padding: clamp(24px, 4.5vh, 46px) clamp(24px, 3vw, 48px) clamp(28px, 7vh, 72px);
   color: #fff;
 }
 .lg-brand {
   font-family: var(--serif);
   font-weight: 600;
-  font-size: 1.65rem;
+  font-size: clamp(1.3rem, min(2vw, 3vh), 1.65rem);
   letter-spacing: 0.01em;
   color: #fff;
   text-decoration: none;
@@ -73,13 +80,13 @@ button, input, select { font-family: inherit; font-size: 100%; }
 .lg-visual-copy h2 {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(2.6rem, 4.2vw, 4rem);
+  font-size: clamp(1.9rem, min(4.2vw, 8vh), 4rem);
   line-height: 1.04;
-  margin: 0 0 22px;
+  margin: 0 0 clamp(12px, 2.2vh, 22px);
   color: #fff;
 }
 .lg-visual-copy p {
-  margin: 0 0 26px;
+  margin: 0 0 clamp(14px, 2.6vh, 26px);
   max-width: 30rem;
   font-size: 1.05rem;
   line-height: 1.55;
@@ -87,19 +94,20 @@ button, input, select { font-family: inherit; font-size: 100%; }
 }
 .lg-gold-bar {
   display: block;
-  width: 66px;
-  height: 7px;
+  width: clamp(48px, 5vw, 66px);
+  height: clamp(5px, 0.8vh, 7px);
   background: var(--gold);
   border-radius: 1px;
 }
 
 /* ---------- Right form panel ---------- */
 
-.lg-panel { background: var(--bg); display: flex; justify-content: center; }
+.lg-panel { background: var(--bg); display: flex; justify-content: center; min-width: 0; }
 .lg-panel-inner {
   width: 100%;
   max-width: 660px;
-  padding: 42px 44px 36px;
+  min-width: 0;
+  padding: clamp(20px, 4vh, 42px) clamp(20px, 3vw, 44px) clamp(18px, 3vh, 36px);
   display: flex;
   flex-direction: column;
 }
@@ -112,35 +120,36 @@ button, input, select { font-family: inherit; font-size: 100%; }
   font-weight: 700;
   font-size: 0.92rem;
   text-decoration: none;
-  margin-bottom: 30px;
+  margin-bottom: clamp(12px, 2.6vh, 30px);
 }
 .lg-back:hover { text-decoration: underline; }
 
 .lg-panel h1 {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-size: clamp(1.75rem, min(3vw, 4.6vh), 2.6rem);
   line-height: 1.1;
   margin: 0 0 8px;
   color: var(--ink);
 }
-.lg-sub { margin: 0 0 26px; color: var(--muted); font-size: 0.98rem; }
+.lg-sub { margin: 0 0 clamp(12px, 2.4vh, 26px); color: var(--muted); font-size: 0.98rem; }
 
 /* Option cards */
 .lg-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: clamp(8px, 1.4vh, 14px);
 }
 .lg-opt {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: clamp(9px, 1vw, 14px);
   text-align: left;
+  min-width: 0;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: clamp(9px, 1.9vh, 16px) clamp(11px, 1.4vw, 18px);
   cursor: pointer;
   color: var(--ink);
   transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
@@ -149,20 +158,21 @@ button, input, select { font-family: inherit; font-size: 100%; }
 .lg-opt:hover { border-color: #dcc3cb; transform: translateY(-1px); }
 .lg-opt:focus-visible { outline: 2px solid var(--maroon); outline-offset: 2px; }
 .lg-opt-icon {
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
+  flex: 0 0 auto;
+  width: clamp(30px, 4.8vh, 38px);
+  height: clamp(30px, 4.8vh, 38px);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--field);
   color: var(--maroon);
-  font-size: 0.95rem;
+  font-size: clamp(0.8rem, 1.2vh, 0.95rem);
   line-height: 1;
 }
-.lg-opt strong { display: block; font-size: 0.98rem; font-weight: 700; margin-bottom: 3px; }
-.lg-opt small { display: block; font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
+.lg-opt > span:last-child { min-width: 0; }
+.lg-opt strong { display: block; font-size: clamp(0.84rem, 1.5vh, 0.98rem); font-weight: 700; margin-bottom: 3px; line-height: 1.25; }
+.lg-opt small { display: block; font-size: clamp(0.72rem, 1.3vh, 0.8rem); line-height: 1.35; color: var(--muted); }
 
 .lg-opt.is-active {
   background: var(--maroon);
@@ -173,36 +183,37 @@ button, input, select { font-family: inherit; font-size: 100%; }
 .lg-opt.is-active small { color: rgba(255, 255, 255, 0.86); }
 .lg-opt.is-active .lg-opt-icon { background: var(--gold); color: var(--maroon-dark); }
 
-.lg-divider { height: 1px; background: var(--line); margin: 28px 0 26px; }
+.lg-divider { height: 1px; background: var(--line); margin: clamp(12px, 2.4vh, 28px) 0 clamp(12px, 2.2vh, 26px); }
 
 /* Forms */
 .lg-form h2 {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  font-size: clamp(1.3rem, min(2.2vw, 3.4vh), 2rem);
   line-height: 1.15;
   margin: 0 0 6px;
 }
-.lg-form-lead { margin: 0 0 22px; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+.lg-form-lead { margin: 0 0 clamp(10px, 2.2vh, 22px); color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
 
-.lg-field { margin-bottom: 14px; min-width: 0; }
+.lg-field { margin-bottom: clamp(8px, 1.6vh, 14px); min-width: 0; }
 .lg-field label {
   display: block;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: #6d5b62;
-  margin-bottom: 7px;
+  margin-bottom: clamp(4px, 0.9vh, 7px);
   text-transform: uppercase;
 }
 .lg-field input,
 .lg-field select {
   width: 100%;
-  height: 52px;
+  min-width: 0;
+  height: clamp(42px, 6vh, 52px);
   border: 1px solid transparent;
   border-radius: 10px;
   background: var(--field);
-  padding: 0 16px;
+  padding: 0 clamp(12px, 1.2vw, 16px);
   font-size: 0.98rem;
   color: var(--ink);
   transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
@@ -224,13 +235,13 @@ button, input, select { font-family: inherit; font-size: 100%; }
   background-position: right 16px center;
   padding-right: 38px;
 }
-.lg-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.lg-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 14px); }
 
 .lg-pass { position: relative; }
-.lg-pass input { padding-right: 68px; }
+.lg-pass input { padding-right: 62px; }
 .lg-show {
   position: absolute;
-  right: 10px;
+  right: 8px;
   top: 50%;
   transform: translateY(-50%);
   border: 0;
@@ -238,7 +249,7 @@ button, input, select { font-family: inherit; font-size: 100%; }
   color: var(--maroon);
   font-weight: 700;
   font-size: 0.8rem;
-  padding: 8px 8px;
+  padding: 8px 6px;
   cursor: pointer;
   border-radius: 6px;
 }
@@ -246,10 +257,11 @@ button, input, select { font-family: inherit; font-size: 100%; }
 
 .lg-inline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 4px 0 18px;
+  gap: 6px 12px;
+  margin: clamp(2px, 0.6vh, 4px) 0 clamp(10px, 2vh, 18px);
 }
 .lg-check {
   display: inline-flex;
@@ -267,7 +279,7 @@ button, input, select { font-family: inherit; font-size: 100%; }
   margin: 0;
   flex: 0 0 18px;
 }
-.lg-terms { margin: 6px 0 18px; align-items: flex-start; }
+.lg-terms { margin: clamp(4px, 1vh, 6px) 0 clamp(10px, 2vh, 18px); align-items: flex-start; }
 .lg-terms input { margin-top: 2px; }
 
 .lg-link {
@@ -283,12 +295,12 @@ button, input, select { font-family: inherit; font-size: 100%; }
 .lg-link:hover { text-decoration: underline; }
 .lg-forgot { white-space: nowrap; }
 
-.lg-msg { min-height: 20px; margin: 0 0 8px; font-size: 0.88rem; color: var(--maroon); line-height: 1.4; }
+.lg-msg { min-height: 18px; margin: 0 0 clamp(4px, 1vh, 8px); font-size: 0.88rem; color: var(--maroon); line-height: 1.4; }
 .lg-msg.error { color: #b3261e; }
 
 .lg-submit {
   width: 100%;
-  height: 54px;
+  height: clamp(44px, 6.4vh, 54px);
   border: 0;
   border-radius: 10px;
   background: var(--maroon);
@@ -309,13 +321,13 @@ button, input, select { font-family: inherit; font-size: 100%; }
   gap: 12px;
   color: var(--muted);
   font-size: 0.8rem;
-  margin: 16px 0;
+  margin: clamp(8px, 1.6vh, 16px) 0;
 }
 .lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
 .lg-google {
   width: 100%;
-  height: 50px;
+  height: clamp(42px, 6vh, 50px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -334,8 +346,8 @@ button, input, select { font-family: inherit; font-size: 100%; }
 .lg-google svg { width: 18px; height: 18px; }
 
 .lg-note {
-  margin: 16px 0 0;
-  padding: 13px 16px;
+  margin: clamp(10px, 1.8vh, 16px) 0 0;
+  padding: clamp(9px, 1.6vh, 13px) 16px;
   background: var(--pink-soft);
   color: var(--maroon);
   border-radius: 10px;
@@ -344,10 +356,10 @@ button, input, select { font-family: inherit; font-size: 100%; }
   line-height: 1.45;
 }
 
-.lg-foot { margin: 20px 0 0; text-align: center; font-size: 0.92rem; color: #6d5b62; }
+.lg-foot { margin: clamp(10px, 2vh, 20px) 0 0; text-align: center; font-size: 0.92rem; color: #6d5b62; }
 .lg-legal {
   margin: auto 0 0;
-  padding-top: 28px;
+  padding-top: clamp(12px, 2.4vh, 28px);
   text-align: center;
   font-size: 0.8rem;
   color: var(--muted);
@@ -380,26 +392,77 @@ button, input, select { font-family: inherit; font-size: 100%; }
 
 @media (max-width: 1020px) {
   .lg-shell { grid-template-columns: minmax(0, 40%) minmax(0, 60%); }
-  .lg-panel-inner { padding: 34px 28px 28px; }
-  .lg-visual-inner { padding: 32px 28px 48px; }
+  .lg-panel-inner { padding-left: clamp(18px, 2.4vw, 28px); padding-right: clamp(18px, 2.4vw, 28px); }
+  .lg-visual-inner { padding-left: clamp(18px, 2.4vw, 28px); padding-right: clamp(18px, 2.4vw, 28px); }
+}
+
+/* Short screens: tighten the top and bottom spacing. */
+@media (min-width: 821px) and (max-height: 780px) {
+  .lg-panel-inner { padding-top: 16px; padding-bottom: 12px; }
+  .lg-panel h1 { font-size: 1.65rem; }
+  .lg-form h2 { font-size: 1.3rem; }
+  .lg-back { margin-bottom: 8px; }
+  .lg-sub { margin-bottom: 10px; font-size: 0.9rem; }
+  .lg-opt small { display: none; }
+  .lg-opt { padding-top: 8px; padding-bottom: 8px; }
+  .lg-opt strong { margin-bottom: 0; }
+  .lg-divider { margin: 10px 0; }
+  .lg-form-lead { font-size: 0.88rem; margin-bottom: 8px; }
+  .lg-field { margin-bottom: 7px; }
+  .lg-field input, .lg-field select { height: 42px; }
+  .lg-field label { margin-bottom: 4px; }
+  .lg-msg { min-height: 14px; margin-bottom: 4px; }
+  .lg-submit { height: 44px; }
+  .lg-or { margin: 8px 0; }
+  .lg-google { height: 42px; }
+  .lg-note { padding: 8px 12px; margin-top: 8px; }
+  .lg-foot { margin-top: 6px; }
+  .lg-terms { margin: 2px 0 6px; }
+  .lg-panel-inner { padding-bottom: 8px; }
+  .lg-legal { padding-top: 6px; font-size: 0.74rem; }
+  .lg-visual-copy p { display: none; }
 }
 
 @media (max-width: 820px) {
   .lg-shell { grid-template-columns: 1fr; }
-  .lg-visual { min-height: 280px; }
-  .lg-visual-inner { min-height: 280px; padding: 24px 22px 26px; }
-  .lg-visual-copy h2 { font-size: 2.1rem; margin-bottom: 10px; }
+  .lg-visual { position: relative; height: auto; min-height: 0; }
+  .lg-visual-inner {
+    height: auto;
+    min-height: 0;
+    padding: 16px 20px 18px;
+    gap: 14px;
+    justify-content: flex-start;
+  }
+  .lg-brand { font-size: 1.25rem; }
+  .lg-visual-copy h2 { font-size: clamp(1.2rem, 4.8vw, 1.75rem); margin: 0 0 8px; }
   .lg-visual-copy p { display: none; }
-  .lg-gold-bar { width: 48px; height: 5px; }
-  .lg-panel-inner { padding: 26px 20px 24px; max-width: 620px; }
-  .lg-back { margin-bottom: 20px; }
+  .lg-gold-bar { width: 42px; height: 4px; margin-top: 8px; }
+  .lg-panel-inner { padding: 20px 20px 24px; max-width: 620px; }
+  .lg-panel h1 { font-size: 1.7rem; }
+  .lg-back { margin-bottom: 16px; }
+  .lg-opt small { display: block; }
 }
 
-@media (max-width: 520px) {
-  .lg-options { grid-template-columns: 1fr; gap: 10px; }
+@media (max-width: 600px) {
+  .lg-panel-inner { padding: 16px 16px 20px; }
+  .lg-panel h1 { font-size: 1.55rem; }
+  .lg-sub { font-size: 0.92rem; margin-bottom: 12px; }
+  .lg-options { gap: 8px; }
+  .lg-opt { flex-direction: column; align-items: flex-start; gap: 8px; padding: 11px; }
+  .lg-opt-icon { width: 30px; height: 30px; font-size: 0.78rem; }
+  .lg-opt strong { font-size: 0.86rem; margin-bottom: 0; }
+  .lg-opt small { display: none; }
+  .lg-divider { margin: 14px 0 14px; }
+  .lg-form h2 { font-size: 1.3rem; }
+  .lg-form-lead { font-size: 0.9rem; margin-bottom: 12px; }
   .lg-row2 { grid-template-columns: 1fr; gap: 0; }
-  .lg-opt { padding: 13px 14px; }
-  .lg-panel h1 { font-size: 1.85rem; }
-  .lg-field input, .lg-field select { height: 50px; }
-  .lg-submit { height: 52px; }
+  .lg-field { margin-bottom: 10px; }
+  .lg-field input, .lg-field select { height: 46px; }
+  .lg-submit { height: 48px; }
+  .lg-google { height: 46px; }
+}
+
+@media (max-width: 360px) {
+  .lg-panel-inner { padding: 14px 12px 18px; }
+  .lg-inline { justify-content: flex-start; }
 }
