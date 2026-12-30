@@ -58,7 +58,7 @@
           '<td>' + escapeHtml(v.price) + (v.unit ? ' ' + escapeHtml(v.unit) : '') + '</td>' +
           '<td>' + escapeHtml(v.rating) + ' (' + escapeHtml(v.reviews) + ')</td>' +
           '<td>' + (v.verified ? 'Yes' : 'No') + '</td>' +
-          '<td><span class="adm-badge ' + (v.is_active ? 'ok' : 'off') + '">' + (v.is_active ? 'Visible' : 'Hidden') + '</span></td>' +
+          '<td><span class="adm-badge ' + (v.is_active ? 'ok' : 'off') + '">' + (v.is_active ? 'Visible' : (v.owner_id ? 'Pending review' : 'Hidden')) + '</span></td>' +
           '<td class="adm-actions">' +
             '<button type="button" class="adm-btn" data-vendor-toggle="' + escapeHtml(v.slug) + '" data-next="' + (!v.is_active) + '">' + (v.is_active ? 'Hide' : 'Show') + '</button>' +
             '<button type="button" class="adm-btn danger" data-vendor-delete="' + escapeHtml(v.slug) + '">Delete</button>' +

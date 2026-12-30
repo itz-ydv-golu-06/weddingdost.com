@@ -16,6 +16,7 @@
     if (src) ROOT = new URL('../', src).href;
   } catch (e) { /* keep relative */ }
   var ACCOUNT_URL = ROOT + 'account/';
+  var LOGIN_URL = ROOT + 'login/';
   var ON_ACCOUNT = /\/account\/(index\.html)?$/i.test(location.pathname);
 
   var profileLink = document.createElement('a');
@@ -40,6 +41,7 @@
     if ($('loginStepAccount')) $('loginStepAccount').hidden = !user;
     if ($('loginTitle')) $('loginTitle').textContent = user ? 'Your account' : 'Log in';
     if ($('accountEmail')) $('accountEmail').textContent = user ? user.email : '';
+    if (fullLink) fullLink.hidden = !!user;
   }
 
   function open() {
@@ -68,7 +70,14 @@
     } catch (e) { /* table not set up yet */ }
   }
 
-  button.addEventListener('click', open);
+  button.addEventListener('click', function () {
+    /* Logged out: open the full login page. */
+    if (!user) {
+      location.href = LOGIN_URL + '?next=' + encodeURIComponent(location.pathname + location.search);
+      return;
+    }
+    open();
+  });
   if ($('loginClose')) $('loginClose').addEventListener('click', close);
   dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); });
 
@@ -108,7 +117,15 @@
     close();
   });
 
-  window.WD_LOGIN = { open: open, accountUrl: ACCOUNT_URL };
+  /* Link to the full login and sign up page. */
+  var fullLink = document.createElement('a');
+  fullLink.id = 'loginFullLink';
+  fullLink.href = LOGIN_URL;
+  fullLink.textContent = 'Open full login page';
+  fullLink.style.cssText = 'display:block;text-align:center;font-size:13px;font-weight:600;color:#832342;text-decoration:underline;';
+  if (msg && msg.parentNode) msg.parentNode.insertBefore(fullLink, msg);
+
+  window.WD_LOGIN = { open: open, accountUrl: ACCOUNT_URL, loginUrl: LOGIN_URL };
   render();
   if (sb) {
     sb.auth.getSession().then(function (res) {

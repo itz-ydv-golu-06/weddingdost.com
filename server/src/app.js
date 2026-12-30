@@ -73,6 +73,12 @@ const STATIC_PATHS = new Map([
   ['/js/supabase-config.js', 'js/supabase-config.js'],
   ['/js/wd-supabase.js', 'js/wd-supabase.js'],
   ['/js/wd-login.js', 'js/wd-login.js'],
+  /* Login and sign up page. */
+  ['/login', 'login/index.html'],
+  ['/login/', 'login/index.html'],
+  ['/login/index.html', 'login/index.html'],
+  ['/login/login.css', 'login/login.css'],
+  ['/login/login.js', 'login/login.js'],
   /* Guest profile page. */
   ['/account', 'account/index.html'],
   ['/account/', 'account/index.html'],

@@ -59,7 +59,7 @@
 
   function cardHtml(v) {
     var c = CAT[v.category] || { label: v.category, img: 'vendor-photographer.jpg' };
-    var price = rupees(v.price) + (v.unit ? ' ' + escapeHtml(v.unit) : '');
+    var price = v.price > 0 ? 'From ' + rupees(v.price) + (v.unit ? ' ' + escapeHtml(v.unit) : '') : 'Price on request';
     var url = PROFILE + encodeURIComponent(v.slug);
     return (
       '<article class="vnd-card">' +
@@ -74,7 +74,7 @@
         '<h3><a href="' + url + '">' + escapeHtml(v.name) + '</a></h3>' +
         '<p class="vnd-loc">' + escapeHtml(v.loc) + '</p>' +
         '<p class="vnd-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + Number(v.rating).toFixed(1) + ' (' + Number(v.reviews) + ' reviews)</p>' +
-        '<p class="vnd-price">From ' + price + '</p>' +
+        '<p class="vnd-price">' + price + '</p>' +
         '<div class="vnd-actions">' +
           '<a class="btn vnd-btn" href="' + url + '">View Profile</a>' +
           '<a class="btn btn-maroon vnd-btn" href="' + url + '#quote">Get Quote</a>' +

@@ -116,7 +116,7 @@
     $('photoSide2').src = window.WD_IMG(IMG, d.gallery[2]);
     $('photoSide2').alt = v.name + ' photo 3';
 
-    $('vendorPrice').textContent = 'From ' + priceText(v);
+    $('vendorPrice').textContent = v.price > 0 ? 'From ' + priceText(v) : 'Price on request';
     $('vendorPriceNote').textContent = 'Prices depend on your date, city and package. Ask for a free quote.';
 
     $('gCat').textContent = c.label;
