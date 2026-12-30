@@ -10,20 +10,29 @@
   /* Venue list and details come from venue-data.js. */
   var VENUES = window.WD_VENUES || [];
 
-  /* Venue names for each collection row, in the PDF order. */
-  var COLLECTIONS = {
-    popular: { title: 'Popular Wedding Venues in Jaipur', names: ['Mogra Marriage Garden', 'Crystal Grand Banquets', 'Chokhi Lawn Estates', 'Heritage Palace Retreat'] },
-    luxury: { title: 'Luxury Wedding Venues', names: ['Lakeview Luxury Resort', 'Pink Petal Ballroom', 'Samskara Poolside Resort', 'Lakeside Estate'] },
-    budget: { title: 'Budget-Friendly Wedding Venues', names: ['Chokhi Lawn Estates', 'Mandap Grounds', 'City Banquet Hall', 'Mogra Marriage Garden'] },
-    destination: { title: 'Destination Wedding Venues', names: ['Beachside Mandap Resort', 'Sunset Shore Resort', 'Khaas Courtyard Haveli', 'Ajit Heritage Palace'] },
-    rajasthan: { title: 'Popular Wedding Venues in Rajasthan', names: ['Lakeview Luxury Resort', 'Khaas Courtyard Haveli', 'Lakeside Estate', 'Samskara Poolside Resort'] },
-    recent: { title: 'Recently Viewed Venues', names: ['Crystal Grand Banquets', 'Mandap Grounds', 'Pink Petal Ballroom', 'Heritage Palace Retreat'] }
-  };
+  /* Collection rows are built from the live venue list. No fixed names. */
+  function buildCollections() {
+    var byRating = VENUES.slice().sort(function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; });
+    var byPrice = VENUES.slice().sort(function (a, b) { return a.plate - b.plate; });
+    var raj = VENUES.filter(function (v) { return v.state === 'Rajasthan'; });
+    var dest = VENUES.filter(function (v) {
+      return /palace|resort|destination/i.test((v.type || '') + ' ' + (v.capacityText || '') + ' ' + (v.features || []).join(' '));
+    });
+    return {
+      popular: { title: 'Popular Wedding Venues', list: byRating.slice(0, 4) },
+      luxury: { title: 'Luxury Wedding Venues', list: byPrice.slice().reverse().slice(0, 4) },
+      budget: { title: 'Budget-Friendly Wedding Venues', list: byPrice.slice(0, 4) },
+      destination: { title: 'Destination Wedding Venues', list: (dest.length ? dest : byRating).slice(0, 4) },
+      rajasthan: { title: 'Wedding Venues in Rajasthan', list: (raj.length ? raj : byRating).slice(0, 4) },
+      recent: { title: 'Recently Added Venues', list: VENUES.slice(-4).reverse() }
+    };
+  }
+  var COLLECTIONS = buildCollections();
 
   var PAGE_SIZE = 6;
 
   var state = {
-    city: 'Jaipur', locality: '', query: '', priceMode: 'plate', priceMax: 500000,
+    city: '', locality: '', query: '', priceMode: 'plate', priceMax: 500000,
     types: [], capacities: [], features: [], catering: [], accommodation: [], facilities: [], ratings: [],
     sort: 'recommended', view: 'grid', collection: '', visible: PAGE_SIZE
   };
@@ -169,8 +178,9 @@
     if (state.city && v.city !== state.city) return false;
     if (state.locality && v.locality !== state.locality) return false;
     if (state.collection) {
-      var names = COLLECTIONS[state.collection] ? COLLECTIONS[state.collection].names : [];
-      if (names.indexOf(v.name) === -1) return false;
+      var col = COLLECTIONS[state.collection];
+      var inList = col && col.list.some(function (x) { return x.slug === v.slug; });
+      if (!inList) return false;
     }
     if (state.types.length && state.types.indexOf(v.type) === -1) return false;
     if (state.capacities.length && !state.capacities.some(function (b) { return inCapacity(v.capacity, b); })) return false;
@@ -340,10 +350,9 @@
   function renderCollections() {
     document.querySelectorAll('[data-collection-list]').forEach(function (box) {
       var key = box.getAttribute('data-collection-list');
-      var names = COLLECTIONS[key] ? COLLECTIONS[key].names : [];
-      box.innerHTML = names.map(function (name) {
-        var v = VENUES.filter(function (x) { return x.name === name; })[0];
-        if (!v) return '';
+      var col = COLLECTIONS[key];
+      var list = col ? col.list : [];
+      box.innerHTML = list.map(function (v) {
         return (
           '<a class="vp-mini" href="venue.html?venue=' + encodeURIComponent(v.slug) + '">' +
             '<span class="vp-mini-img"><img src="' + window.WD_IMG(IMG, escapeHtml(v.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></span>' +
@@ -353,6 +362,8 @@
           '</a>'
         );
       }).join('');
+      var sec = box.closest('.vp-band');
+      if (sec) sec.hidden = list.length === 0;
     });
   }
 
@@ -539,8 +550,24 @@
     sendChat(text);
   });
 
+  function fillCities() {
+    var seen = {};
+    var list = [];
+    VENUES.forEach(function (v) {
+      if (v.city && !seen[v.city]) { seen[v.city] = true; list.push(v.city); }
+    });
+    list.sort();
+    var current = citySelect.value;
+    citySelect.innerHTML = '<option value="">All cities</option>' + list.map(function (c) {
+      return '<option' + (c === current ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
+    }).join('');
+    state.city = list.indexOf(current) !== -1 ? current : '';
+    citySelect.value = state.city;
+  }
+
   /* ---------- First draw ---------- */
 
+  fillCities();
   fillLocalities(state.city);
   updatePriceLabel();
   renderCollections();
