@@ -28,7 +28,10 @@
     if (path === '/api/reviews') {
       var session = (await sb.auth.getSession()).data.session;
       if (!session) throw fail('Log in to post your review.', 401);
-      res = await sb.from('reviews').insert({ body: body.body });
+      var author = '';
+      var pr = await sb.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle();
+      if (!pr.error && pr.data) author = pr.data.full_name || '';
+      res = await sb.from('reviews').insert({ user_id: session.user.id, body: body.body, author_name: author });
       if (res.error) throw fail('Could not post the review. Try again.');
       return { status: 'pending' };
     }

@@ -32,7 +32,9 @@
     if (/^\/login(\/|\?|$)/i.test(value)) return HOME;
     return value;
   }
-  var NEXT = safeNext(params.get('next'));
+  var nextParam = params.get('next');
+  var NEXT = safeNext(nextParam);
+  var VENDOR_DASHBOARD = '../vendors/dashboard/';
 
   function isVendorMode(mode) { return mode.indexOf('vendor-') === 0; }
 
@@ -209,8 +211,9 @@
 
   /* ---------- After sign in ---------- */
 
-  function finish() {
-    location.href = NEXT;
+  function finish(mode) {
+    if (nextParam && NEXT !== HOME) { location.href = NEXT; return; }
+    location.href = isVendorMode(mode || state.mode) ? VENDOR_DASHBOARD : HOME;
   }
 
   function showComplete(user, profile, mode) {
@@ -272,8 +275,8 @@
           'This is a guest account. Use Individual Login, or sign up as a vendor.', true);
         return;
       }
-      var row = await ensureVendorRow(user, profile);
-      showVendorPanel(row);
+      await ensureVendorRow(user, profile);
+      finish(mode);
       return;
     }
 

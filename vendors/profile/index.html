@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../font.css" />
   <link rel="stylesheet" href="../../styles.css?v=7" />
-  <link rel="stylesheet" href="profile.css?v=2" />
+  <link rel="stylesheet" href="profile.css?v=3" />
   <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
 </head>
 <body>
@@ -134,10 +134,8 @@
           <div class="vpf-col">
             <h2>About the vendor</h2>
             <p id="aboutText"></p>
-            <h2>Services offered</h2>
+            <h2 id="serviceHead">Services offered</h2>
             <ul class="vpf-chips" id="serviceList"></ul>
-            <h2>Why couples choose them</h2>
-            <ul class="vpf-list" id="whyList"></ul>
           </div>
           <div class="vpf-col">
             <h2>Pricing &amp; packages</h2>
@@ -151,6 +149,27 @@
         <div class="vpf-wrap">
           <h2>Customer reviews</h2>
           <div class="vpf-reviews" id="reviewList"></div>
+          <div class="vpf-review-form" id="reviewFormWrap" hidden>
+            <h3>Write a review</h3>
+            <form id="vendorReviewForm" novalidate>
+              <div class="vpf-field">
+                <label for="vrRating">YOUR RATING</label>
+                <select id="vrRating">
+                  <option value="5">5 stars</option>
+                  <option value="4">4 stars</option>
+                  <option value="3">3 stars</option>
+                  <option value="2">2 stars</option>
+                  <option value="1">1 star</option>
+                </select>
+              </div>
+              <div class="vpf-field">
+                <label for="vrText">YOUR REVIEW</label>
+                <textarea id="vrText" rows="3" maxlength="2000" placeholder="Tell other couples about your experience" required></textarea>
+              </div>
+              <p class="vpf-form-msg" id="vrMsg" role="status"></p>
+              <button class="btn btn-maroon" type="submit">Post review</button>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -242,7 +261,7 @@
   <script src="../vendor-data.js?v=4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-config.js"></script>
-  <script src="../../js/wd-supabase.js" data-next="profile.js?v=2sb"></script>
+  <script src="../../js/wd-supabase.js" data-next="profile.js?v=3"></script>
   <script src="../../js/wd-login.js"></script>
 
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">

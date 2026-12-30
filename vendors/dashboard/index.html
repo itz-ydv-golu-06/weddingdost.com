@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Dashboard — WeddingDost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../font.css" />
+  <link rel="stylesheet" href="../../styles.css?v=7" />
+  <link rel="stylesheet" href="dashboard.css?v=1" />
+  <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../../" aria-label="WeddingDost home"><img class="brand-logo" src="../../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../../">Home</a>
+        <a href="../../venues/">Venues</a>
+        <a class="is-current" href="../" aria-current="page">Vendors</a>
+        <a href="../../coming-soon/">Real Weddings</a>
+        <a href="../../coming-soon/">Inspiration</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="login-link" id="loginBtn">Login</button>
+        <a class="biz-btn" href="../../login/?mode=vendor-signup">List Your Business</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="vd-wrap">
+    <div id="vdGate" class="vd-gate" hidden>
+      <h1>Vendor dashboard</h1>
+      <p id="vdGateText">Log in with your vendor account to open your dashboard.</p>
+      <p><a class="btn btn-maroon" id="vdGateLink" href="../../login/?mode=vendor-login&amp;next=/vendors/dashboard/">Vendor login</a></p>
+    </div>
+
+    <div id="vdApp" class="vd-layout" hidden>
+      <aside class="vd-side">
+        <p class="vd-side-title">Vendor Dashboard</p>
+        <nav aria-label="Dashboard sections">
+          <button type="button" class="vd-side-link is-active" data-panel="profile">My Profile</button>
+          <button type="button" class="vd-side-link" data-panel="business">Business Profile</button>
+          <button type="button" class="vd-side-link" data-panel="services">Services &amp; Pricing</button>
+          <button type="button" class="vd-side-link" data-panel="gallery">Portfolio &amp; Gallery</button>
+          <button type="button" class="vd-side-link" data-panel="enquiries">Enquiries <span class="vd-badge" id="enqBadge" hidden></span></button>
+          <button type="button" class="vd-side-link" data-panel="bookings">Bookings</button>
+          <button type="button" class="vd-side-link" data-panel="reviews">Reviews &amp; Ratings</button>
+          <button type="button" class="vd-side-link" data-panel="analytics">Analytics</button>
+          <button type="button" class="vd-side-link" data-panel="billing">Subscription &amp; Payments</button>
+        </nav>
+        <button type="button" class="vd-side-logout" id="vdLogout">Logout</button>
+      </aside>
+
+      <div class="vd-main">
+        <!-- MY PROFILE -->
+        <section class="vd-panel" id="vd-panel-profile">
+          <article class="vd-card vd-top">
+            <span class="vd-logo" id="ovLogo"></span>
+            <div class="vd-top-info">
+              <p class="vd-eyebrow" id="ovCat"></p>
+              <h1 id="ovName"></h1>
+              <p class="vd-loc" id="ovLoc"></p>
+              <p class="vd-status" id="ovStatus"></p>
+            </div>
+            <div class="vd-top-actions">
+              <a class="btn vd-btn-soft" id="ovViewLink" href="#" target="_blank" rel="noopener">View public profile</a>
+              <button class="btn btn-maroon" type="button" data-goto="business">Edit profile</button>
+            </div>
+          </article>
+
+          <div class="vd-stats">
+            <article class="vd-card vd-stat"><span>Profile views</span><strong id="stViews">0</strong><small>All time</small></article>
+            <article class="vd-card vd-stat"><span>Enquiries</span><strong id="stEnq">0</strong><small>Quote requests</small></article>
+            <article class="vd-card vd-stat"><span>Bookings</span><strong id="stBook">0</strong><small>All time</small></article>
+            <article class="vd-card vd-stat"><span>Rating</span><strong id="stRating">0.0</strong><small id="stReviews">0 reviews</small></article>
+          </div>
+
+          <div class="vd-grid2">
+            <article class="vd-card">
+              <h3>Profile strength</h3>
+              <div class="vd-bar"><span id="vdStrengthBar"></span></div>
+              <p class="vd-sub" id="vdStrengthText"></p>
+              <ul class="vd-missing" id="vdMissing"></ul>
+            </article>
+            <article class="vd-card">
+              <h3>Profile views &middot; last 7 days</h3>
+              <div class="vd-bars" id="ovChart"></div>
+            </article>
+          </div>
+
+          <article class="vd-card">
+            <div class="vd-card-head">
+              <h3>Recent enquiries</h3>
+              <button type="button" class="vd-link" data-goto="enquiries">See all</button>
+            </div>
+            <div id="ovRecentEnq"><p class="vd-muted">Loading&hellip;</p></div>
+          </article>
+        </section>
+
+        <!-- BUSINESS PROFILE -->
+        <section class="vd-panel" id="vd-panel-business" hidden>
+          <h2>Business Profile</h2>
+          <p class="vd-sub">These details show on your public vendor page.</p>
+
+          <article class="vd-card">
+            <div class="vd-cover" id="bpCover"></div>
+            <div class="vd-media-row">
+              <div class="vd-media-item">
+                <span class="vd-logo vd-logo-sm" id="bpLogo"></span>
+                <div>
+                  <input type="file" id="logoInput" accept="image/jpeg,image/png,image/webp" hidden />
+                  <button type="button" class="btn vd-btn-soft" id="logoBtn">Upload logo</button>
+                </div>
+              </div>
+              <div class="vd-media-item">
+                <div>
+                  <input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp" hidden />
+                  <button type="button" class="btn vd-btn-soft" id="coverBtn">Upload cover photo</button>
+                </div>
+              </div>
+            </div>
+            <p class="vd-msg" id="mediaMsg" role="status"></p>
+          </article>
+
+          <article class="vd-card">
+            <form id="bizForm" class="vf-grid" novalidate>
+              <div class="vf-field">
+                <label for="bName">BUSINESS NAME</label>
+                <input id="bName" type="text" maxlength="80" required />
+              </div>
+              <div class="vf-field">
+                <label for="bCategory">CATEGORY</label>
+                <select id="bCategory" required></select>
+              </div>
+              <div class="vf-field">
+                <label for="bCity">CITY</label>
+                <input id="bCity" type="text" maxlength="40" required />
+              </div>
+              <div class="vf-field">
+                <label for="bLoc">AREA / LOCALITY</label>
+                <input id="bLoc" type="text" maxlength="80" required />
+              </div>
+              <div class="vf-field">
+                <label for="bPrice">STARTING PRICE (&#8377;)</label>
+                <input id="bPrice" type="number" min="0" step="100" required />
+              </div>
+              <div class="vf-field">
+                <label for="bUnit">PRICE UNIT</label>
+                <input id="bUnit" type="text" list="unitList" maxlength="30" placeholder="per day" />
+                <datalist id="unitList">
+                  <option value="per day"></option>
+                  <option value="per event"></option>
+                  <option value="per plate"></option>
+                  <option value="per person"></option>
+                  <option value="per session"></option>
+                  <option value="onwards"></option>
+                </datalist>
+              </div>
+              <div class="vf-field">
+                <label for="bPhone">BUSINESS PHONE</label>
+                <input id="bPhone" type="tel" inputmode="numeric" maxlength="10" />
+              </div>
+              <div class="vf-field">
+                <label for="bEmail">BUSINESS EMAIL</label>
+                <input id="bEmail" type="email" maxlength="80" />
+              </div>
+              <div class="vf-field">
+                <label for="bYear">YEAR STARTED</label>
+                <input id="bYear" type="number" min="1900" max="2100" />
+              </div>
+              <div class="vf-field vf-span2">
+                <label for="bAbout">ABOUT THE BUSINESS</label>
+                <textarea id="bAbout" rows="4" maxlength="1200" placeholder="Tell couples about your work, team and experience."></textarea>
+              </div>
+              <p class="vd-msg vf-span2" id="bizMsg" role="status"></p>
+              <div class="vf-span2">
+                <button class="btn btn-maroon" type="submit" id="bizSave">Save changes</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <!-- SERVICES & PRICING -->
+        <section class="vd-panel" id="vd-panel-services" hidden>
+          <h2>Services &amp; Pricing</h2>
+          <p class="vd-sub">Tell couples what you offer and how you price it.</p>
+
+          <article class="vd-card">
+            <h3>Services offered</h3>
+            <div class="vd-chips" id="svList"></div>
+            <form id="svForm" class="vd-inline" novalidate>
+              <label class="sr-only" for="svInput">Add a service</label>
+              <input id="svInput" type="text" maxlength="80" placeholder="For example Candid photography" />
+              <button class="btn btn-maroon" type="submit">Add service</button>
+            </form>
+            <p class="vd-msg" id="svMsg" role="status"></p>
+          </article>
+
+          <article class="vd-card">
+            <h3>Packages</h3>
+            <div id="pkList" class="vd-pkgs"></div>
+            <form id="pkForm" class="vf-grid" novalidate>
+              <div class="vf-field">
+                <label for="pkName">PACKAGE NAME</label>
+                <input id="pkName" type="text" maxlength="60" placeholder="Signature" />
+              </div>
+              <div class="vf-field">
+                <label for="pkPrice">PRICE (&#8377;)</label>
+                <input id="pkPrice" type="number" min="0" step="100" placeholder="50000" />
+              </div>
+              <div class="vf-field vf-span2">
+                <label for="pkNote">WHAT IS INCLUDED</label>
+                <input id="pkNote" type="text" maxlength="160" placeholder="What the couple gets in this package" />
+              </div>
+              <p class="vd-msg vf-span2" id="pkMsg" role="status"></p>
+              <div class="vf-span2">
+                <button class="btn btn-maroon" type="submit">Add package</button>
+              </div>
+            </form>
+          </article>
+        </section>
+
+        <!-- PORTFOLIO & GALLERY -->
+        <section class="vd-panel" id="vd-panel-gallery" hidden>
+          <h2>Portfolio &amp; Gallery</h2>
+          <p class="vd-sub">Photos of your work. The cover photo shows on your vendor card.</p>
+          <article class="vd-card">
+            <div class="vd-gal-head">
+              <input type="file" id="galInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+              <button class="btn btn-maroon" type="button" id="galBtn">Upload photos</button>
+              <span class="vd-sub">JPG, PNG or WebP, up to 5 MB each.</span>
+            </div>
+            <p class="vd-msg" id="galMsg" role="status"></p>
+            <div class="vd-gal" id="galGrid"></div>
+          </article>
+        </section>
+
+        <!-- ENQUIRIES -->
+        <section class="vd-panel" id="vd-panel-enquiries" hidden>
+          <h2>Enquiries</h2>
+          <p class="vd-sub">Quote requests from couples. Update the status as you reply.</p>
+          <article class="vd-card">
+            <p class="vd-msg" id="enqMsg" role="status"></p>
+            <div id="enqList"><p class="vd-muted">Loading&hellip;</p></div>
+          </article>
+        </section>
+
+        <!-- BOOKINGS -->
+        <section class="vd-panel" id="vd-panel-bookings" hidden>
+          <h2>Bookings</h2>
+          <p class="vd-sub">Add confirmed events and keep their status up to date.</p>
+
+          <article class="vd-card">
+            <h3>Add a booking</h3>
+            <form id="bkForm" class="vf-grid" novalidate>
+              <div class="vf-field">
+                <label for="bkName">CUSTOMER NAME</label>
+                <input id="bkName" type="text" maxlength="80" required />
+              </div>
+              <div class="vf-field">
+                <label for="bkPhone">PHONE NUMBER</label>
+                <input id="bkPhone" type="tel" inputmode="numeric" maxlength="10" required />
+              </div>
+              <div class="vf-field">
+                <label for="bkType">EVENT TYPE</label>
+                <select id="bkType">
+                  <option>Wedding</option>
+                  <option>Engagement</option>
+                  <option>Sangeet</option>
+                  <option>Haldi</option>
+                  <option>Mehndi</option>
+                  <option>Reception</option>
+                  <option>Pre-wedding</option>
+                </select>
+              </div>
+              <div class="vf-field">
+                <label for="bkDate">EVENT DATE</label>
+                <input id="bkDate" type="date" required />
+              </div>
+              <div class="vf-field">
+                <label for="bkGuests">GUESTS</label>
+                <input id="bkGuests" type="number" min="0" max="100000" placeholder="200" />
+              </div>
+              <div class="vf-field">
+                <label for="bkAmount">BOOKING AMOUNT (&#8377;)</label>
+                <input id="bkAmount" type="number" min="0" step="100" placeholder="50000" />
+              </div>
+              <div class="vf-field vf-span2">
+                <label for="bkNotes">NOTES</label>
+                <input id="bkNotes" type="text" maxlength="300" placeholder="Venue, package or any other note" />
+              </div>
+              <p class="vd-msg vf-span2" id="bkMsg" role="status"></p>
+              <div class="vf-span2">
+                <button class="btn btn-maroon" type="submit" id="bkSave">Add booking</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="vd-card">
+            <h3>All bookings</h3>
+            <div class="vd-table-wrap" id="bkList"><p class="vd-muted">Loading&hellip;</p></div>
+          </article>
+        </section>
+
+        <!-- REVIEWS -->
+        <section class="vd-panel" id="vd-panel-reviews" hidden>
+          <h2>Reviews &amp; Ratings</h2>
+          <p class="vd-sub">Reviews from couples and your replies to them.</p>
+          <article class="vd-card vd-rv-sum">
+            <div class="vd-rv-score">
+              <strong id="rvAvg">0.0</strong>
+              <p class="vd-stars" id="rvStars"></p>
+              <p class="vd-sub" id="rvCount">0 reviews</p>
+            </div>
+            <div class="vd-rv-bars" id="rvBars"></div>
+          </article>
+          <p class="vd-msg" id="rvMsg" role="status"></p>
+          <div id="rvList"></div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="vd-panel" id="vd-panel-analytics" hidden>
+          <h2>Analytics</h2>
+          <p class="vd-sub">How couples find and contact your business.</p>
+          <div class="vd-stats">
+            <article class="vd-card vd-stat"><span>Profile views</span><strong id="anViews">0</strong><small>All time</small></article>
+            <article class="vd-card vd-stat"><span>Enquiries</span><strong id="anEnq">0</strong><small>All time</small></article>
+            <article class="vd-card vd-stat"><span>Bookings</span><strong id="anBook">0</strong><small>All time</small></article>
+            <article class="vd-card vd-stat"><span>Enquiry to booking</span><strong id="anConv">0%</strong><small>Conversion</small></article>
+          </div>
+          <div class="vd-grid2">
+            <article class="vd-card">
+              <h3>Profile views &middot; last 8 weeks</h3>
+              <div class="vd-bars" id="anChart"></div>
+            </article>
+            <article class="vd-card">
+              <h3>Enquiries by status</h3>
+              <div id="anStatus"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SUBSCRIPTION & PAYMENTS -->
+        <section class="vd-panel" id="vd-panel-billing" hidden>
+          <h2>Subscription &amp; Payments</h2>
+          <p class="vd-sub">Your current plan and payment history.</p>
+          <article class="vd-card vd-plan-now" id="billCurrent"><p class="vd-muted">Loading&hellip;</p></article>
+          <article class="vd-card">
+            <h3>Choose a plan</h3>
+            <div class="vd-plans" id="billPlans"></div>
+            <p class="vd-msg" id="billMsg" role="status"></p>
+            <p class="vd-sub">After you choose a paid plan, the WeddingDost team will contact you to collect payment. The plan becomes active after payment.</p>
+          </article>
+          <article class="vd-card">
+            <h3>Payment history</h3>
+            <div class="vd-table-wrap" id="billPay"><p class="vd-muted">Loading&hellip;</p></div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="../../"><img class="footer-logo-img" src="../../assets/img/logo-white.png" alt="" width="36" height="36" />WeddingDost</a>
+        <p class="footer-tag">Your Dream Wedding Starts Here.</p>
+        <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore Vendors</h3>
+        <a href="../../venues/">Wedding Venues</a>
+        <a href="../all/?category=Photographers">Photographers</a>
+        <a href="../all/?category=Makeup">Makeup Artists</a>
+        <a href="../all/?category=Decorators">Decorators</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Wedding Planning</h3>
+        <a href="../../#assistant">Budget Planner</a>
+        <a href="../../#assistant">AI Assistant</a>
+        <a href="../../coming-soon/">Inspiration</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">For Vendors</h3>
+        <a href="../../login/?mode=vendor-signup">List Your Business</a>
+        <a href="../../login/?mode=vendor-login">Vendor Login</a>
+        <a href="mailto:hello@weddingdost.com">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+      <span><a href="../../">Home</a> &middot; <a href="../all/">All Vendors</a></span>
+    </div>
+  </footer>
+
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">Use Google or your email. No password needed.</p>
+      <div class="login-step" id="loginStepEmail">
+        <button class="btn btn-maroon" type="button" id="googleBtn">Continue with Google</button>
+        <label for="loginEmail">Or get a sign-in link by email</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Email me a link</button>
+      </div>
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountEmail"></strong></p>
+        <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
+      </div>
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="../../js/supabase-config.js"></script>
+  <script src="../../js/wd-supabase.js"></script>
+  <script src="../../js/wd-login.js"></script>
+  <script src="dashboard.js?v=1"></script>
+</body>
+</html>

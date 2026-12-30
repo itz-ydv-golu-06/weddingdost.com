@@ -24,6 +24,12 @@
   profileLink.id = 'profileLink';
   profileLink.href = ACCOUNT_URL;
   profileLink.textContent = 'My profile';
+  var DASHBOARD_URL = ROOT + 'vendors/dashboard/';
+  function setProfileLinkHref(role) {
+    var vendor = role === 'vendor';
+    profileLink.href = vendor ? DASHBOARD_URL : ACCOUNT_URL;
+    profileLink.textContent = vendor ? 'Vendor dashboard' : 'My profile';
+  }
   var logoutBtn = $('logoutBtn');
   if (logoutBtn && logoutBtn.parentNode) logoutBtn.parentNode.insertBefore(profileLink, logoutBtn);
 
@@ -65,7 +71,11 @@
     checked = true;
     if (ON_ACCOUNT || /\/admin\//i.test(location.pathname)) return;
     try {
-      var res = await sb.from('profiles').select('id').eq('id', user.id).maybeSingle();
+      var res = await sb.from('profiles').select('id, role').eq('id', user.id).maybeSingle();
+      if (!res.error && res.data) {
+        setProfileLinkHref(res.data.role);
+        if (res.data.role === 'vendor' && !/\/vendors\/dashboard\//i.test(location.pathname)) return;
+      }
       if (!res.error && !res.data) location.href = ACCOUNT_URL + '?welcome=1';
     } catch (e) { /* table not set up yet */ }
   }
@@ -125,7 +135,7 @@
   fullLink.style.cssText = 'display:block;text-align:center;font-size:13px;font-weight:600;color:#832342;text-decoration:underline;';
   if (msg && msg.parentNode) msg.parentNode.insertBefore(fullLink, msg);
 
-  window.WD_LOGIN = { open: open, accountUrl: ACCOUNT_URL, loginUrl: LOGIN_URL };
+  window.WD_LOGIN = { open: open, accountUrl: ACCOUNT_URL, dashboardUrl: DASHBOARD_URL, loginUrl: LOGIN_URL };
   render();
   if (sb) {
     sb.auth.getSession().then(function (res) {

@@ -51,6 +51,7 @@
         <button type="button" class="adm-tab" data-tab="venues">Properties</button>
         <button type="button" class="adm-tab" data-tab="messages">Messages</button>
         <button type="button" class="adm-tab" data-tab="guests">Guests</button>
+        <button type="button" class="adm-tab" data-tab="plans">Plans</button>
       </div>
       <p class="adm-msg" id="admMsg" role="status"></p>
 
@@ -76,6 +77,13 @@
         <h2>Guests</h2>
         <p class="adm-note">Profiles that guests filled in after login.</p>
         <div class="adm-scroll" id="guestsTable"></div>
+      </section>
+
+      <section id="tab-plans" class="adm-tabpanel" hidden>
+        <h2>Vendor plans</h2>
+        <p class="adm-note">Active and requested plans. Press Activate after you receive the payment. Pending payments for that vendor become paid.</p>
+        <p class="adm-msg" id="plansMsg" role="status"></p>
+        <div class="adm-scroll" id="plansTable"></div>
       </section>
     </div>
   </main>

@@ -109,11 +109,16 @@
     $('vendorRating').textContent = Number(v.rating).toFixed(1) + ' (' + Number(v.reviews) + ' reviews)';
     $('vendorVerified').hidden = !v.verified;
 
-    $('photoMain').src = window.WD_IMG(IMG, d.gallery[0]);
+    var photos = [];
+    if (v.cover_url) photos.push(v.cover_url);
+    if (Array.isArray(v.gallery)) v.gallery.forEach(function (u) { if (u) photos.push(u); });
+    if (!photos.length) photos = d.gallery.map(function (f) { return window.WD_IMG(IMG, f); });
+    while (photos.length < 3) photos.push(photos[0]);
+    $('photoMain').src = window.WD_IMG(IMG, photos[0]);
     $('photoMain').alt = v.name + ' photo 1';
-    $('photoSide1').src = window.WD_IMG(IMG, d.gallery[1]);
+    $('photoSide1').src = window.WD_IMG(IMG, photos[1]);
     $('photoSide1').alt = v.name + ' photo 2';
-    $('photoSide2').src = window.WD_IMG(IMG, d.gallery[2]);
+    $('photoSide2').src = window.WD_IMG(IMG, photos[2]);
     $('photoSide2').alt = v.name + ' photo 3';
 
     $('vendorPrice').textContent = v.price > 0 ? 'From ' + priceText(v) : 'Price on request';
@@ -124,47 +129,53 @@
     $('gRating').textContent = Number(v.rating).toFixed(1) + ' out of 5';
     $('gReviews').textContent = Number(v.reviews) + ' reviews';
 
-    $('aboutText').textContent =
-      v.name + ' is a wedding ' + catLower + ' based in ' + v.loc + '. The team works with couples in ' + v.city +
-      ' and nearby cities. Couples rate their work ' + Number(v.rating).toFixed(1) + ' out of 5 from ' +
-      Number(v.reviews) + ' reviews. ' + (v.verified ? 'WeddingDost has checked their business details. ' : '') +
-      'Share your date and guest count to get a price for your wedding.';
+    if (v.about && String(v.about).trim()) {
+      $('aboutText').textContent = String(v.about).trim();
+    } else {
+      $('aboutText').textContent =
+        v.name + ' is a wedding ' + catLower + (v.loc ? ' in ' + v.loc : '') + ', ' + v.city + '.' +
+        (v.verified ? ' WeddingDost has checked their business details.' : '') +
+        ' Share your date and guest count to get a price for your wedding.';
+    }
 
-    $('serviceList').innerHTML = d.services.map(function (s) {
+    var services = Array.isArray(v.services) ? v.services : [];
+    if ($('serviceHead')) $('serviceHead').hidden = !services.length;
+    $('serviceList').hidden = !services.length;
+    $('serviceList').innerHTML = services.map(function (s) {
       return '<li>' + escapeHtml(s) + '</li>';
     }).join('');
 
-    $('whyList').innerHTML = d.why.map(function (w) {
-      return '<li>' + escapeHtml(w) + '</li>';
-    }).join('');
-
     var units = v.unit || 'onwards';
-    var packs = [
-      { name: 'Essential', mult: 1, note: 'One main function, core team and a basic delivery.' },
-      { name: 'Signature', mult: 1.4, note: 'Two functions, senior team and extra delivery.' },
-      { name: 'Luxury', mult: 1.85, note: 'All wedding functions, premium team and all extras.' }
-    ];
-    $('packageList').innerHTML = packs.map(function (p) {
-      var price = Math.round(v.price * p.mult / 100) * 100;
-      return '<div class="vpf-pkg">' +
-        '<h3>' + escapeHtml(p.name) + '</h3>' +
-        '<span class="vpf-pkg-price">' + rupees(price) + ' ' + escapeHtml(units) + '</span>' +
-        '<p>' + escapeHtml(p.note) + '</p>' +
-      '</div>';
-    }).join('');
+    var realPacks = Array.isArray(v.packages) ? v.packages : [];
+    if (realPacks.length) {
+      $('packageList').innerHTML = realPacks.map(function (p) {
+        return '<div class="vpf-pkg">' +
+          '<h3>' + escapeHtml(p.name || 'Package') + '</h3>' +
+          '<span class="vpf-pkg-price">' + rupees(p.price) + (v.unit ? ' ' + escapeHtml(v.unit) : '') + '</span>' +
+          '<p>' + escapeHtml(p.note || '') + '</p>' +
+        '</div>';
+      }).join('');
+    } else if (v.price > 0) {
+      var packs = [
+        { name: 'Essential', mult: 1, note: 'One main function, core team and a basic delivery.' },
+        { name: 'Signature', mult: 1.4, note: 'Two functions, senior team and extra delivery.' },
+        { name: 'Luxury', mult: 1.85, note: 'All wedding functions, premium team and all extras.' }
+      ];
+      $('packageList').innerHTML = packs.map(function (p) {
+        var price = Math.round(v.price * p.mult / 100) * 100;
+        return '<div class="vpf-pkg">' +
+          '<h3>' + escapeHtml(p.name) + '</h3>' +
+          '<span class="vpf-pkg-price">' + rupees(price) + ' ' + escapeHtml(units) + '</span>' +
+          '<p>' + escapeHtml(p.note) + '</p>' +
+        '</div>';
+      }).join('');
+    } else {
+      $('packageList').innerHTML = '<p class="vpf-lead">Price on request. Send a quote request to ask for packages.</p>';
+    }
 
-    var reviews = [
-      { text: 'We booked ' + v.name + ' for our wedding in ' + v.city + '. The team was on time, calm and easy to work with. Every detail we asked for was done well.', who: 'Priya & Rohan', event: 'Wedding', date: 'Nov 2026' },
-      { text: 'Good value for the price. ' + v.name + ' replied fast on the first call and helped us pick the right package for our budget.', who: 'Neha Sharma', event: 'Sangeet', date: 'Oct 2026' },
-      { text: 'Our families still talk about the work from ' + v.name + '. Clear pricing, no hidden cost and a smooth experience from start to end.', who: 'Arjun Mehta', event: 'Reception', date: 'Sep 2026' }
-    ];
-    $('reviewList').innerHTML = reviews.map(function (r) {
-      return '<article class="vpf-review">' +
-        '<p class="vpf-stars" aria-label="5 out of 5 stars">\u2605\u2605\u2605\u2605\u2605</p>' +
-        '<blockquote>\u201C' + escapeHtml(r.text) + '\u201D</blockquote>' +
-        '<cite>' + escapeHtml(r.who) + ' \u00B7 ' + escapeHtml(r.event) + ' \u00B7 ' + escapeHtml(r.date) + '</cite>' +
-      '</article>';
-    }).join('');
+    $('reviewList').innerHTML = '<p class="vpf-lead">Loading reviews\u2026</p>';
+    loadVendorReviews(v);
+    initReviewForm(v);
 
     var faqs = [
       { q: 'How do I book ' + v.name + '?', a: 'Send a quote request with your date, guest count and phone number. The team will reply with availability and a price.' },
@@ -191,6 +202,99 @@
     }).join('');
   }
 
+  /* ---------- Reviews from Supabase ---------- */
+
+  function fmtReviewDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  async function loadVendorReviews(v) {
+    var box = $('reviewList');
+    var sb = window.WD_SB;
+    if (!sb) { box.innerHTML = '<p class="vpf-lead">Reviews are not set up yet.</p>'; return; }
+    var res = await sb.from('reviews').select('*').eq('vendor_slug', v.slug).eq('status', 'approved')
+      .order('created_at', { ascending: false });
+    if (res.error) {
+      box.innerHTML = '<p class="vpf-lead">Could not load reviews.</p>';
+      return;
+    }
+    if (!res.data.length) {
+      box.innerHTML = '<p class="vpf-lead">No reviews yet. Be the first to review ' + escapeHtml(v.name) + '.</p>';
+      return;
+    }
+    box.innerHTML = res.data.map(function (r) {
+      var n = Math.max(1, Math.min(5, Number(r.rating) || 5));
+      var who = r.author_name || 'Guest';
+      var reply = r.vendor_reply ? '<div class="vpf-reply"><strong>Reply from ' + escapeHtml(v.name) + '</strong><p>' + escapeHtml(r.vendor_reply) + '</p></div>' : '';
+      return '<article class="vpf-review">' +
+        '<p class="vpf-stars" aria-label="' + n + ' out of 5 stars">' + '\u2605'.repeat(n) + '\u2606'.repeat(5 - n) + '</p>' +
+        '<blockquote>\u201C' + escapeHtml(r.body) + '\u201D</blockquote>' +
+        '<cite>' + escapeHtml(who) + ' \u00B7 ' + escapeHtml(fmtReviewDate(r.created_at)) + '</cite>' +
+        reply +
+      '</article>';
+    }).join('');
+  }
+
+  function initReviewForm(v) {
+    var wrap = $('reviewFormWrap');
+    var form = $('vendorReviewForm');
+    var sb = window.WD_SB;
+    if (!wrap || !form || !sb) return;
+    function setVisible(session) {
+      wrap.hidden = !session || (v.owner_id && session.user.id === v.owner_id);
+    }
+    sb.auth.getSession().then(function (res) { setVisible(res && res.data && res.data.session); });
+    sb.auth.onAuthStateChange(function (event, session) { setVisible(session); });
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = $('vrMsg');
+      var rating = Number($('vrRating').value);
+      var text = $('vrText').value.trim();
+      msg.classList.remove('error');
+      if (text.length < 20) { msg.textContent = 'Write at least 20 characters.'; msg.classList.add('error'); return; }
+      var session = (await sb.auth.getSession()).data.session;
+      if (!session) { wrap.hidden = true; return; }
+      msg.textContent = 'Posting\u2026';
+      var author = '';
+      var pr = await sb.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle();
+      if (!pr.error && pr.data) author = pr.data.full_name || '';
+      var res = await sb.from('reviews').insert({
+        user_id: session.user.id,
+        body: text,
+        rating: rating,
+        vendor_slug: v.slug,
+        vendor_name: v.name,
+        author_name: author,
+        status: 'pending'
+      });
+      if (res.error) {
+        msg.textContent = 'Could not post the review. Make sure you ran supabase/upgrade-4.sql.';
+        msg.classList.add('error');
+        return;
+      }
+      form.reset();
+      msg.textContent = 'Thanks. Your review is waiting for approval.';
+    });
+  }
+
+  /* ---------- Recently viewed and profile view count ---------- */
+
+  function initTracking(v) {
+    var sb = window.WD_SB;
+    if (!sb) return;
+    sb.from('vendor_views').insert({ vendor_slug: v.slug }).then(function () {}, function () {});
+    sb.auth.getSession().then(function (res) {
+      var session = res && res.data && res.data.session;
+      if (!session) return;
+      sb.from('recently_viewed').upsert({
+        user_id: session.user.id, vendor_slug: v.slug, viewed_at: new Date().toISOString()
+      }, { onConflict: 'user_id,vendor_slug' }).then(function () {}, function () {});
+    });
+  }
+
   /* ---------- Quote form ---------- */
 
   var quoteForm = $('quoteForm');
@@ -202,7 +306,7 @@
   }
 
   if (quoteForm) {
-    quoteForm.addEventListener('submit', function (e) {
+    quoteForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (!vendor) return;
       quoteMsg.classList.remove('error');
@@ -217,7 +321,22 @@
       var today = new Date();
       today.setHours(0, 0, 0, 0);
       if (new Date(date + 'T00:00:00') < today) return quoteError('Pick a date from today or later.');
-      quoteMsg.textContent = 'Request ready. ' + vendor.name + ' will get your details and reply with a price. (Sample form: no message is sent.)';
+      var sb = window.WD_SB;
+      if (!sb) return quoteError('Enquiries are not set up yet. Try again later.');
+      var btn = quoteForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      quoteMsg.textContent = 'Sending\u2026';
+      var res = await sb.from('enquiries').insert({
+        vendor_slug: vendor.slug,
+        name: name,
+        phone: phone,
+        wedding_date: date,
+        guests: Math.round(guests),
+        message: 'Quote request from vendor profile page.'
+      });
+      btn.disabled = false;
+      if (res.error) return quoteError('Could not send the request. Make sure you ran supabase/upgrade-4.sql.');
+      quoteMsg.textContent = 'Request sent. ' + vendor.name + ' will get your details and reply with a price.';
       quoteForm.reset();
     });
   }
@@ -327,6 +446,7 @@
   if (vendor) {
     renderVendor(vendor);
     initMessages(vendor);
+    initTracking(vendor);
   } else {
     root.hidden = true;
     missing.hidden = false;

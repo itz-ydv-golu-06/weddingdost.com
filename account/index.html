@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../font.css" />
   <link rel="stylesheet" href="../styles.css?v=7" />
-  <link rel="stylesheet" href="account.css?v=1" />
+  <link rel="stylesheet" href="account.css?v=2" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
 </head>
 <body>
@@ -19,6 +19,13 @@
     <defs>
       <symbol id="i-close" viewBox="0 0 24 24">
         <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z" fill="currentColor"/>
       </symbol>
     </defs>
   </svg>
@@ -33,63 +40,222 @@
         <a href="../">Home</a>
         <a href="../venues/">Venues</a>
         <a href="../vendors/">Vendors</a>
+        <a href="../coming-soon/">Real Weddings</a>
         <a href="../coming-soon/">Inspiration</a>
+        <a href="../coming-soon/">E-invitations</a>
       </nav>
       <div class="nav-actions">
+        <a class="icon-btn" href="../vendors/all/" aria-label="Search vendors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        </a>
         <button class="login-link" id="loginBtn">Login</button>
+        <a class="login-link" href="../login/?mode=individual-signup">Register</a>
+        <a class="biz-btn" href="../login/?mode=vendor-signup">List Your Business</a>
       </div>
     </div>
   </header>
 
-  <main id="main" class="acc-wrap">
-    <div id="accLoginGate" hidden>
+  <main id="main" class="pf-wrap">
+    <div id="accLoginGate" class="pf-gate" hidden>
       <h1>My profile</h1>
-      <p>Log in to create your profile and see your messages.</p>
-      <button class="btn btn-maroon" type="button" id="accLoginBtn">Log in</button>
+      <p>Log in to see your profile, reviews and messages.</p>
+      <a class="btn btn-maroon" id="accLoginBtn" href="../login/?next=/account/">Log in</a>
     </div>
 
-    <div id="accContent" hidden>
-      <h1>My profile</h1>
-      <p class="acc-lead" id="accWelcome">Tell vendors about you and your wedding. They see these details when you send a message or a quote request.</p>
+    <div id="accContent" class="pf-layout" hidden>
+      <aside class="pf-side">
+        <nav aria-label="Profile sections">
+          <a class="pf-side-link is-active" href="#sec-profile" data-sec="sec-profile">My Profile</a>
+          <a class="pf-side-link" href="#sec-recent" data-sec="sec-recent">Recently Viewed</a>
+          <a class="pf-side-link" href="#sec-reviews" data-sec="sec-reviews">My Reviews</a>
+          <a class="pf-side-link" href="#sec-inbox" data-sec="sec-inbox">Inbox</a>
+          <a class="pf-side-link" href="#sec-settings" data-sec="sec-settings">Account Settings</a>
+        </nav>
+        <button class="pf-side-logout" type="button" id="sideLogoutBtn">Logout</button>
+      </aside>
 
-      <form id="profileForm" class="acc-form" novalidate>
-        <div class="acc-field">
-          <label for="pEmail">EMAIL</label>
-          <input id="pEmail" type="email" readonly />
-        </div>
-        <div class="acc-field">
-          <label for="pName">FULL NAME</label>
-          <input id="pName" type="text" autocomplete="name" placeholder="Your full name" required />
-        </div>
-        <div class="acc-field">
-          <label for="pPartner">PARTNER'S NAME</label>
-          <input id="pPartner" type="text" placeholder="Optional" />
-        </div>
-        <div class="acc-field">
-          <label for="pPhone">PHONE NUMBER</label>
-          <input id="pPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit mobile number" required />
-        </div>
-        <div class="acc-field">
-          <label for="pCity">CITY</label>
-          <input id="pCity" type="text" placeholder="For example Jaipur" required />
-        </div>
-        <div class="acc-field">
-          <label for="pDate">WEDDING DATE</label>
-          <input id="pDate" type="date" />
-        </div>
-        <p class="acc-msg" id="profileMsg" role="status"></p>
-        <button class="btn btn-maroon" type="submit" id="profileSave">Save profile</button>
-      </form>
+      <div class="pf-main">
+        <section id="sec-profile" class="pf-panel">
+          <div class="pf-head-card">
+            <span class="pf-avatar" id="pfAvatar"></span>
+            <div class="pf-head-info">
+              <h1 id="pfName">My profile</h1>
+              <p id="pfEmail"></p>
+              <p id="pfPhone"></p>
+              <p id="pfCity"></p>
+            </div>
+            <button class="btn btn-maroon" type="button" id="editProfileBtn">Edit Profile</button>
+          </div>
+          <div class="pf-member">
+            <p class="pf-member-small">You are with us for</p>
+            <p class="pf-member-big" id="pfMemberText">Today</p>
+            <p class="pf-member-note">Thank you for being a part of WeddingDost.</p>
+          </div>
+        </section>
 
-      <h2>My messages</h2>
-      <div id="accMessages"><p class="acc-muted">Loading…</p></div>
+        <section id="sec-recent" class="pf-panel">
+          <div class="pf-head-row">
+            <div>
+              <h2>Recently Explored</h2>
+              <p class="pf-sub">Vendors you looked at most recently, newest first.</p>
+            </div>
+            <a class="pf-textlink" href="../vendors/all/">View All &rarr;</a>
+          </div>
+          <div class="pf-recent" id="recentGrid"><p class="pf-muted">Loading&hellip;</p></div>
+        </section>
+
+        <section id="sec-reviews" class="pf-panel">
+          <h2>My Reviews</h2>
+          <p class="pf-sub">Your feedback helps other couples choose well.</p>
+          <div id="reviewList"><p class="pf-muted">Loading&hellip;</p></div>
+        </section>
+
+        <section id="sec-inbox" class="pf-panel">
+          <h2>Inbox</h2>
+          <p class="pf-sub">Conversations with the vendors you contacted.</p>
+          <div class="pf-inbox">
+            <div class="pf-convs" id="convList"><p class="pf-muted">Loading&hellip;</p></div>
+            <div class="pf-thread" id="convPane">
+              <p class="pf-muted">Pick a conversation to read your messages.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-settings" class="pf-panel">
+          <h2>Account Settings</h2>
+          <p class="pf-sub">Manage your details, security and preferences.</p>
+
+          <div class="pf-settings-grid">
+            <article class="pf-card">
+              <h3>Profile picture</h3>
+              <p class="pf-sub">Upload a clear photo so vendors recognise you.</p>
+              <div class="pf-pic-row">
+                <span class="pf-avatar pf-avatar-sm" id="setAvatar"></span>
+                <div>
+                  <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden />
+                  <button class="btn pf-btn-soft" type="button" id="avatarBtn">Upload new photo</button>
+                  <p class="pf-msg" id="avatarMsg" role="status"></p>
+                </div>
+              </div>
+            </article>
+
+            <article class="pf-card">
+              <h3>Personal details</h3>
+              <form id="detailsForm" class="pf-form" novalidate>
+                <div class="pf-field pf-span2">
+                  <label for="dEmail">EMAIL</label>
+                  <input id="dEmail" type="email" readonly />
+                </div>
+                <div class="pf-field">
+                  <label for="dName">FULL NAME</label>
+                  <input id="dName" type="text" autocomplete="name" required />
+                </div>
+                <div class="pf-field">
+                  <label for="dPartner">PARTNER'S NAME</label>
+                  <input id="dPartner" type="text" />
+                </div>
+                <div class="pf-field">
+                  <label for="dPhone">PHONE NUMBER</label>
+                  <input id="dPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" required />
+                </div>
+                <div class="pf-field">
+                  <label for="dCity">CITY</label>
+                  <input id="dCity" type="text" required />
+                </div>
+                <div class="pf-field">
+                  <label for="dDate">WEDDING DATE</label>
+                  <input id="dDate" type="date" />
+                </div>
+                <p class="pf-msg pf-span2" id="detailsMsg" role="status"></p>
+                <div class="pf-span2">
+                  <button class="btn btn-maroon" type="submit" id="detailsSave">Save details</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="pf-card">
+              <h3>Change password</h3>
+              <p class="pf-sub">Use at least 6 characters.</p>
+              <form id="passForm" class="pf-form" novalidate>
+                <div class="pf-field pf-span2">
+                  <label for="newPass">NEW PASSWORD</label>
+                  <input id="newPass" type="password" autocomplete="new-password" required />
+                </div>
+                <div class="pf-field pf-span2">
+                  <label for="newPass2">CONFIRM PASSWORD</label>
+                  <input id="newPass2" type="password" autocomplete="new-password" required />
+                </div>
+                <p class="pf-msg pf-span2" id="passMsg" role="status"></p>
+                <div class="pf-span2">
+                  <button class="btn btn-maroon" type="submit" id="passSave">Change password</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="pf-card">
+              <h3>Notification preferences</h3>
+              <p class="pf-sub">Choose what we send to your email.</p>
+              <label class="pf-switch"><span>Vendor replies</span><input type="checkbox" id="notifReplies" /><i></i></label>
+              <label class="pf-switch"><span>New vendors in my city</span><input type="checkbox" id="notifVendors" /><i></i></label>
+              <label class="pf-switch"><span>Event reminders</span><input type="checkbox" id="notifReminders" /><i></i></label>
+              <p class="pf-msg" id="notifMsg" role="status"></p>
+            </article>
+
+            <article class="pf-card">
+              <h3>Logout</h3>
+              <p class="pf-sub">Sign out of WeddingDost on this device.</p>
+              <button class="btn pf-btn-soft" type="button" id="logoutCardBtn">Logout</button>
+            </article>
+
+            <article class="pf-card pf-card-danger">
+              <h3>Delete account</h3>
+              <p class="pf-sub">Permanently remove your profile and messages.</p>
+              <button class="btn btn-maroon" type="button" id="deleteBtn">Delete my account</button>
+              <div class="pf-confirm" id="deleteConfirm" hidden>
+                <p><strong>Delete your account?</strong> This removes your profile, reviews and messages. This cannot be undone.</p>
+                <div class="pf-confirm-actions">
+                  <button class="btn pf-btn-soft" type="button" id="deleteCancel">Cancel</button>
+                  <button class="btn btn-maroon" type="button" id="deleteConfirmBtn">Delete</button>
+                </div>
+              </div>
+              <p class="pf-msg" id="deleteMsg" role="status"></p>
+            </article>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
   <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="../"><img class="footer-logo-img" src="../assets/img/logo-white.png" alt="" width="36" height="36" />WeddingDost</a>
+        <p class="footer-tag">Your Dream Wedding Starts Here.</p>
+        <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore Vendors</h3>
+        <a href="../venues/">Wedding Venues</a>
+        <a href="../vendors/all/?category=Photographers">Photographers</a>
+        <a href="../vendors/all/?category=Makeup">Makeup Artists</a>
+        <a href="../vendors/all/?category=Decorators">Decorators</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Wedding Planning</h3>
+        <a href="../#assistant">Budget Planner</a>
+        <a href="../#assistant">AI Assistant</a>
+        <a href="../coming-soon/">Inspiration</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">For Vendors</h3>
+        <a href="../login/?mode=vendor-signup">List Your Business</a>
+        <a href="../login/?mode=vendor-login">Vendor Login</a>
+        <a href="mailto:hello@weddingdost.com">Contact</a>
+      </div>
+    </div>
     <div class="footer-bottom">
       <span>&copy; 2026 WeddingDost. All rights reserved.</span>
-      <span><a href="../">Home</a> · <a href="../vendors/all/">All Vendors</a></span>
+      <span><a href="../">Home</a> &middot; <a href="../vendors/all/">All Vendors</a></span>
     </div>
   </footer>
 
@@ -118,6 +284,6 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/wd-supabase.js"></script>
   <script src="../js/wd-login.js"></script>
-  <script src="account.js?v=1"></script>
+  <script src="account.js?v=2"></script>
 </body>
 </html>

@@ -159,3 +159,24 @@ a.login-link { text-decoration: none; }
 .wd-msg-form textarea { width: 100%; border: 1px solid #e5d6c8; border-radius: 12px; padding: 12px; font: inherit; min-height: 70px; resize: vertical; }
 .wd-msg-form textarea:focus { outline: 2px solid #832342; outline-offset: 1px; }
 @media (max-width: 640px) { .wd-bubble { max-width: 100%; } }
+
+/* Real review form and vendor reply */
+.vpf-field select, .vpf-field textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+  font: inherit; font-size: 14px; color: var(--ink); padding: 9px 11px;
+}
+.vpf-field textarea { resize: vertical; min-height: 84px; }
+.vpf-field select:focus, .vpf-field textarea:focus { outline: 2px solid var(--maroon); outline-offset: 1px; }
+.vpf-review-form {
+  max-width: 620px; margin-top: 24px; background: #fff; border: 1px solid var(--line);
+  border-radius: 8px; padding: 20px;
+}
+.vpf-review-form h3 { font-family: var(--serif); font-weight: 500; font-size: 1.25rem; margin: 0 0 12px; }
+.vpf-review-form form { display: grid; gap: 12px; }
+.vpf-review-form .btn { justify-self: start; }
+.vpf-reply {
+  margin-top: 12px; padding: 10px 12px; background: var(--bg-soft);
+  border-left: 3px solid var(--maroon); border-radius: 0 6px 6px 0;
+}
+.vpf-reply strong { display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--maroon); margin-bottom: 3px; }
+.vpf-reply p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }

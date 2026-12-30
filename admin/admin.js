@@ -119,6 +119,40 @@
       }).join('') + '</tbody></table>';
   }
 
+  /* ---------- Vendor plans ---------- */
+
+  async function loadPlans() {
+    var box = $('plansTable');
+    var msg = $('plansMsg');
+    msg.classList.remove('error');
+    var res = await sb.from('vendor_subscriptions').select('*').order('updated_at', { ascending: false });
+    if (res.error) { box.innerHTML = '<p class="adm-note">Could not load plans. Run supabase/upgrade-4.sql first.</p>'; return; }
+    if (!res.data.length) { box.innerHTML = '<p class="adm-note">No vendor plans yet.</p>'; return; }
+    var planRes = await sb.from('plans').select('*');
+    var plans = {};
+    (planRes.data || []).forEach(function (p) { plans[p.code] = p; });
+    var venRes = await sb.from('vendors').select('slug, name');
+    var names = {};
+    (venRes.data || []).forEach(function (v) { names[v.slug] = v.name; });
+    box.innerHTML = '<table class="adm-table"><thead><tr>' +
+      '<th>Business</th><th>Plan</th><th>Price</th><th>Status</th><th>Started</th><th>Renews</th><th>Actions</th>' +
+      '</tr></thead><tbody>' +
+      res.data.map(function (s) {
+        var p = plans[s.plan] || { name: s.plan, price: 0 };
+        var act = '<button type="button" class="adm-btn" data-sub-activate="' + escapeHtml(s.vendor_slug) + '">Activate</button>' +
+          (s.status === 'active' ? ' <button type="button" class="adm-btn" data-sub-cancel="' + escapeHtml(s.vendor_slug) + '">Cancel</button>' : '');
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(names[s.vendor_slug] || s.vendor_slug) + '</strong><br><small>' + escapeHtml(s.vendor_slug) + '</small></td>' +
+          '<td>' + escapeHtml(p.name) + '</td>' +
+          '<td>' + escapeHtml(p.price) + '</td>' +
+          '<td><span class="adm-badge ' + (s.status === 'active' ? 'ok' : 'off') + '">' + escapeHtml(s.status) + '</span></td>' +
+          '<td>' + escapeHtml((s.started_at || '').slice(0, 10)) + '</td>' +
+          '<td>' + escapeHtml((s.renews_at || '').slice(0, 10)) + '</td>' +
+          '<td class="adm-actions">' + act + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   /* ---------- Messages ---------- */
 
   async function loadMessages() {
@@ -176,6 +210,23 @@
       if (rv.error) return say('Could not update the venue.', true);
       say('Venue updated.');
       loadVenues();
+    } else if ((slug = btn.getAttribute('data-sub-activate'))) {
+      var now = new Date();
+      var renew = new Date(now);
+      renew.setMonth(renew.getMonth() + 1);
+      var ra = await sb.from('vendor_subscriptions').update({
+        status: 'active', started_at: now.toISOString(), renews_at: renew.toISOString(), updated_at: now.toISOString()
+      }).eq('vendor_slug', slug);
+      if (ra.error) return say('Could not activate the plan.', true);
+      await sb.from('vendor_payments').update({ status: 'paid', paid_at: now.toISOString() })
+        .eq('vendor_slug', slug).eq('status', 'pending');
+      say('Plan activated.');
+      loadPlans();
+    } else if ((slug = btn.getAttribute('data-sub-cancel'))) {
+      var rc = await sb.from('vendor_subscriptions').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('vendor_slug', slug);
+      if (rc.error) return say('Could not cancel the plan.', true);
+      say('Plan cancelled.');
+      loadPlans();
     } else if ((slug = btn.getAttribute('data-venue-delete'))) {
       if (!confirm('Delete this venue for good?')) return;
       var dv = await sb.from('venues').delete().eq('slug', slug);
@@ -215,6 +266,7 @@
     loadVendors();
     loadVenues();
     loadMessages();
+    loadPlans();
   }
 
   $('admLoginBtn').addEventListener('click', function () {
