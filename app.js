@@ -83,11 +83,13 @@
 
   function cardHtml(v) {
     var meta = CAT_META[v.category] || { img: CAT_IMG[v.category] || 'assets/img/cat-venues.jpg', label: CAT_LABEL[v.category] || v.category };
+    var gallery = Array.isArray(v.gallery) ? v.gallery : [];
+    var photo = v.cover_url || gallery[0] || v.img;
     var url = 'vendors/profile/?vendor=' + encodeURIComponent(v.slug);
     return (
       '<article class="vendor-card">' +
         '<a class="vendor-photo" href="' + url + '" aria-label="' + escapeHtml(v.name) + '">' +
-          '<img src="' + (v.img ? window.WD_IMG('assets/img/', escapeHtml(v.img)) : meta.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
+          '<img src="' + (photo ? window.WD_IMG('assets/img/', escapeHtml(photo)) : meta.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
           (v.verified ? '<span class="verified">Verified</span>' : '') +
           '<span class="vendor-like" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>' +
         '</a>' +
@@ -119,7 +121,8 @@
     if (!list.length) { sec.hidden = true; return; }
     box.innerHTML = list.map(function (v) {
       var url = 'venues/venue.html?venue=' + encodeURIComponent(v.slug);
-      var img = window.WD_IMG ? window.WD_IMG('assets/img/', escapeHtml(v.img || 'cat-venues.jpg')) : 'assets/img/' + escapeHtml(v.img || 'cat-venues.jpg');
+      var photo = v.cover_url || v.img || 'cat-venues.jpg';
+      var img = window.WD_IMG ? window.WD_IMG('assets/img/', escapeHtml(photo)) : 'assets/img/' + escapeHtml(photo);
       return '<a class="venue-card" href="' + url + '">' +
         '<img src="' + img + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
         '<div class="venue-text"><span>' + escapeHtml(v.type || 'Wedding venue') + '</span>' +

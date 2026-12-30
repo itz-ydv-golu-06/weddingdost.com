@@ -218,7 +218,7 @@
     return (
       '<article class="vp-card">' +
         '<div class="vp-photo">' +
-          '<img src="' + window.WD_IMG(IMG, escapeHtml(v.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
+          '<img src="' + window.WD_IMG(IMG, escapeHtml(v.cover_url || v.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
           '<span class="verified">Verified</span>' +
           '<button class="vp-like' + (isLiked ? ' is-liked' : '') + '" type="button" data-like="' + escapeHtml(v.name) + '" aria-label="Save ' + escapeHtml(v.name) + '" aria-pressed="' + (isLiked ? 'true' : 'false') + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>' +

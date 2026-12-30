@@ -59,12 +59,14 @@
 
   function cardHtml(v) {
     var c = CAT[v.category] || { label: v.category, img: 'vendor-photographer.jpg' };
+    var gallery = Array.isArray(v.gallery) ? v.gallery : [];
+    var photo = v.cover_url || gallery[0] || v.img || c.img;
     var price = v.price > 0 ? 'From ' + rupees(v.price) + (v.unit ? ' ' + escapeHtml(v.unit) : '') : 'Price on request';
     var url = PROFILE + encodeURIComponent(v.slug);
     return (
       '<article class="vnd-card">' +
         '<div class="vnd-photo">' +
-          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + window.WD_IMG(IMG, escapeHtml(v.img || c.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
+          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + window.WD_IMG(IMG, escapeHtml(photo)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
           (v.verified ? '<span class="verified">Verified</span>' : '') +
           '<button class="vnd-like' + (likes[v.name] ? ' is-liked' : '') + '" type="button" data-like="' + escapeHtml(v.name) + '" aria-label="Save ' + escapeHtml(v.name) + '" aria-pressed="' + (likes[v.name] ? 'true' : 'false') + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>' +
