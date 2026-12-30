@@ -1,4 +1,4 @@
-/* All Vendors page data: categories, service groups and the sample vendor list. */
+/* All Vendors page data: categories, service groups and the vendor list. Vendors come from Supabase. */
 (function () {
   'use strict';
 
@@ -89,39 +89,10 @@
     { slug: 'DJs', label: 'DJ & Live Band', img: 'cat-djs.jpg' }
   ];
 
-  /* Sample data for the All Vendors page. */
-  window.WD_VENDORS = [
-    { name: 'Lumi\u00E8re Frames', category: 'Photographers', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 75000, unit: '', rating: 4.9, reviews: 212, verified: true },
-    { name: 'Glow by Ananya', category: 'Makeup', city: 'Mumbai', loc: 'Mumbai, Maharashtra', price: 40000, unit: '', rating: 4.8, reviews: 148, verified: true },
-    { name: 'Mandap & Co.', category: 'Decorators', city: 'Udaipur', loc: 'Udaipur, Rajasthan', price: 120000, unit: '', rating: 4.9, reviews: 96, verified: true },
-    { name: 'Saffron Kitchen', category: 'Caterers', city: 'Delhi NCR', loc: 'New Delhi', price: 800, unit: 'per plate', rating: 4.7, reviews: 310, verified: true },
-    { name: 'Reel Story Studio', category: 'Cinematographers', city: 'Jodhpur', loc: 'Jodhpur, Rajasthan', price: 90000, unit: '', rating: 4.8, reviews: 121, verified: true },
-    { name: 'Dhol & Dhun Live', category: 'DJs', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 65000, unit: '', rating: 4.6, reviews: 74, verified: true },
-    { name: 'Candid Circle', category: 'Photographers', city: 'Delhi NCR', loc: 'New Delhi', price: 55000, unit: '', rating: 4.7, reviews: 165, verified: true },
-    { name: 'Golden Hour Lens', category: 'Photographers', city: 'Goa', loc: 'Goa', price: 100000, unit: '', rating: 4.9, reviews: 88, verified: true },
-    { name: 'Bridal Blush Studio', category: 'Makeup', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 25000, unit: '', rating: 4.9, reviews: 233, verified: true },
-    { name: 'Mehendi & Muse', category: 'Mehndi', city: 'Udaipur', loc: 'Udaipur, Rajasthan', price: 8000, unit: '', rating: 4.8, reviews: 102, verified: true },
-    { name: 'Hair & Hue Salon', category: 'Hairstylists', city: 'Hyderabad', loc: 'Hyderabad, Telangana', price: 12000, unit: '', rating: 4.6, reviews: 58, verified: true },
-    { name: 'Shubh Events Planners', category: 'Planners', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 150000, unit: '', rating: 4.8, reviews: 87, verified: true },
-    { name: 'Pheras Films', category: 'Cinematographers', city: 'Udaipur', loc: 'Udaipur, Rajasthan', price: 105000, unit: '', rating: 4.9, reviews: 110, verified: true },
-    { name: 'Petal & Rouge', category: 'Makeup', city: 'Delhi NCR', loc: 'New Delhi', price: 35000, unit: '', rating: 4.8, reviews: 176, verified: true },
-    { name: 'Henna by Nusrat', category: 'Mehndi', city: 'Hyderabad', loc: 'Hyderabad, Telangana', price: 9500, unit: '', rating: 4.9, reviews: 141, verified: true },
-    { name: 'Royal Mandap Decorators', category: 'Decorators', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 100000, unit: '', rating: 4.7, reviews: 78, verified: true },
-    { name: 'Spice Route Caterers', category: 'Caterers', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 950, unit: 'per plate', rating: 4.8, reviews: 194, verified: true },
-    { name: 'Marigold Weddings', category: 'Planners', city: 'Delhi NCR', loc: 'New Delhi', price: 110000, unit: '', rating: 4.7, reviews: 64, verified: true },
-    { name: 'Beat Box DJs', category: 'DJs', city: 'Delhi NCR', loc: 'New Delhi', price: 35000, unit: '', rating: 4.7, reviews: 69, verified: true },
-    { name: 'Frames by Kabeer', category: 'Photographers', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 60000, unit: '', rating: 4.8, reviews: 134, verified: true },
-    { name: 'Aura Bridal Studio', category: 'Makeup', city: 'Chandigarh', loc: 'Chandigarh, Punjab', price: 30000, unit: '', rating: 4.7, reviews: 102, verified: false },
-    { name: 'Blossom Events Decor', category: 'Decorators', city: 'Mumbai', loc: 'Mumbai, Maharashtra', price: 95000, unit: '', rating: 4.6, reviews: 52, verified: false },
-    { name: 'The Feast Company', category: 'Caterers', city: 'Mumbai', loc: 'Mumbai, Maharashtra', price: 1100, unit: 'per plate', rating: 4.7, reviews: 163, verified: false },
-    { name: 'Skyline Aerial Works', category: 'Cinematographers', city: 'Goa', loc: 'Goa', price: 45000, unit: '', rating: 4.6, reviews: 49, verified: false },
-    { name: 'Crown & Curl Studio', category: 'Hairstylists', city: 'Kolkata', loc: 'Kolkata, West Bengal', price: 15000, unit: '', rating: 4.5, reviews: 37, verified: false },
-    { name: 'Brass & Beats Live', category: 'DJs', city: 'Kolkata', loc: 'Kolkata, West Bengal', price: 55000, unit: '', rating: 4.6, reviews: 41, verified: false },
-    { name: 'Shutter Stories', category: 'Photographers', city: 'Bengaluru', loc: 'Bengaluru, Karnataka', price: 52000, unit: '', rating: 4.8, reviews: 121, verified: false },
-    { name: 'Phool Mandap Decor', category: 'Decorators', city: 'Jaipur', loc: 'Jaipur, Rajasthan', price: 150000, unit: '', rating: 4.8, reviews: 139, verified: true }
-  ];
+  /* No sample vendors. Real vendors load from Supabase (vendors table). */
+  window.WD_VENDORS = [];
 
-  /* One URL slug per vendor, made from the name (for example vendors/profile/?vendor=lumiere-frames). */
+  /* One URL slug per vendor, made from the name (for example vendors/profile/?vendor=my-vendor). */
   window.WD_VENDORS.forEach(function (v) {
     var s = v.name;
     if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -131,17 +102,17 @@
   /* Pages of 6 cards, like the design. */
   window.WD_VENDOR_PAGE_SIZE = 6;
 
-  /* Sample city counts and tile photos shown in the "Vendors in your city" strip. */
+  /* City tiles shown in the "Vendors in your city" strip. Counts come from real vendor data. */
   window.WD_VENDOR_CITIES = [
-    { name: 'Jaipur', count: 120, img: 'venue-mogra.jpg' },
-    { name: 'Delhi NCR', count: 210, img: 'venue-crystal.jpg' },
-    { name: 'Mumbai', count: 185, img: 'venue-lakeview.jpg' },
-    { name: 'Udaipur', count: 90, img: 'venue-lakeview.jpg' },
-    { name: 'Jodhpur', count: 64, img: 'venue-heritage.jpg' },
-    { name: 'Bengaluru', count: 140, img: 'venue-crystal.jpg' },
-    { name: 'Hyderabad', count: 110, img: 'venue-mogra.jpg' },
-    { name: 'Chandigarh', count: 58, img: 'venue-heritage.jpg' },
-    { name: 'Goa', count: 75, img: 'cat-venues.jpg' },
-    { name: 'Kolkata', count: 95, img: 'venue-crystal.jpg' }
+    { name: 'Jaipur', img: 'venue-mogra.jpg' },
+    { name: 'Delhi NCR', img: 'venue-crystal.jpg' },
+    { name: 'Mumbai', img: 'venue-lakeview.jpg' },
+    { name: 'Udaipur', img: 'venue-lakeview.jpg' },
+    { name: 'Jodhpur', img: 'venue-heritage.jpg' },
+    { name: 'Bengaluru', img: 'venue-crystal.jpg' },
+    { name: 'Hyderabad', img: 'venue-mogra.jpg' },
+    { name: 'Chandigarh', img: 'venue-heritage.jpg' },
+    { name: 'Goa', img: 'cat-venues.jpg' },
+    { name: 'Kolkata', img: 'venue-crystal.jpg' }
   ];
 })();

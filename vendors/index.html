@@ -53,7 +53,7 @@
         <button class="icon-btn" id="searchBtn" aria-label="Search vendors">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </button>
-        <a class="login-link" href="../">Login</a>
+        <button class="login-link" id="loginBtn">Login</button>
         <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
       </div>
     </div>
@@ -299,7 +299,31 @@
     </div>
   </footer>
 
-  <script src="vendor-data.js?v=3"></script>
-  <script src="vendors.js?v=3"></script>
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">Use Google or your email. No password needed.</p>
+      <div class="login-step" id="loginStepEmail">
+        <button class="btn btn-maroon" type="button" id="googleBtn">Continue with Google</button>
+        <label for="loginEmail">Or get a sign-in link by email</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Email me a link</button>
+      </div>
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountEmail"></strong></p>
+        <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
+      </div>
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <script src="vendor-data.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/wd-supabase.js" data-next="vendors.js?v=4sb"></script>
+  <script src="../js/wd-login.js"></script>
 </body>
 </html>

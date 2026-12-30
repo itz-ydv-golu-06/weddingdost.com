@@ -64,7 +64,7 @@
     return (
       '<article class="vnd-card">' +
         '<div class="vnd-photo">' +
-          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + IMG + escapeHtml(c.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
+          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + window.WD_IMG(IMG, escapeHtml(v.img || c.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
           (v.verified ? '<span class="verified">Verified</span>' : '') +
           '<button class="vnd-like' + (likes[v.name] ? ' is-liked' : '') + '" type="button" data-like="' + escapeHtml(v.name) + '" aria-label="Save ' + escapeHtml(v.name) + '" aria-pressed="' + (likes[v.name] ? 'true' : 'false') + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>' +
@@ -194,7 +194,7 @@
     $('vendorList').classList.toggle('is-list', state.view === 'list');
     $('vendorEmpty').hidden = list.length > 0;
     $('loadMore').hidden = list.length <= state.visible;
-    $('vendorShown').textContent = 'Showing ' + shown.length + ' of ' + list.length + (list.length === 1 ? ' vendor' : ' vendors') + ' \u00B7 sample data';
+    $('vendorShown').textContent = 'Showing ' + shown.length + ' of ' + list.length + (list.length === 1 ? ' vendor' : ' vendors');
 
     var parts = [];
     if (state.cats.length) parts.push(state.cats.map(function (s) { return PLURAL[s] || s; }).join(', '));

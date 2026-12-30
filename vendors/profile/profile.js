@@ -109,11 +109,11 @@
     $('vendorRating').textContent = Number(v.rating).toFixed(1) + ' (' + Number(v.reviews) + ' reviews)';
     $('vendorVerified').hidden = !v.verified;
 
-    $('photoMain').src = IMG + d.gallery[0];
+    $('photoMain').src = window.WD_IMG(IMG, d.gallery[0]);
     $('photoMain').alt = v.name + ' photo 1';
-    $('photoSide1').src = IMG + d.gallery[1];
+    $('photoSide1').src = window.WD_IMG(IMG, d.gallery[1]);
     $('photoSide1').alt = v.name + ' photo 2';
-    $('photoSide2').src = IMG + d.gallery[2];
+    $('photoSide2').src = window.WD_IMG(IMG, d.gallery[2]);
     $('photoSide2').alt = v.name + ' photo 3';
 
     $('vendorPrice').textContent = 'From ' + priceText(v);
@@ -183,7 +183,7 @@
     $('similarList').innerHTML = sim.slice(0, 3).map(function (x) {
       var xc = CAT[x.category] || { label: x.category, img: 'vendor-photographer.jpg' };
       return '<a class="vpf-sim-card" href="?vendor=' + encodeURIComponent(x.slug) + '">' +
-        '<span class="vpf-sim-img"><img src="' + IMG + escapeHtml(xc.img) + '" alt="' + escapeHtml(x.name) + '" loading="lazy" /></span>' +
+        '<span class="vpf-sim-img"><img src="' + window.WD_IMG(IMG, escapeHtml(xc.img)) + '" alt="' + escapeHtml(x.name) + '" loading="lazy" /></span>' +
         '<h3>' + escapeHtml(x.name) + '</h3>' +
         '<p>' + escapeHtml(x.loc) + '</p>' +
         '<p class="vpf-sim-price">From ' + priceText(x) + '</p>' +
@@ -222,10 +222,111 @@
     });
   }
 
+  /* ---------- Message box: guest talks to this business ---------- */
+
+  function initMessages(v) {
+    var box = $('messageBox');
+    if (!box) return;
+    var sb = window.WD_SB;
+    $('msgVendorName').textContent = v.name;
+    var lead = $('msgLead');
+    var loginBtn = $('msgLoginBtn');
+    var wrap = $('msgThreadWrap');
+    var listEl = $('msgList');
+    var form = $('msgForm');
+    var input = $('msgInput');
+    var status = $('msgStatus');
+    var convId = null;
+
+    function say(text, isError) {
+      status.textContent = text;
+      status.classList.toggle('error', !!isError);
+    }
+    function showLoggedOut() {
+      convId = null;
+      lead.hidden = false;
+      loginBtn.hidden = false;
+      wrap.hidden = true;
+    }
+    function showLoggedIn() {
+      lead.hidden = true;
+      loginBtn.hidden = true;
+      wrap.hidden = false;
+    }
+    async function loadThread() {
+      if (!convId) {
+        listEl.innerHTML = '<p class="wd-msg-empty">No messages yet. Write your first message below.</p>';
+        return;
+      }
+      var res = await sb.from('messages').select('id,sender,body,created_at').eq('conversation_id', convId).order('created_at');
+      if (res.error) {
+        listEl.innerHTML = '<p class="wd-msg-empty">Could not load messages.</p>';
+        return;
+      }
+      if (!res.data.length) {
+        listEl.innerHTML = '<p class="wd-msg-empty">No messages yet. Write your first message below.</p>';
+        return;
+      }
+      listEl.innerHTML = res.data.map(function (m) {
+        return '<div class="wd-bubble ' + (m.sender === 'business' ? 'business' : 'guest') + '">' +
+          '<p>' + escapeHtml(m.body) + '</p>' +
+          '<small>' + (m.sender === 'business' ? escapeHtml(v.name) : 'You') + '</small></div>';
+      }).join('');
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+    async function start(session) {
+      if (!sb || !session) return showLoggedOut();
+      showLoggedIn();
+      var res = await sb.from('conversations').select('id').eq('user_id', session.user.id).eq('vendor_slug', v.slug).maybeSingle();
+      if (res.error) {
+        listEl.innerHTML = '<p class="wd-msg-empty">Messages are not set up yet.</p>';
+        return;
+      }
+      convId = res.data ? res.data.id : null;
+      await loadThread();
+    }
+
+    loginBtn.addEventListener('click', function () {
+      if (window.WD_LOGIN) window.WD_LOGIN.open();
+    });
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!sb) return;
+      var text = input.value.trim();
+      if (text.length < 1) return say('Write a message first.', true);
+      if (text.length > 2000) return say('Keep the message under 2000 characters.', true);
+      var s = (await sb.auth.getSession()).data.session;
+      if (!s) return showLoggedOut();
+      say('Sending\u2026');
+      if (!convId) {
+        var cr = await sb.from('conversations').insert({ user_id: s.user.id, vendor_slug: v.slug, vendor_name: v.name }).select('id').single();
+        if (cr.error) return say('Could not start the chat. Try again.', true);
+        convId = cr.data.id;
+      }
+      var mr = await sb.from('messages').insert({ conversation_id: convId, sender: 'guest', body: text });
+      if (mr.error) return say('Could not send the message. Try again.', true);
+      await sb.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', convId);
+      input.value = '';
+      say('');
+      loadThread();
+    });
+
+    if (!sb) {
+      lead.textContent = 'Messages are not set up yet.';
+      loginBtn.hidden = true;
+      return;
+    }
+    sb.auth.getSession().then(function (res) {
+      start((res && res.data && res.data.session) || null);
+    });
+    sb.auth.onAuthStateChange(function (event, session) { start(session || null); });
+  }
+
   /* ---------- Page start ---------- */
 
   if (vendor) {
     renderVendor(vendor);
+    initMessages(vendor);
   } else {
     root.hidden = true;
     missing.hidden = false;

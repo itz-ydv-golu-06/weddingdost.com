@@ -69,6 +69,22 @@ const STATIC_PATHS = new Map([
   ['/vendors/profile/index.html', 'vendors/profile/index.html'],
   ['/vendors/profile/profile.css', 'vendors/profile/profile.css'],
   ['/vendors/profile/profile.js', 'vendors/profile/profile.js'],
+  /* Shared Supabase config and helpers. */
+  ['/js/supabase-config.js', 'js/supabase-config.js'],
+  ['/js/wd-supabase.js', 'js/wd-supabase.js'],
+  ['/js/wd-login.js', 'js/wd-login.js'],
+  /* Guest profile page. */
+  ['/account', 'account/index.html'],
+  ['/account/', 'account/index.html'],
+  ['/account/index.html', 'account/index.html'],
+  ['/account/account.css', 'account/account.css'],
+  ['/account/account.js', 'account/account.js'],
+  /* Admin panel. */
+  ['/admin', 'admin/index.html'],
+  ['/admin/', 'admin/index.html'],
+  ['/admin/index.html', 'admin/index.html'],
+  ['/admin/admin.css', 'admin/admin.css'],
+  ['/admin/admin.js', 'admin/admin.js'],
   /* Coming Soon page for Photos, Real Weddings, Inspiration and Write a Review. */
   ['/coming-soon', 'coming-soon/index.html'],
   ['/coming-soon/', 'coming-soon/index.html'],

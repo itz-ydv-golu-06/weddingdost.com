@@ -27,6 +27,7 @@
   /* ---------- API helper ---------- */
 
   async function api(path, opts) {
+    if (window.WD_API) return window.WD_API(path, opts);
     opts = opts || {};
     var headers = Object.assign({}, opts.headers || {});
     var init = { method: opts.method || 'GET', headers: headers, credentials: 'include' };
@@ -67,12 +68,9 @@
 
   /* ---------- Home featured vendors: six only. The full list lives on the All Vendors page. ---------- */
 
-  /* Six featured vendors from vendors/vendor-data.js. Each card opens its vendor profile page. */
-  var FEATURED_SLUGS = ['lumiere-frames', 'glow-by-ananya', 'mandap-co', 'saffron-kitchen', 'reel-story-studio', 'dhol-dhun-live'];
+  /* Six featured vendors from the live vendor list. Each card opens its vendor profile page. */
   var ALL_VENDORS = window.WD_VENDORS || [];
-  var FEATURED = FEATURED_SLUGS.map(function (s) {
-    return ALL_VENDORS.filter(function (v) { return v.slug === s; })[0];
-  }).filter(Boolean);
+  var FEATURED = ALL_VENDORS.slice(0, 6);
   var CAT_META = {};
   (window.WD_VENDOR_CATEGORIES || []).forEach(function (c) {
     CAT_META[c.slug] = { img: 'assets/img/' + c.img, label: c.label };
@@ -105,7 +103,7 @@
     return (
       '<article class="vendor-card">' +
         '<a class="vendor-photo" href="' + url + '" aria-label="' + escapeHtml(v.name) + '">' +
-          '<img src="' + meta.img + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
+          '<img src="' + (v.img ? window.WD_IMG('assets/img/', escapeHtml(v.img)) : meta.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
           (v.verified ? '<span class="verified">Verified</span>' : '') +
           '<span class="vendor-like" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>' +
         '</a>' +
@@ -121,7 +119,28 @@
 
   function renderFeatured() {
     if (!grid) return;
+    if (!FEATURED.length) {
+      grid.innerHTML = '<p class="form-msg">No vendors yet. Check back soon.</p>';
+      return;
+    }
     grid.innerHTML = FEATURED.map(cardHtml).join('');
+  }
+
+  /* Popular venues on the home page come from the live venue list. */
+  function renderPopularVenues() {
+    var sec = document.getElementById('venues');
+    var box = document.getElementById('venueGrid');
+    if (!sec || !box) return;
+    var list = (window.WD_VENUES || []).slice(0, 4);
+    if (!list.length) { sec.hidden = true; return; }
+    box.innerHTML = list.map(function (v) {
+      var url = 'venues/venue.html?venue=' + encodeURIComponent(v.slug);
+      var img = window.WD_IMG ? window.WD_IMG('assets/img/', escapeHtml(v.img || 'cat-venues.jpg')) : 'assets/img/' + escapeHtml(v.img || 'cat-venues.jpg');
+      return '<a class="venue-card" href="' + url + '">' +
+        '<img src="' + img + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
+        '<div class="venue-text"><span>' + escapeHtml(v.type || 'Wedding venue') + '</span>' +
+        '<h3>' + escapeHtml(v.name) + '</h3><p>' + escapeHtml(v.city || '') + (v.state ? ', ' + escapeHtml(v.state) : '') + '</p></div></a>';
+    }).join('');
   }
 
   /* Hero search sends the choice to the All Vendors page. */
@@ -213,183 +232,6 @@
     });
   });
 
-  /* ---------- Login (phone OTP) ---------- */
-
-  var auth = { user: null };
-  var loginBtn = document.getElementById('loginBtn');
-  var loginDialog = document.getElementById('loginDialog');
-  var loginForm = document.getElementById('loginForm');
-  var loginStepPhone = document.getElementById('loginStepPhone');
-  var loginStepCode = document.getElementById('loginStepCode');
-  var loginStepAccount = document.getElementById('loginStepAccount');
-  var loginPhone = document.getElementById('loginPhone');
-  var loginCode = document.getElementById('loginCode');
-  var loginHint = document.getElementById('loginHint');
-  var loginMsg = document.getElementById('loginMsg');
-  var loginTitle = document.getElementById('loginTitle');
-  var loginLead = document.getElementById('loginLead');
-  var loginSendBtn = document.getElementById('loginSendBtn');
-  var loginVerifyBtn = document.getElementById('loginVerifyBtn');
-  var loginResendBtn = document.getElementById('loginResendBtn');
-  var logoutBtn = document.getElementById('logoutBtn');
-  var accountPhone = document.getElementById('accountPhone');
-  var loginBusy = false;
-  var loginStep = 'phone';
-  var loginPhoneValue = '';
-  var pendingReview = false;
-
-  function updateLoginButton() {
-    if (auth.user) {
-      loginBtn.textContent = maskPhone(auth.user.phone);
-      loginBtn.setAttribute('aria-label', 'Account, logged in as ' + maskPhone(auth.user.phone));
-    } else {
-      loginBtn.textContent = 'Log in';
-      loginBtn.setAttribute('aria-label', 'Log in');
-    }
-  }
-
-  function setLoginStep(step) {
-    loginStep = step;
-    loginStepPhone.hidden = step !== 'phone';
-    loginStepCode.hidden = step !== 'code';
-    loginStepAccount.hidden = step !== 'account';
-    if (step === 'phone') {
-      loginTitle.textContent = 'Log in';
-      loginLead.textContent = 'We will text you a 6 digit code.';
-    } else if (step === 'code') {
-      loginTitle.textContent = 'Enter the code';
-      loginLead.textContent = 'We sent a 6 digit code to ' + maskPhone(loginPhoneValue) + '.';
-    } else {
-      loginTitle.textContent = 'Your account';
-      loginLead.textContent = 'You are logged in on this device.';
-      accountPhone.textContent = maskPhone(auth.user.phone);
-    }
-    loginMsg.textContent = '';
-    loginMsg.classList.remove('error');
-  }
-
-  function openLogin() {
-    if (loginDialog.open) return;
-    if (typeof loginDialog.showModal === 'function') loginDialog.showModal();
-    else loginDialog.setAttribute('open', '');
-    if (auth.user) {
-      setLoginStep('account');
-      logoutBtn.focus();
-    } else {
-      setLoginStep('phone');
-      loginPhone.value = loginPhoneValue;
-      loginPhone.focus();
-    }
-  }
-
-  function closeLogin() {
-    if (typeof loginDialog.close === 'function' && loginDialog.open) loginDialog.close();
-    else loginDialog.removeAttribute('open');
-  }
-
-  async function requestCode() {
-    var phone = loginPhone.value.replace(/\D/g, '');
-    loginMsg.classList.remove('error');
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      loginMsg.textContent = 'Enter a 10 digit mobile number.';
-      loginMsg.classList.add('error');
-      return;
-    }
-    loginBusy = true;
-    loginSendBtn.disabled = true;
-    loginMsg.textContent = 'Sending code\u2026';
-    try {
-      var data = await api('/api/auth/otp', { method: 'POST', body: { phone: phone } });
-      loginPhoneValue = phone;
-      loginCode.value = '';
-      loginHint.textContent = '';
-      if (data.devCode) {
-        loginHint.textContent = 'Dev mode: SMS is not set up. Your code is ' + data.devCode + '.';
-        loginCode.value = data.devCode;
-      }
-      setLoginStep('code');
-      loginLead.textContent = 'We sent a 6 digit code to ' + maskPhone(loginPhoneValue) + '.';
-      loginHint.textContent = data.devCode ? 'Dev mode: SMS is not set up. Your code is ' + data.devCode + '.' : '';
-      loginCode.focus();
-    } catch (err) {
-      loginMsg.textContent = err.message;
-      loginMsg.classList.add('error');
-    } finally {
-      loginBusy = false;
-      loginSendBtn.disabled = false;
-    }
-  }
-
-  async function verifyCode() {
-    var code = loginCode.value.replace(/\D/g, '');
-    loginMsg.classList.remove('error');
-    if (code.length !== 6) {
-      loginMsg.textContent = 'Enter the 6 digit code.';
-      loginMsg.classList.add('error');
-      return;
-    }
-    loginBusy = true;
-    loginVerifyBtn.disabled = true;
-    loginMsg.textContent = 'Checking code\u2026';
-    try {
-      var data = await api('/api/auth/verify', { method: 'POST', body: { phone: loginPhoneValue, code: code } });
-      auth.user = data.user;
-      loginPhone.value = '';
-      loginPhoneValue = '';
-      updateLoginButton();
-      closeLogin();
-      if (pendingReview) {
-        pendingReview = false;
-        submitReview();
-      }
-    } catch (err) {
-      loginMsg.textContent = err.message;
-      loginMsg.classList.add('error');
-    } finally {
-      loginBusy = false;
-      loginVerifyBtn.disabled = false;
-    }
-  }
-
-  async function doLogout() {
-    loginMsg.classList.remove('error');
-    loginMsg.textContent = 'Logging out\u2026';
-    try {
-      await api('/api/auth/logout', { method: 'POST' });
-      auth.user = null;
-      updateLoginButton();
-      closeLogin();
-    } catch (err) {
-      loginMsg.textContent = err.message;
-      loginMsg.classList.add('error');
-    }
-  }
-
-  loginBtn.addEventListener('click', openLogin);
-  document.getElementById('loginClose').addEventListener('click', closeLogin);
-  loginDialog.addEventListener('click', function (e) {
-    if (e.target === loginDialog) closeLogin();
-  });
-  loginForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (loginBusy) return;
-    if (loginStep === 'phone') requestCode();
-    else if (loginStep === 'code') verifyCode();
-  });
-  loginResendBtn.addEventListener('click', function () {
-    if (loginBusy) return;
-    loginPhone.value = loginPhoneValue;
-    requestCode();
-  });
-  logoutBtn.addEventListener('click', doLogout);
-
-  api('/api/auth/me').then(function (data) {
-    auth.user = data.user || null;
-    updateLoginButton();
-  }).catch(function () {
-    updateLoginButton();
-  });
-
   /* Dost AI links open chat */
   document.getElementById('genieLink').addEventListener('click', function (e) {
     e.preventDefault();
@@ -451,11 +293,13 @@
       var data = await api('/api/reviews', { method: 'POST', body: { body: text } });
       reviewMsg.textContent = data.status === 'pending' ? 'Thanks. Your review is waiting for approval.' : 'Thanks for sharing!';
       reviewForm.reset();
+      try { localStorage.removeItem('wd_review_draft'); } catch (e) { /* storage blocked */ }
     } catch (err) {
       if (err.status === 401) {
-        pendingReview = true;
-        reviewMsg.textContent = 'Log in to post your review. Your text is kept here.';
-        openLogin();
+        /* Login leaves the page, so keep the text for when the visitor comes back. */
+        try { localStorage.setItem('wd_review_draft', text); } catch (e) { /* storage blocked */ }
+        reviewMsg.textContent = 'Log in, then press Post review again. Your text is kept.';
+        if (window.WD_LOGIN) window.WD_LOGIN.open();
       } else {
         reviewMsg.textContent = err.message;
         reviewMsg.classList.add('error');
@@ -465,6 +309,8 @@
       reviewBtn.disabled = false;
     }
   }
+
+  try { reviewText.value = localStorage.getItem('wd_review_draft') || ''; } catch (e) { /* storage blocked */ }
 
   reviewForm.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -709,4 +555,5 @@
 
   setupHeroVideo();
   renderFeatured();
+  renderPopularVenues();
 })();

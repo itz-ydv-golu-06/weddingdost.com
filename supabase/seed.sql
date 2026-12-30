@@ -1,0 +1,2 @@
+-- No sample vendors or venues. Add your real vendors and venues in the admin panel or the Supabase Table Editor.
+-- To remove the old sample rows from a database that already ran an older seed, run clear-placeholders.sql.

@@ -62,6 +62,7 @@
   }
 
   async function api(path, opts) {
+    if (window.WD_API) return window.WD_API(path, opts);
     opts = opts || {};
     var headers = Object.assign({}, opts.headers || {});
     var init = { method: opts.method || 'GET', headers: headers, credentials: 'include' };
@@ -207,7 +208,7 @@
     return (
       '<article class="vp-card">' +
         '<div class="vp-photo">' +
-          '<img src="' + IMG + escapeHtml(v.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
+          '<img src="' + window.WD_IMG(IMG, escapeHtml(v.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" />' +
           '<span class="verified">Verified</span>' +
           '<button class="vp-like' + (isLiked ? ' is-liked' : '') + '" type="button" data-like="' + escapeHtml(v.name) + '" aria-label="Save ' + escapeHtml(v.name) + '" aria-pressed="' + (isLiked ? 'true' : 'false') + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>' +
@@ -345,7 +346,7 @@
         if (!v) return '';
         return (
           '<a class="vp-mini" href="venue.html?venue=' + encodeURIComponent(v.slug) + '">' +
-            '<span class="vp-mini-img"><img src="' + IMG + escapeHtml(v.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></span>' +
+            '<span class="vp-mini-img"><img src="' + window.WD_IMG(IMG, escapeHtml(v.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></span>' +
             '<h3>' + escapeHtml(v.name) + '</h3>' +
             '<p>' + escapeHtml(v.city) + '</p>' +
             '<p class="vp-mini-price">From ' + rupees(v.plate) + ' per plate</p>' +
@@ -388,166 +389,6 @@
     queryInput.focus();
     queryInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
-
-  /* ---------- Login (phone OTP) ---------- */
-
-  var auth = { user: null };
-  var loginBtn = $('loginBtn');
-  var loginDialog = $('loginDialog');
-  var loginForm = $('loginForm');
-  var loginStepPhone = $('loginStepPhone');
-  var loginStepCode = $('loginStepCode');
-  var loginStepAccount = $('loginStepAccount');
-  var loginPhone = $('loginPhone');
-  var loginCode = $('loginCode');
-  var loginHint = $('loginHint');
-  var loginMsg = $('loginMsg');
-  var loginTitle = $('loginTitle');
-  var loginLead = $('loginLead');
-  var loginSendBtn = $('loginSendBtn');
-  var loginVerifyBtn = $('loginVerifyBtn');
-  var accountPhone = $('accountPhone');
-  var loginBusy = false;
-  var loginStep = 'phone';
-  var loginPhoneValue = '';
-
-  function updateLoginButton() {
-    if (auth.user) {
-      loginBtn.textContent = maskPhone(auth.user.phone);
-      loginBtn.setAttribute('aria-label', 'Account, logged in as ' + maskPhone(auth.user.phone));
-    } else {
-      loginBtn.textContent = 'Log in';
-      loginBtn.setAttribute('aria-label', 'Log in');
-    }
-  }
-
-  function setLoginStep(step) {
-    loginStep = step;
-    loginStepPhone.hidden = step !== 'phone';
-    loginStepCode.hidden = step !== 'code';
-    loginStepAccount.hidden = step !== 'account';
-    if (step === 'phone') {
-      loginTitle.textContent = 'Log in';
-      loginLead.textContent = 'We will text you a 6 digit code.';
-    } else if (step === 'code') {
-      loginTitle.textContent = 'Enter the code';
-      loginLead.textContent = 'We sent a 6 digit code to ' + maskPhone(loginPhoneValue) + '.';
-    } else {
-      loginTitle.textContent = 'Your account';
-      loginLead.textContent = 'You are logged in on this device.';
-      accountPhone.textContent = maskPhone(auth.user.phone);
-    }
-    loginMsg.textContent = '';
-    loginMsg.classList.remove('error');
-  }
-
-  function openLogin() {
-    if (loginDialog.open) return;
-    if (typeof loginDialog.showModal === 'function') loginDialog.showModal();
-    else loginDialog.setAttribute('open', '');
-    if (auth.user) {
-      setLoginStep('account');
-      $('logoutBtn').focus();
-    } else {
-      setLoginStep('phone');
-      loginPhone.value = loginPhoneValue;
-      loginPhone.focus();
-    }
-  }
-
-  function closeLogin() {
-    if (typeof loginDialog.close === 'function' && loginDialog.open) loginDialog.close();
-    else loginDialog.removeAttribute('open');
-  }
-
-  async function requestCode() {
-    var phone = loginPhone.value.replace(/\D/g, '');
-    loginMsg.classList.remove('error');
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      loginMsg.textContent = 'Enter a 10 digit mobile number.';
-      loginMsg.classList.add('error');
-      return;
-    }
-    loginBusy = true;
-    loginSendBtn.disabled = true;
-    loginMsg.textContent = 'Sending code\u2026';
-    try {
-      var data = await api('/api/auth/otp', { method: 'POST', body: { phone: phone } });
-      loginPhoneValue = phone;
-      loginCode.value = '';
-      if (data.devCode) loginCode.value = data.devCode;
-      setLoginStep('code');
-      loginLead.textContent = 'We sent a 6 digit code to ' + maskPhone(loginPhoneValue) + '.';
-      loginHint.textContent = data.devCode ? 'Dev mode: SMS is not set up. Your code is ' + data.devCode + '.' : '';
-      loginCode.focus();
-    } catch (err) {
-      loginMsg.textContent = err.message;
-      loginMsg.classList.add('error');
-    } finally {
-      loginBusy = false;
-      loginSendBtn.disabled = false;
-    }
-  }
-
-  async function verifyCode() {
-    var code = loginCode.value.replace(/\D/g, '');
-    loginMsg.classList.remove('error');
-    if (code.length !== 6) {
-      loginMsg.textContent = 'Enter the 6 digit code.';
-      loginMsg.classList.add('error');
-      return;
-    }
-    loginBusy = true;
-    loginVerifyBtn.disabled = true;
-    loginMsg.textContent = 'Checking code\u2026';
-    try {
-      var data = await api('/api/auth/verify', { method: 'POST', body: { phone: loginPhoneValue, code: code } });
-      auth.user = data.user;
-      loginPhone.value = '';
-      loginPhoneValue = '';
-      updateLoginButton();
-      closeLogin();
-    } catch (err) {
-      loginMsg.textContent = err.message;
-      loginMsg.classList.add('error');
-    } finally {
-      loginBusy = false;
-      loginVerifyBtn.disabled = false;
-    }
-  }
-
-  loginBtn.addEventListener('click', openLogin);
-  $('loginClose').addEventListener('click', closeLogin);
-  loginDialog.addEventListener('click', function (e) { if (e.target === loginDialog) closeLogin(); });
-  loginForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (loginBusy) return;
-    if (loginStep === 'phone') requestCode();
-    else if (loginStep === 'code') verifyCode();
-  });
-  $('loginResendBtn').addEventListener('click', function () {
-    if (loginBusy) return;
-    loginPhone.value = loginPhoneValue;
-    requestCode();
-  });
-  $('logoutBtn').addEventListener('click', async function () {
-    loginMsg.classList.remove('error');
-    loginMsg.textContent = 'Logging out\u2026';
-    try {
-      await api('/api/auth/logout', { method: 'POST' });
-      auth.user = null;
-      updateLoginButton();
-      closeLogin();
-    } catch (err) {
-      loginMsg.textContent = err.message;
-      loginMsg.classList.add('error');
-    }
-  });
-
-  api('/api/auth/me').then(function (data) {
-    auth.user = data.user || null;
-    updateLoginButton();
-  }).catch(function () { updateLoginButton(); });
 
   /* ---------- App link form ---------- */
 

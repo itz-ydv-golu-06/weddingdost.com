@@ -184,40 +184,7 @@
     <section class="section venues" id="venues" aria-labelledby="venuesTitle">
       <p class="eyebrow">Popular venues</p>
       <h2 id="venuesTitle">Venues for every kind of celebration</h2>
-      <div class="venue-grid">
-        <a class="venue-card" href="venues/">
-          <img src="assets/img/venue-lakeview.jpg" alt="Lakeside palace resort in Udaipur" loading="lazy" />
-          <div class="venue-text">
-            <span>Luxury Resort</span>
-            <h3>Lakeview Luxury Resort</h3>
-            <p>Udaipur, Rajasthan</p>
-          </div>
-        </a>
-        <a class="venue-card" href="venues/">
-          <img src="assets/img/venue-mogra.jpg" alt="Floral marriage garden lawn" loading="lazy" />
-          <div class="venue-text">
-            <span>Marriage Garden</span>
-            <h3>Mogra Marriage Garden</h3>
-            <p>Jaipur, Rajasthan</p>
-          </div>
-        </a>
-        <a class="venue-card" href="venues/">
-          <img src="assets/img/venue-crystal.jpg" alt="Banquet hall with blue and red drapes" loading="lazy" />
-          <div class="venue-text">
-            <span>Banquet Hall</span>
-            <h3>Crystal Grand Banquets</h3>
-            <p>New Delhi NCR</p>
-          </div>
-        </a>
-        <a class="venue-card" href="venues/">
-          <img src="assets/img/venue-heritage.jpg" alt="Heritage palace wedding courtyard" loading="lazy" />
-          <div class="venue-text">
-            <span>Destination Venue</span>
-            <h3>Heritage Palace Retreat</h3>
-            <p>Rajasthan</p>
-          </div>
-        </a>
-      </div>
+      <div class="venue-grid" id="venueGrid"></div>
     </section>
 
     <!-- REAL WEDDING STORIES -->
@@ -430,29 +397,17 @@
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
     <form class="login-box" id="loginForm" novalidate>
       <h2 id="loginTitle">Log in</h2>
-      <p class="login-lead" id="loginLead">We will text you a 6 digit code.</p>
+      <p class="login-lead" id="loginLead">Use Google or your email. No password needed.</p>
 
-      <div class="login-step" id="loginStepPhone">
-        <label for="loginPhone">Mobile number</label>
-        <div class="login-row">
-          <span class="cc">+91</span>
-          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit number" required />
-        </div>
-        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Send code</button>
-      </div>
-
-      <div class="login-step" id="loginStepCode" hidden>
-        <label for="loginCode">6 digit code</label>
-        <input id="loginCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
-        <p class="login-hint" id="loginHint"></p>
-        <div class="login-actions">
-          <button class="btn btn-maroon" type="submit" id="loginVerifyBtn">Log in</button>
-          <button class="btn-link" type="button" id="loginResendBtn">Send a new code</button>
-        </div>
+      <div class="login-step" id="loginStepEmail">
+        <button class="btn btn-maroon" type="button" id="googleBtn">Continue with Google</button>
+        <label for="loginEmail">Or get a sign-in link by email</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Email me a link</button>
       </div>
 
       <div class="login-step" id="loginStepAccount" hidden>
-        <p>Logged in as <strong id="accountPhone"></strong></p>
+        <p>Logged in as <strong id="accountEmail"></strong></p>
         <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
       </div>
 
@@ -482,7 +437,11 @@
     Ask Dost AI
   </button>
 
-  <script src="vendors/vendor-data.js?v=3"></script>
-  <script src="app.js?v=7"></script>
+  <script src="vendors/vendor-data.js?v=4"></script>
+  <script src="venues/venue-data.js?v=2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/wd-supabase.js" data-next="app.js?v=8sb"></script>
+  <script src="js/wd-login.js"></script>
 </body>
 </html>

@@ -1,0 +1,22 @@
+/* Guest profile page */
+.acc-wrap { max-width: 780px; margin: 0 auto; padding: 48px 20px 72px; }
+.acc-wrap h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.9rem, 4vw, 2.6rem); color: #6b1a36; margin: 0 0 10px; }
+.acc-lead { color: #5b4a50; margin: 0 0 24px; line-height: 1.6; }
+.acc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; background: #faf4f0; border: 1px solid #f0e2d6; border-radius: 18px; padding: 24px; }
+.acc-field { display: flex; flex-direction: column; gap: 6px; }
+.acc-field label { font-size: 0.72rem; letter-spacing: 0.1em; font-weight: 700; color: #8a6a50; }
+.acc-field input { border: 1px solid #e5d6c8; border-radius: 10px; padding: 11px 13px; font: inherit; background: #fff; color: #2d2226; }
+.acc-field input:focus { outline: 2px solid #832342; outline-offset: 1px; }
+.acc-field input[readonly] { background: #f4ece6; color: #6c5a60; }
+.acc-msg { grid-column: 1 / -1; margin: 0; min-height: 1.2em; color: #2f6b45; font-size: 0.92rem; }
+.acc-msg.error { color: #a12635; }
+.acc-form .btn { grid-column: 1 / -1; justify-self: start; }
+.acc-wrap h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; color: #6b1a36; margin: 36px 0 12px; }
+.acc-muted { color: #7a6a70; }
+.acc-thread { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; margin-bottom: 10px; border: 1px solid #f0e2d6; border-radius: 12px; background: #fffdf7; color: #2d2226; text-decoration: none; }
+.acc-thread:hover { border-color: #832342; }
+.acc-thread span { color: #832342; font-size: 0.9rem; }
+#accLoginGate { background: #faf4f0; border: 1px solid #f0e2d6; border-radius: 18px; padding: 32px; }
+@media (max-width: 620px) {
+  .acc-form { grid-template-columns: 1fr; padding: 18px; }
+}

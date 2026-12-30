@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — WeddingDost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../font.css" />
+  <link rel="stylesheet" href="../styles.css?v=7" />
+  <link rel="stylesheet" href="account.css?v=1" />
+  <link rel="icon" type="image/png" href="../assets/img/logo.png" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../" aria-label="WeddingDost home"><img class="brand-logo" src="../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../venues/">Venues</a>
+        <a href="../vendors/">Vendors</a>
+        <a href="../coming-soon/">Inspiration</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="login-link" id="loginBtn">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="acc-wrap">
+    <div id="accLoginGate" hidden>
+      <h1>My profile</h1>
+      <p>Log in to create your profile and see your messages.</p>
+      <button class="btn btn-maroon" type="button" id="accLoginBtn">Log in</button>
+    </div>
+
+    <div id="accContent" hidden>
+      <h1>My profile</h1>
+      <p class="acc-lead" id="accWelcome">Tell vendors about you and your wedding. They see these details when you send a message or a quote request.</p>
+
+      <form id="profileForm" class="acc-form" novalidate>
+        <div class="acc-field">
+          <label for="pEmail">EMAIL</label>
+          <input id="pEmail" type="email" readonly />
+        </div>
+        <div class="acc-field">
+          <label for="pName">FULL NAME</label>
+          <input id="pName" type="text" autocomplete="name" placeholder="Your full name" required />
+        </div>
+        <div class="acc-field">
+          <label for="pPartner">PARTNER'S NAME</label>
+          <input id="pPartner" type="text" placeholder="Optional" />
+        </div>
+        <div class="acc-field">
+          <label for="pPhone">PHONE NUMBER</label>
+          <input id="pPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit mobile number" required />
+        </div>
+        <div class="acc-field">
+          <label for="pCity">CITY</label>
+          <input id="pCity" type="text" placeholder="For example Jaipur" required />
+        </div>
+        <div class="acc-field">
+          <label for="pDate">WEDDING DATE</label>
+          <input id="pDate" type="date" />
+        </div>
+        <p class="acc-msg" id="profileMsg" role="status"></p>
+        <button class="btn btn-maroon" type="submit" id="profileSave">Save profile</button>
+      </form>
+
+      <h2>My messages</h2>
+      <div id="accMessages"><p class="acc-muted">Loading…</p></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+      <span><a href="../">Home</a> · <a href="../vendors/all/">All Vendors</a></span>
+    </div>
+  </footer>
+
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">Use Google or your email. No password needed.</p>
+      <div class="login-step" id="loginStepEmail">
+        <button class="btn btn-maroon" type="button" id="googleBtn">Continue with Google</button>
+        <label for="loginEmail">Or get a sign-in link by email</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Email me a link</button>
+      </div>
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountEmail"></strong></p>
+        <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
+      </div>
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/wd-supabase.js"></script>
+  <script src="../js/wd-login.js"></script>
+  <script src="account.js?v=1"></script>
+</body>
+</html>
