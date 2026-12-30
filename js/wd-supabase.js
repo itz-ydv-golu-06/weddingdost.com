@@ -44,6 +44,46 @@
     throw fail('Chat is offline.', 0, 'NETWORK');
   };
 
+  /* A business in the vendors table with category Venues also shows on the Venues pages. */
+  function vendorToVenue(v) {
+    var gallery = Array.isArray(v.gallery) ? v.gallery.filter(Boolean) : [];
+    if (v.cover_url) gallery = [v.cover_url].concat(gallery.filter(function (u) { return u !== v.cover_url; }));
+    if (!gallery.length) gallery = ['cat-venues.jpg'];
+    var services = Array.isArray(v.services) ? v.services.filter(Boolean) : [];
+    return {
+      slug: v.slug,
+      name: v.name,
+      type: 'Wedding Venue',
+      typeLabel: 'Wedding Venue',
+      city: v.city || '',
+      state: '',
+      locality: v.loc || '',
+      plate: Number(v.price) || 0,
+      rental: 0,
+      capacity: 0,
+      capacityText: 'Ask the venue for guest capacity',
+      rating: Number(v.rating) || 0,
+      reviews: Number(v.reviews) || 0,
+      featured: 0,
+      gallery: gallery,
+      photos: gallery.length,
+      img: gallery[0],
+      cover_url: v.cover_url || '',
+      about: v.about || (v.name + ' is a wedding venue' + (v.loc ? ' in ' + v.loc : '') + (v.city ? ', ' + v.city : '') + '.'),
+      venueFacilities: services.length ? services : ['Wedding functions', 'Custom setup'],
+      cateringPolicies: ['Ask the venue about catering options.'],
+      accommodationText: 'Ask the venue about rooms for guests.',
+      features: [], catering: [], accommodation: [], facilities: [],
+      indoor: 0, outdoor: 0, rooms: 0,
+      capacityRows: [],
+      packages: Array.isArray(v.packages) ? v.packages.map(function (p) {
+        return { name: p.name || 'Package', price: Number(p.price) || 0, guests: '', desc: p.note || '' };
+      }) : [],
+      guestReviews: [],
+      faqs: []
+    };
+  }
+
   async function loadData() {
     if (!sb) return;
     var jobs = [];
@@ -51,7 +91,17 @@
       if (!r.error && r.data.length) window.WD_VENDORS = r.data;
     }));
     if (window.WD_VENUES) jobs.push(sb.from('venues').select('data').eq('is_active', true).order('sort').then(function (r) {
-      if (!r.error && r.data.length) window.WD_VENUES = r.data.map(function (row) { return row.data; });
+      var list = (!r.error && r.data.length) ? r.data.map(function (row) { return row.data; }).filter(Boolean) : [];
+      var have = {};
+      list.forEach(function (v) { if (v.slug) have[v.slug] = true; });
+      return sb.from('vendors').select('*').eq('is_active', true).eq('category', 'Venues').order('sort').then(function (vr) {
+        if (!vr.error && vr.data) {
+          vr.data.forEach(function (v) {
+            if (v.slug && !have[v.slug]) { have[v.slug] = true; list.push(vendorToVenue(v)); }
+          });
+        }
+        if (list.length) window.WD_VENUES = list;
+      });
     }));
     await Promise.race([Promise.all(jobs), new Promise(function (ok) { setTimeout(ok, 4000); })]);
   }
