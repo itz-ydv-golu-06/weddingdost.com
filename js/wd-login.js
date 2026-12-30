@@ -69,7 +69,7 @@
   async function checkProfile() {
     if (!sb || !user || checked) return;
     checked = true;
-    if (ON_ACCOUNT || /\/admin\//i.test(location.pathname)) return;
+    if (ON_ACCOUNT || /\/(admin|developer)\//i.test(location.pathname)) return;
     try {
       var res = await sb.from('profiles').select('id, role').eq('id', user.id).maybeSingle();
       if (!res.error && res.data) {

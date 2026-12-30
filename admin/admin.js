@@ -277,9 +277,9 @@
     if (!sb) { showGate('Login is not set up yet.'); return; }
     if (!user) { showGate('Log in with an admin account to open the panel.'); return; }
     var res = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
-    if (res.error || !res.data || res.data.role !== 'admin') {
+    if (res.error || !res.data || (res.data.role !== 'admin' && res.data.role !== 'developer')) {
       admin = false;
-      showGate('This account is not an admin. Make it admin in Supabase (see supabase/upgrade-2.sql).');
+      showGate('This account is not an admin. Ask a developer to make it admin, or set role to admin in Supabase.');
       return;
     }
     admin = true;

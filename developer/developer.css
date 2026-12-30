@@ -1,0 +1,13 @@
+/* Developer panel extras */
+.dev-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; background: #faf4f0; border: 1px solid #f0e2d6; border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+.dev-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.dev-field-wide { grid-column: span 2; }
+.dev-field label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.07em; color: #8a6a50; }
+.dev-field input { width: 100%; border: 1px solid #e5d6c8; border-radius: 10px; padding: 10px 12px; font: inherit; background: #fff; }
+.dev-field input:focus { outline: 2px solid #832342; outline-offset: 1px; }
+.dev-gap { margin-top: 28px; }
+.adm-select { border: 1px solid #d9c6b6; border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 0.84rem; background: #fff; }
+.adm-actions { align-items: center; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .dev-field-wide { grid-column: span 1; }
+}

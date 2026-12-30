@@ -1,5 +1,5 @@
 -- WeddingDost full database upgrade. Run this whole file ONCE in the Supabase SQL Editor.
--- It is safe on a new database and on an old database that missed upgrade-2, upgrade-3 or upgrade-4.
+-- It is safe on a new database and on an old database that missed any older upgrade file (upgrade-2 to upgrade-5).
 -- It creates all tables, security rules, functions, triggers, plans and storage rules.
 -- It does not delete any existing data.
 
@@ -40,6 +40,14 @@ create table if not exists public.app_link_requests (
   id bigint generated always as identity primary key,
   phone text not null check (phone ~ '^[6-9][0-9]{9}$'),
   sent_at timestamptz not null default now()
+);
+
+create table if not exists public.roles (
+  code text primary key,
+  name text not null,
+  description text not null default '',
+  is_system boolean not null default false,
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.profiles (
@@ -148,9 +156,8 @@ create table if not exists public.vendor_payments (
 
 -- ==================== 2. COLUMNS FOR EXISTING TABLES ====================
 
--- Profiles: role and business fields.
+-- Profiles: role and business fields. Any role code from public.roles is allowed.
 alter table public.profiles drop constraint if exists profiles_role_check;
-alter table public.profiles add constraint profiles_role_check check (role in ('guest', 'vendor', 'admin'));
 alter table public.profiles add column if not exists business_name text not null default '';
 alter table public.profiles add column if not exists category text not null default '';
 alter table public.profiles add column if not exists avatar_url text not null default '';
@@ -181,14 +188,65 @@ create index if not exists reviews_vendor_idx on public.reviews (vendor_slug);
 
 -- ==================== 3. FUNCTIONS ====================
 
--- True when the signed-in user has the admin role.
+-- True when the signed-in user has the admin or developer role.
 create or replace function public.is_admin()
 returns boolean
 language sql
 security definer
 set search_path = public
 stable
-as $$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin'); $$;
+as $$ select exists (select 1 from public.profiles where id = auth.uid() and role in ('admin', 'developer')); $$;
+
+-- True when the signed-in user has the developer role.
+create or replace function public.is_developer()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'developer'); $$;
+grant execute on function public.is_developer() to authenticated, anon;
+
+-- Only a developer can change a profile role. New users can only be guest or vendor.
+create or replace function public.protect_profile_role() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then
+    if auth.uid() is not null and not public.is_developer() and new.role not in ('guest', 'vendor') then
+      raise exception 'New accounts can only be guest or vendor.';
+    end if;
+  elsif new.role is distinct from old.role then
+    if auth.uid() is not null and not public.is_developer() then
+      raise exception 'Only a developer can change a role.';
+    end if;
+  end if;
+  return new;
+end; $$;
+
+-- System roles keep their code and cannot be deleted.
+create or replace function public.protect_roles() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'DELETE' then
+    if old.is_system then raise exception 'System roles cannot be deleted.'; end if;
+    return old;
+  end if;
+  if tg_op = 'UPDATE' and old.is_system and new.code is distinct from old.code then
+    raise exception 'System role codes cannot be changed.';
+  end if;
+  return new;
+end; $$;
+
+-- A developer can delete another user account. The profile, messages and reviews are removed by cascade.
+create or replace function public.developer_delete_user(p_id uuid) returns boolean
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_developer() then return false; end if;
+  if p_id = auth.uid() then return false; end if;
+  delete from auth.users where id = p_id;
+  return true;
+end; $$;
+grant execute on function public.developer_delete_user(uuid) to authenticated;
 
 -- Role of the signed-in user. Stops a guest from making themself an admin.
 create or replace function public.my_role()
@@ -293,6 +351,14 @@ drop trigger if exists subscriptions_protect on public.vendor_subscriptions;
 create trigger subscriptions_protect before insert or update on public.vendor_subscriptions
 for each row execute function public.protect_subscription();
 
+drop trigger if exists profiles_protect_role on public.profiles;
+create trigger profiles_protect_role before insert or update on public.profiles
+for each row execute function public.protect_profile_role();
+
+drop trigger if exists roles_protect on public.roles;
+create trigger roles_protect before update or delete on public.roles
+for each row execute function public.protect_roles();
+
 -- ==================== 5. ROW LEVEL SECURITY POLICIES ====================
 
 alter table public.vendors enable row level security;
@@ -309,6 +375,7 @@ alter table public.vendor_views enable row level security;
 alter table public.plans enable row level security;
 alter table public.vendor_subscriptions enable row level security;
 alter table public.vendor_payments enable row level security;
+alter table public.roles enable row level security;
 
 -- Drop old policies so this file can run again.
 drop policy if exists "read active vendors" on public.vendors;
@@ -360,6 +427,8 @@ drop policy if exists "admin manages subscriptions" on public.vendor_subscriptio
 drop policy if exists "read own payments" on public.vendor_payments;
 drop policy if exists "request payment" on public.vendor_payments;
 drop policy if exists "admin manages payments" on public.vendor_payments;
+drop policy if exists "read roles" on public.roles;
+drop policy if exists "developer manages roles" on public.roles;
 
 -- Public vendors and venues: only active rows.
 create policy "read active vendors" on public.vendors for select using (is_active);
@@ -380,7 +449,12 @@ create policy "vendor reads own reviews" on public.reviews for select to authent
 create policy "admin reads reviews" on public.reviews for select to authenticated
   using (public.is_admin());
 
--- Profiles: a user reads and edits only their own row. Admin reads all.
+-- Roles: signed-in users read the list. Only a developer can change roles.
+create policy "read roles" on public.roles for select to authenticated using (true);
+create policy "developer manages roles" on public.roles for all to authenticated
+  using (public.is_developer()) with check (public.is_developer());
+
+-- Profiles: a user reads and edits only their own row. Admin and developer read all.
 create policy "read own profile" on public.profiles for select to authenticated
   using (id = auth.uid() or public.is_admin());
 create policy "create own profile" on public.profiles for insert to authenticated
@@ -508,6 +582,7 @@ grant select on public.vendor_views to authenticated;
 grant select on public.plans to anon, authenticated;
 grant select, insert, update on public.vendor_subscriptions to authenticated;
 grant select, insert on public.vendor_payments to authenticated;
+grant select, insert, update, delete on public.roles to authenticated;
 
 -- ==================== 7. PLANS ====================
 
@@ -519,6 +594,15 @@ insert into public.plans (code, name, price, period, features, sort) values
 on conflict (code) do update set
   name = excluded.name, price = excluded.price, period = excluded.period,
   features = excluded.features, sort = excluded.sort;
+
+-- ==================== 7b. SYSTEM ROLES ====================
+
+insert into public.roles (code, name, description, is_system) values
+  ('developer', 'Developer', 'Full access to everything, roles and admins.', true),
+  ('admin', 'Admin', 'Manages businesses, properties, messages, guests and plans.', true),
+  ('vendor', 'Vendor', 'Business dashboard for one vendor.', true),
+  ('guest', 'Guest', 'Wedding planner profile.', true)
+on conflict (code) do nothing;
 
 -- ==================== 8. STORAGE ====================
 

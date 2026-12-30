@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Panel — WeddingDost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../font.css" />
+  <link rel="stylesheet" href="../styles.css?v=7" />
+  <link rel="stylesheet" href="../admin/admin.css?v=1" />
+  <link rel="stylesheet" href="developer.css?v=1" />
+  <link rel="icon" type="image/png" href="../assets/img/logo.png" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../" aria-label="WeddingDost home"><img class="brand-logo" src="../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../vendors/all/">Vendors</a>
+        <a href="../venues/">Venues</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="login-link" id="loginBtn">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="adm-wrap">
+    <h1>Developer panel</h1>
+
+    <div id="devGate" hidden class="adm-gate">
+      <p id="devGateText">Log in with a developer account to open the panel.</p>
+      <button class="btn btn-maroon" type="button" id="devLoginBtn">Log in</button>
+    </div>
+
+    <div id="devPanel" hidden>
+      <div class="adm-tabs" role="tablist">
+        <button type="button" class="adm-tab is-active" data-tab="users">Users &amp; roles</button>
+        <button type="button" class="adm-tab" data-tab="vendors">Businesses</button>
+        <button type="button" class="adm-tab" data-tab="venues">Properties</button>
+        <button type="button" class="adm-tab" data-tab="messages">Messages</button>
+        <button type="button" class="adm-tab" data-tab="plans">Plans</button>
+      </div>
+      <p class="adm-msg" id="admMsg" role="status"></p>
+
+      <section id="tab-users" class="adm-tabpanel">
+        <h2>Create a role</h2>
+        <p class="adm-note">Add a new role, then give it to any user in the list below. You can make any user an admin from the role list too.</p>
+        <form id="roleForm" class="dev-form" novalidate>
+          <div class="dev-field">
+            <label for="roleName">ROLE NAME</label>
+            <input id="roleName" type="text" maxlength="60" placeholder="Event Manager" required />
+          </div>
+          <div class="dev-field">
+            <label for="roleCode">ROLE CODE</label>
+            <input id="roleCode" type="text" maxlength="30" placeholder="event_manager" />
+          </div>
+          <div class="dev-field dev-field-wide">
+            <label for="roleDesc">DESCRIPTION</label>
+            <input id="roleDesc" type="text" maxlength="160" placeholder="What this role can do" />
+          </div>
+          <div class="dev-field">
+            <button class="btn btn-maroon" type="submit" id="roleCreate">Create role</button>
+          </div>
+        </form>
+        <p class="adm-msg" id="roleMsg" role="status"></p>
+        <div class="adm-scroll" id="rolesTable"></div>
+
+        <h2 class="dev-gap">Users</h2>
+        <p class="adm-note">Change a role to give access. Choose <strong>admin</strong> to make an admin. Delete removes the user account for good. Press Save after you pick a role.</p>
+        <div class="adm-scroll" id="usersTable"></div>
+      </section>
+
+      <section id="tab-vendors" class="adm-tabpanel" hidden>
+        <h2>Businesses (vendors)</h2>
+        <p class="adm-note">Every vendor on the site. Hide one to remove it from the public pages. Delete removes it for good.</p>
+        <div class="adm-scroll" id="vendorsTable"></div>
+      </section>
+
+      <section id="tab-venues" class="adm-tabpanel" hidden>
+        <h2>Properties (venues)</h2>
+        <p class="adm-note">Every venue on the site. Hide one to remove it from the public pages. Delete removes it for good.</p>
+        <div class="adm-scroll" id="venuesTable"></div>
+      </section>
+
+      <section id="tab-messages" class="adm-tabpanel" hidden>
+        <h2>Messages</h2>
+        <p class="adm-note">Every guest message to a business. Write a reply in the box and the guest sees it in the message box.</p>
+        <div id="messagesPanel"></div>
+      </section>
+
+      <section id="tab-plans" class="adm-tabpanel" hidden>
+        <h2>Vendor plans</h2>
+        <p class="adm-note">Active and requested plans. Press Activate after you receive the payment. Pending payments for that vendor become paid.</p>
+        <p class="adm-msg" id="plansMsg" role="status"></p>
+        <div class="adm-scroll" id="plansTable"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">Use Google or your email. No password needed.</p>
+      <div class="login-step" id="loginStepEmail">
+        <button class="btn btn-maroon" type="button" id="googleBtn">Continue with Google</button>
+        <label for="loginEmail">Or get a sign-in link by email</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Email me a link</button>
+      </div>
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountEmail"></strong></p>
+        <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
+      </div>
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/wd-supabase.js"></script>
+  <script src="../js/wd-login.js"></script>
+  <script src="developer.js?v=1"></script>
+</body>
+</html>
