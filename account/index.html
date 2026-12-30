@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../font.css" />
   <link rel="stylesheet" href="../styles.css?v=7" />
-  <link rel="stylesheet" href="account.css?v=3" />
+  <link rel="stylesheet" href="account.css?v=4" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
 </head>
 <body>
@@ -165,6 +165,10 @@
               <p class="pf-sub">Use at least 6 characters.</p>
               <form id="passForm" class="pf-form" novalidate>
                 <div class="pf-field pf-span2">
+                  <label for="oldPass">CURRENT PASSWORD</label>
+                  <input id="oldPass" type="password" autocomplete="current-password" required />
+                </div>
+                <div class="pf-field pf-span2">
                   <label for="newPass">NEW PASSWORD</label>
                   <input id="newPass" type="password" autocomplete="new-password" required />
                 </div>
@@ -175,6 +179,7 @@
                 <p class="pf-msg pf-span2" id="passMsg" role="status"></p>
                 <div class="pf-span2">
                   <button class="btn btn-maroon" type="submit" id="passSave">Change password</button>
+                  <button class="pf-forgot" type="button" id="forgotPassBtn">Forgot password?</button>
                 </div>
               </form>
             </article>
@@ -271,6 +276,6 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/wd-supabase.js"></script>
   <script src="../js/wd-login.js"></script>
-  <script src="account.js?v=2"></script>
+  <script src="account.js?v=3"></script>
 </body>
 </html>

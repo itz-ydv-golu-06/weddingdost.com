@@ -241,18 +241,42 @@
   $('passForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     var msg = $('passMsg');
+    var oldP = $('oldPass').value;
     var p1 = $('newPass').value;
     var p2 = $('newPass2').value;
-    if (p1.length < 6) return say(msg, 'Password must be at least 6 characters.', true);
+    if (!oldP) return say(msg, 'Enter your current password.', true);
+    if (p1.length < 6) return say(msg, 'New password must be at least 6 characters.', true);
     if (p1 !== p2) return say(msg, 'Passwords do not match.', true);
+    if (p1 === oldP) return say(msg, 'New password must be different from the current password.', true);
     var btn = $('passSave');
     btn.disabled = true;
+    say(msg, 'Checking current password\u2026');
+    var check = await sb.auth.signInWithPassword({ email: user.email, password: oldP });
+    if (check.error) {
+      btn.disabled = false;
+      return say(msg, 'Current password is wrong. Use Forgot password if you do not remember it.', true);
+    }
     say(msg, 'Updating\u2026');
     var res = await sb.auth.updateUser({ password: p1 });
     btn.disabled = false;
     if (res.error) return say(msg, res.error.message || 'Could not change the password. Try again.', true);
     $('passForm').reset();
     say(msg, 'Password changed.');
+  });
+
+  $('forgotPassBtn').addEventListener('click', async function () {
+    var msg = $('passMsg');
+    var email = (user && user.email) || '';
+    if (!email) return say(msg, 'No email found on your account.', true);
+    var btn = $('forgotPassBtn');
+    btn.disabled = true;
+    say(msg, 'Sending reset link\u2026');
+    var res = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL('../login/?mode=reset&next=/account/', location.href).href
+    });
+    btn.disabled = false;
+    if (res.error) return say(msg, res.error.message || 'Could not send the reset link. Try again.', true);
+    say(msg, 'Check your email for the password reset link.');
   });
 
   /* ---------- Notification preferences ---------- */
