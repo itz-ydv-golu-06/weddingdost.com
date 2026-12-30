@@ -173,9 +173,18 @@
     return true;
   }
 
+  function showPanel(id) {
+    var target = $(id);
+    if (!target) return;
+    document.querySelectorAll('.pf-panel').forEach(function (p) { p.hidden = p !== target; });
+    document.querySelectorAll('.pf-side-link').forEach(function (x) {
+      x.classList.toggle('is-active', x.getAttribute('data-sec') === id);
+    });
+  }
+
   $('editProfileBtn').addEventListener('click', function () {
-    $('sec-settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(function () { $('dName').focus(); }, 350);
+    showPanel('sec-settings');
+    $('dName').focus();
   });
 
   $('detailsForm').addEventListener('submit', async function (e) {
@@ -500,7 +509,7 @@
     await loadInbox(true);
   }
 
-  $('convList').addEventListener('click', function (e) {
+  if ($('convList')) $('convList').addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-conv]') : null;
     if (!btn) return;
     var id = btn.getAttribute('data-conv');
@@ -543,9 +552,16 @@
   /* ---------- Sidebar navigation ---------- */
 
   document.querySelectorAll('.pf-side-link').forEach(function (a) {
-    a.addEventListener('click', function () {
-      document.querySelectorAll('.pf-side-link').forEach(function (x) { x.classList.toggle('is-active', x === a); });
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var sec = a.getAttribute('data-sec');
+      showPanel(sec);
+      if (history.replaceState) history.replaceState(null, '', '#' + sec);
     });
+  });
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.slice(1);
+    if (h && $(h) && $(h).classList.contains('pf-panel')) showPanel(h);
   });
 
   var menuBtn = $('menuBtn');
@@ -562,7 +578,8 @@
     loadProfile();
     loadRecent();
     loadReviews();
-    loadInbox(false);
+    var h = location.hash.slice(1);
+    if (h && $(h) && $(h).classList.contains('pf-panel') && h !== 'sec-inbox') showPanel(h);
   }
 
   if (!sb) {

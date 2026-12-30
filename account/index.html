@@ -68,8 +68,6 @@
           <a class="pf-side-link is-active" href="#sec-profile" data-sec="sec-profile">My Profile</a>
           <a class="pf-side-link" href="#sec-recent" data-sec="sec-recent">Recently Viewed</a>
           <a class="pf-side-link" href="#sec-reviews" data-sec="sec-reviews">My Reviews</a>
-          <a class="pf-side-link" href="#sec-inbox" data-sec="sec-inbox">Inbox</a>
-          <a class="pf-side-link" href="#sec-settings" data-sec="sec-settings">Account Settings</a>
         </nav>
         <button class="pf-side-logout" type="button" id="sideLogoutBtn">Logout</button>
       </aside>
@@ -110,18 +108,7 @@
           <div id="reviewList"><p class="pf-muted">Loading&hellip;</p></div>
         </section>
 
-        <section id="sec-inbox" class="pf-panel">
-          <h2>Inbox</h2>
-          <p class="pf-sub">Conversations with the vendors you contacted.</p>
-          <div class="pf-inbox">
-            <div class="pf-convs" id="convList"><p class="pf-muted">Loading&hellip;</p></div>
-            <div class="pf-thread" id="convPane">
-              <p class="pf-muted">Pick a conversation to read your messages.</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="sec-settings" class="pf-panel">
+        <section id="sec-settings" class="pf-panel" hidden>
           <h2>Account Settings</h2>
           <p class="pf-sub">Manage your details, security and preferences.</p>
 
