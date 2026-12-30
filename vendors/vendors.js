@@ -53,7 +53,7 @@
     return (
       '<article class="vnd-card">' +
         '<div class="vnd-photo">' +
-          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + IMG + escapeHtml(c.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
+          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + window.WD_IMG(IMG, escapeHtml(v.img || c.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
           (v.verified ? '<span class="verified">Verified</span>' : '') +
           '<button class="vnd-like' + (likes[v.name] ? ' is-liked' : '') + '" type="button" data-like="' + escapeHtml(v.name) + '" aria-label="Save ' + escapeHtml(v.name) + '" aria-pressed="' + (likes[v.name] ? 'true' : 'false') + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>' +
@@ -86,7 +86,7 @@
             g.items.map(function (it) {
               return (
                 '<a class="vnd-service-card" href="' + escapeHtml(it.href) + '">' +
-                  '<span class="vnd-service-img"><img src="' + IMG + escapeHtml(it.img) + '" alt="' + escapeHtml(it.label) + '" loading="lazy" /></span>' +
+                  '<span class="vnd-service-img"><img src="' + window.WD_IMG(IMG, escapeHtml(it.img)) + '" alt="' + escapeHtml(it.label) + '" loading="lazy" /></span>' +
                   '<strong>' + escapeHtml(it.label) + '</strong>' +
                   '<span class="vnd-service-note">' + escapeHtml(it.note) + '</span>' +
                   '<em>Explore <span aria-hidden="true">\u2192</span></em>' +
@@ -167,7 +167,7 @@
     $('cityGrid').innerHTML = CITY_COUNTS.map(function (c) {
       return (
         '<a class="vnd-city" href="all/?city=' + encodeURIComponent(c.name) + '">' +
-          '<img src="' + IMG + escapeHtml(c.img) + '" alt="Wedding vendors in ' + escapeHtml(c.name) + '" loading="lazy" />' +
+          '<img src="' + window.WD_IMG(IMG, escapeHtml(c.img)) + '" alt="Wedding vendors in ' + escapeHtml(c.name) + '" loading="lazy" />' +
           '<span class="vnd-city-text"><strong>' + escapeHtml(c.name) + '</strong><em>' + c.count + '+ vendors</em></span>' +
         '</a>'
       );

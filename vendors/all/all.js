@@ -64,7 +64,7 @@
     return (
       '<article class="vnd-card">' +
         '<div class="vnd-photo">' +
-          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + IMG + escapeHtml(c.img) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
+          '<a href="' + url + '" aria-label="' + escapeHtml(v.name) + '"><img src="' + window.WD_IMG(IMG, escapeHtml(v.img || c.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></a>' +
           (v.verified ? '<span class="verified">Verified</span>' : '') +
           '<button class="vnd-like' + (likes[v.name] ? ' is-liked' : '') + '" type="button" data-like="' + escapeHtml(v.name) + '" aria-label="Save ' + escapeHtml(v.name) + '" aria-pressed="' + (likes[v.name] ? 'true' : 'false') + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>' +

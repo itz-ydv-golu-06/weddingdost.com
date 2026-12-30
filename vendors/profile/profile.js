@@ -109,11 +109,11 @@
     $('vendorRating').textContent = Number(v.rating).toFixed(1) + ' (' + Number(v.reviews) + ' reviews)';
     $('vendorVerified').hidden = !v.verified;
 
-    $('photoMain').src = IMG + d.gallery[0];
+    $('photoMain').src = window.WD_IMG(IMG, d.gallery[0]);
     $('photoMain').alt = v.name + ' photo 1';
-    $('photoSide1').src = IMG + d.gallery[1];
+    $('photoSide1').src = window.WD_IMG(IMG, d.gallery[1]);
     $('photoSide1').alt = v.name + ' photo 2';
-    $('photoSide2').src = IMG + d.gallery[2];
+    $('photoSide2').src = window.WD_IMG(IMG, d.gallery[2]);
     $('photoSide2').alt = v.name + ' photo 3';
 
     $('vendorPrice').textContent = 'From ' + priceText(v);
@@ -183,7 +183,7 @@
     $('similarList').innerHTML = sim.slice(0, 3).map(function (x) {
       var xc = CAT[x.category] || { label: x.category, img: 'vendor-photographer.jpg' };
       return '<a class="vpf-sim-card" href="?vendor=' + encodeURIComponent(x.slug) + '">' +
-        '<span class="vpf-sim-img"><img src="' + IMG + escapeHtml(xc.img) + '" alt="' + escapeHtml(x.name) + '" loading="lazy" /></span>' +
+        '<span class="vpf-sim-img"><img src="' + window.WD_IMG(IMG, escapeHtml(xc.img)) + '" alt="' + escapeHtml(x.name) + '" loading="lazy" /></span>' +
         '<h3>' + escapeHtml(x.name) + '</h3>' +
         '<p>' + escapeHtml(x.loc) + '</p>' +
         '<p class="vpf-sim-price">From ' + priceText(x) + '</p>' +

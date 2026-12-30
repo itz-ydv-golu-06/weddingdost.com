@@ -430,29 +430,17 @@
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
     <form class="login-box" id="loginForm" novalidate>
       <h2 id="loginTitle">Log in</h2>
-      <p class="login-lead" id="loginLead">We will text you a 6 digit code.</p>
+      <p class="login-lead" id="loginLead">Use Google or your email. No password needed.</p>
 
-      <div class="login-step" id="loginStepPhone">
-        <label for="loginPhone">Mobile number</label>
-        <div class="login-row">
-          <span class="cc">+91</span>
-          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digit number" required />
-        </div>
-        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Send code</button>
-      </div>
-
-      <div class="login-step" id="loginStepCode" hidden>
-        <label for="loginCode">6 digit code</label>
-        <input id="loginCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required />
-        <p class="login-hint" id="loginHint"></p>
-        <div class="login-actions">
-          <button class="btn btn-maroon" type="submit" id="loginVerifyBtn">Log in</button>
-          <button class="btn-link" type="button" id="loginResendBtn">Send a new code</button>
-        </div>
+      <div class="login-step" id="loginStepEmail">
+        <button class="btn btn-maroon" type="button" id="googleBtn">Continue with Google</button>
+        <label for="loginEmail">Or get a sign-in link by email</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Email me a link</button>
       </div>
 
       <div class="login-step" id="loginStepAccount" hidden>
-        <p>Logged in as <strong id="accountPhone"></strong></p>
+        <p>Logged in as <strong id="accountEmail"></strong></p>
         <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
       </div>
 
@@ -483,6 +471,9 @@
   </button>
 
   <script src="vendors/vendor-data.js?v=3"></script>
-  <script src="app.js?v=7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/wd-supabase.js" data-next="app.js?v=7sb"></script>
+  <script src="js/wd-login.js"></script>
 </body>
 </html>
