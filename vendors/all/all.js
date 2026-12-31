@@ -26,7 +26,7 @@
 
   /* Prefill filters from the URL, for example ?category=Photographers&city=Jaipur */
   var qs = new URLSearchParams(location.search);
-  if (qs.get('category') && CAT[qs.get('category')]) state.cats = [qs.get('category')];
+  if (qs.get('category')) state.cats = [qs.get('category')];
   if (qs.get('city')) state.city = qs.get('city');
   if (qs.get('q')) state.q = qs.get('q');
 
@@ -38,10 +38,11 @@
 
   function rupees(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
 
+  var HIDDEN_CITIES = { 'Mumbai': 1, 'Delhi NCR': 1, 'Bengaluru': 1 };
   function cities() {
     var seen = {};
     var out = [];
-    ALL.forEach(function (v) { if (!seen[v.city]) { seen[v.city] = true; out.push(v.city); } });
+    ALL.forEach(function (v) { if (v.city && !HIDDEN_CITIES[v.city] && !seen[v.city]) { seen[v.city] = true; out.push(v.city); } });
     return out.sort();
   }
 
@@ -80,6 +81,7 @@
         '<div class="vnd-actions">' +
           '<a class="btn vnd-btn" href="' + url + '">View Profile</a>' +
           '<a class="btn btn-maroon vnd-btn" href="' + url + '#quote">Get Quote</a>' +
+          '<a class="btn vnd-btn" href="' + url + '#reviews">Give Review</a>' +
         '</div>' +
       '</article>'
     );
@@ -194,7 +196,29 @@
 
     $('vendorList').innerHTML = shown.map(cardHtml).join('');
     $('vendorList').classList.toggle('is-list', state.view === 'list');
-    $('vendorEmpty').hidden = list.length > 0;
+    var emptyBox = $('vendorEmpty');
+    if (list.length === 0) {
+      var typeExists = !state.cats.length || ALL.some(function (v) { return state.cats.indexOf(v.category) !== -1; });
+      if (window.WD_ADMIN_MSG) {
+        window.WD_ADMIN_MSG.render(emptyBox, {
+          id: 'vendorEmptyMsg',
+          context: 'Vendor search',
+          title: (!ALL.length || !typeExists)
+            ? "Sorry, currently we don't have any of this type of vendor."
+            : "Sorry, we don't have a vendor that matches your filters right now.",
+          line: (!ALL.length || !typeExists)
+            ? 'Do you know someone? Tell them to join us :)'
+            : 'Tell us what you need. Our team will find the right vendor and reply in your chat.'
+        });
+      } else {
+        emptyBox.hidden = false;
+        emptyBox.textContent = 'No vendors match your filters. Try another city, category or price range.';
+      }
+    } else if (window.WD_ADMIN_MSG) {
+      window.WD_ADMIN_MSG.hide(emptyBox);
+    } else {
+      emptyBox.hidden = true;
+    }
     $('loadMore').hidden = list.length <= state.visible;
     $('vendorShown').textContent = 'Showing ' + shown.length + ' of ' + list.length + (list.length === 1 ? ' vendor' : ' vendors');
 

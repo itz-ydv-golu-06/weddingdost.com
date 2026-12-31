@@ -40,9 +40,16 @@
   }
 
   function render() {
-    var label = user ? (user.email || 'Account').split('@')[0].slice(0, 14) : 'Log in';
-    button.textContent = label;
-    button.setAttribute('aria-label', user ? 'Account, logged in as ' + user.email : 'Log in');
+    var avatar = user ? (((user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture)) || '')) : '';
+    button.classList.toggle('has-avatar', !!user);
+    button.setAttribute('aria-label', user ? 'Your account' : 'Log in');
+    if (user) {
+      button.innerHTML = avatar
+        ? '<img class="nav-avatar" src="' + String(avatar).replace(/"/g, '&quot;') + '" alt="" referrerpolicy="no-referrer" />'
+        : '<span class="nav-avatar nav-avatar-fallback" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6z" fill="currentColor"/></svg></span>';
+    } else {
+      button.textContent = 'Log in';
+    }
     if ($('loginStepEmail')) $('loginStepEmail').hidden = !!user;
     if ($('loginStepAccount')) $('loginStepAccount').hidden = !user;
     if ($('loginTitle')) $('loginTitle').textContent = user ? 'Your account' : 'Log in';

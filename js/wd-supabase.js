@@ -50,6 +50,7 @@
     if (v.cover_url) gallery = [v.cover_url].concat(gallery.filter(function (u) { return u !== v.cover_url; }));
     if (!gallery.length) gallery = ['cat-venues.jpg'];
     var services = Array.isArray(v.services) ? v.services.filter(Boolean) : [];
+    var unit = String(v.unit || '').trim();
     return {
       slug: v.slug,
       name: v.name,
@@ -58,7 +59,10 @@
       city: v.city || '',
       state: '',
       locality: v.loc || '',
-      plate: Number(v.price) || 0,
+      price: Number(v.price) || 0,
+      priceUnit: unit || 'per plate',
+      unit: unit || 'per plate',
+      plate: /plate/i.test(unit) || !unit ? (Number(v.price) || 0) : 0,
       rental: 0,
       capacity: 0,
       capacityText: 'Ask the venue for guest capacity',

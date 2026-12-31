@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../font.css" />
   <link rel="stylesheet" href="../../styles.css?v=7" />
-  <link rel="stylesheet" href="profile.css?v=3" />
+  <link rel="stylesheet" href="profile.css?v=4" />
   <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
 </head>
 <body>
@@ -51,7 +51,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </a>
         <button class="login-link" id="loginBtn">Login</button>
-        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a class="biz-btn" href="../../login/?mode=vendor-signup">List Your Business</a>
       </div>
     </div>
   </header>
@@ -144,8 +144,16 @@
         </div>
       </section>
 
+      <!-- PORTFOLIO -->
+      <section class="vpf-band" id="portfolio" hidden>
+        <div class="vpf-wrap">
+          <h2>Portfolio</h2>
+          <div class="vpf-portfolio" id="portfolioGrid"></div>
+        </div>
+      </section>
+
       <!-- REVIEWS -->
-      <section class="vpf-band">
+      <section class="vpf-band" id="reviews">
         <div class="vpf-wrap">
           <h2>Customer reviews</h2>
           <div class="vpf-reviews" id="reviewList"></div>
@@ -233,14 +241,13 @@
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Wedding Planning</h3>
-        <a href="../../#assistant">Budget Planner</a>
-        <a href="../../#assistant">AI Assistant</a>
+        <a href="../../chat/">Chat with Admin</a>
         <a href="../../coming-soon/">Inspiration</a>
         <a href="../../coming-soon/">Write a Review</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">For Vendors</h3>
-        <a href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a href="../../login/?mode=vendor-signup">List Your Business</a>
         <a href="../../#top">Vendor Login</a>
         <a href="mailto:hello@weddingdost.com">Contact</a>
       </div>
@@ -261,7 +268,7 @@
   <script src="../vendor-data.js?v=4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-config.js"></script>
-  <script src="../../js/wd-supabase.js?v=2" data-next="profile.js?v=3"></script>
+  <script src="../../js/wd-supabase.js?v=2" data-next="profile.js?v=4"></script>
   <script src="../../js/wd-login.js"></script>
 
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
@@ -284,5 +291,6 @@
       </button>
     </form>
   </dialog>
+  <script src="../../js/wd-offline.js"></script>
 </body>
 </html>

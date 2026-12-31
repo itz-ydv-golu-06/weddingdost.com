@@ -57,7 +57,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </button>
         <button class="login-link" id="loginBtn">Login</button>
-        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a class="biz-btn" href="../login/?mode=vendor-signup">List Your Business</a>
       </div>
     </div>
   </header>
@@ -78,7 +78,7 @@
           <div class="vp-field">
             <label for="venueCity">CITY</label>
             <select id="venueCity">
-              <option value="">All cities</option>
+              <option value="">All Cities</option>
             </select>
           </div>
           <div class="vp-field">
@@ -116,7 +116,7 @@
 
         <fieldset class="vp-group">
           <legend>Location</legend>
-          <div class="vp-loc-row"><span>City:</span> <strong id="locCity">All cities</strong></div>
+          <div class="vp-loc-row"><span>City:</span> <strong id="locCity">All Cities</strong></div>
           <label class="vp-sr" for="localitySelect">Locality</label>
           <select id="localitySelect" class="vp-select"></select>
         </fieldset>
@@ -205,7 +205,7 @@
         </div>
 
         <div class="vp-grid" id="venueList"></div>
-        <p class="empty" id="venueEmpty" hidden>No venues match your filters. Try fewer options or another city.</p>
+        <div class="empty" id="venueEmpty" hidden></div>
         <div class="vp-more" id="venueMore" hidden>
           <p id="shownCount"></p>
           <button class="btn btn-maroon" type="button" id="loadMore">Load More Venues</button>
@@ -279,14 +279,13 @@
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Wedding Planning</h3>
-        <a href="../#assistant">Budget Planner</a>
-        <a href="../#assistant">AI Assistant</a>
+        <a href="../chat/">Chat with Admin</a>
         <a href="../coming-soon/">Inspiration</a>
         <a href="../coming-soon/">Write a Review</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">For Vendors</h3>
-        <a href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a href="../login/?mode=vendor-signup">List Your Business</a>
         <a href="../#top">Vendor Login</a>
         <a href="mailto:hello@weddingdost.com">Contact</a>
       </div>
@@ -330,28 +329,14 @@
   </dialog>
 
   <!-- CHAT -->
-  <div class="chat-widget" id="chatWidget" role="dialog" aria-label="Dost AI chat" hidden>
-    <div class="chat-head">
-      <span class="chat-title">Dost AI</span>
-      <button id="chatClose" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
-    </div>
-    <div class="chat-log" id="chatLog" aria-live="polite">
-      <p class="bot">Hi! I can help with venue budgets, shortlists and guest counts. Ask me something.</p>
-    </div>
-    <form class="chat-form" id="chatForm">
-      <label class="sr-only" for="chatInput">Message</label>
-      <input id="chatInput" placeholder="Ask Dost AI..." autocomplete="off" />
-      <button class="btn btn-maroon" type="submit">Send</button>
-    </form>
-  </div>
-  <button class="chat-fab" id="chatBtn" aria-label="Open Dost AI chat">
-    Ask Dost AI
-  </button>
+  <a class="chat-fab" href="../chat/">Chat with Admin</a>
 
   <script src="venue-data.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/wd-supabase.js?v=2" data-next="venues.js?v=4sb"></script>
+  <script src="../js/wd-supabase.js?v=2" data-next="venues.js?v=5"></script>
   <script src="../js/wd-login.js"></script>
+  <script src="../js/wd-admin-msg.js"></script>
+  <script src="../js/wd-offline.js"></script>
 </body>
 </html>

@@ -109,9 +109,10 @@
     $('vendorRating').textContent = Number(v.rating).toFixed(1) + ' (' + Number(v.reviews) + ' reviews)';
     $('vendorVerified').hidden = !v.verified;
 
-    var photos = [];
-    if (v.cover_url) photos.push(v.cover_url);
-    if (Array.isArray(v.gallery)) v.gallery.forEach(function (u) { if (u) photos.push(u); });
+    var realPhotos = [];
+    if (v.cover_url) realPhotos.push(v.cover_url);
+    if (Array.isArray(v.gallery)) v.gallery.forEach(function (u) { if (u && realPhotos.indexOf(u) === -1) realPhotos.push(u); });
+    var photos = realPhotos.slice();
     if (!photos.length) photos = d.gallery.map(function (f) { return window.WD_IMG(IMG, f); });
     while (photos.length < 3) photos.push(photos[0]);
     $('photoMain').src = window.WD_IMG(IMG, photos[0]);
@@ -120,6 +121,21 @@
     $('photoSide1').alt = v.name + ' photo 2';
     $('photoSide2').src = window.WD_IMG(IMG, photos[2]);
     $('photoSide2').alt = v.name + ' photo 3';
+
+    /* Portfolio: every real photo of this vendor, shown in one grid. */
+    var portSec = $('portfolio');
+    var portGrid = $('portfolioGrid');
+    if (portSec && portGrid) {
+      if (realPhotos.length) {
+        portGrid.innerHTML = realPhotos.map(function (u, i) {
+          return '<figure class="vpf-port"><img src="' + window.WD_IMG(IMG, escapeHtml(u)) + '" alt="' + escapeHtml(v.name) + ' photo ' + (i + 1) + '" loading="lazy" /></figure>';
+        }).join('');
+        portSec.hidden = false;
+      } else {
+        portGrid.innerHTML = '';
+        portSec.hidden = true;
+      }
+    }
 
     $('vendorPrice').textContent = v.price > 0 ? 'From ' + priceText(v) : 'Price on request';
     $('vendorPriceNote').textContent = 'Prices depend on your date, city and package. Ask for a free quote.';
@@ -300,6 +316,16 @@
   var quoteForm = $('quoteForm');
   var quoteMsg = $('quoteMsg');
 
+  /* A wedding date must be at least 5 days from today. */
+  function isoLocal(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  var minDayDate = new Date();
+  minDayDate.setHours(0, 0, 0, 0);
+  minDayDate.setDate(minDayDate.getDate() + 5);
+  if ($('qDate')) $('qDate').min = isoLocal(minDayDate);
+
   function quoteError(text) {
     quoteMsg.textContent = text;
     quoteMsg.classList.add('error');
@@ -318,9 +344,10 @@
       if (!guests || guests < 10 || guests > 5000) return quoteError('Enter a guest count between 10 and 5000.');
       if (name.length < 2) return quoteError('Enter your full name.');
       if (!/^[6-9]\d{9}$/.test(phone)) return quoteError('Enter a valid 10 digit mobile number.');
-      var today = new Date();
-      today.setHours(0, 0, 0, 0);
-      if (new Date(date + 'T00:00:00') < today) return quoteError('Pick a date from today or later.');
+      var minDay = new Date();
+      minDay.setHours(0, 0, 0, 0);
+      minDay.setDate(minDay.getDate() + 5);
+      if (new Date(date + 'T00:00:00') < minDay) return quoteError('Pick a date at least 5 days from today.');
       var sb = window.WD_SB;
       if (!sb) return quoteError('Enquiries are not set up yet. Try again later.');
       var btn = quoteForm.querySelector('button[type="submit"]');

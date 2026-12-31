@@ -27,10 +27,11 @@
 
   function rupees(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
 
+  var HIDDEN_CITIES = { 'Mumbai': 1, 'Delhi NCR': 1, 'Bengaluru': 1 };
   function cities() {
     var seen = {};
     var out = [];
-    ALL.forEach(function (v) { if (!seen[v.city]) { seen[v.city] = true; out.push(v.city); } });
+    ALL.forEach(function (v) { if (v.city && !HIDDEN_CITIES[v.city] && !seen[v.city]) { seen[v.city] = true; out.push(v.city); } });
     return out.sort();
   }
 
@@ -69,6 +70,7 @@
         '<div class="vnd-actions">' +
           '<a class="btn vnd-btn" href="' + url + '">View Profile</a>' +
           '<a class="btn btn-maroon vnd-btn" href="' + url + '#quote">Get Quote</a>' +
+          '<a class="btn vnd-btn" href="' + url + '#reviews">Give Review</a>' +
         '</div>' +
       '</article>'
     );

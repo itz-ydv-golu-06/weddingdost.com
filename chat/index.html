@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages — WeddingDost</title>
+  <meta name="description" content="Chat with WeddingDost and wedding vendors. See your enquiries, replies and quotes in one place." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../font.css" />
+  <link rel="stylesheet" href="../styles.css?v=8" />
+  <link rel="stylesheet" href="chat.css?v=1" />
+  <link rel="icon" type="image/png" href="../assets/img/logo.png" />
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path d="M12 20.3l-1.4-1.3C5.9 14.7 3 12.1 3 8.9 3 6.4 4.9 4.5 7.4 4.5c1.4 0 2.8.7 3.7 1.8l.9 1.1.9-1.1c.9-1.1 2.3-1.8 3.7-1.8 2.5 0 4.4 1.9 4.4 4.4 0 3.2-2.9 5.8-7.6 10.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../" aria-label="WeddingDost home"><img class="brand-logo" src="../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../venues/">Venues</a>
+        <a href="../vendors/">Vendors</a>
+        <a href="../coming-soon/">Real Weddings</a>
+        <a href="../coming-soon/">Inspiration</a>
+        <a href="../coming-soon/">Write a review</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="icon-btn" href="../vendors/all/" aria-label="Search vendors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        </a>
+        <button class="login-link" id="loginBtn">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="ch-main">
+    <div class="ch-shell">
+      <!-- LEFT: conversation list -->
+      <aside class="ch-side" aria-label="Conversations">
+        <div class="ch-side-head">
+          <h1>Messages</h1>
+          <button class="ch-plus" type="button" id="newChatBtn" aria-label="New chat with WeddingDost" title="New chat">+</button>
+        </div>
+        <div class="ch-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+          <label class="sr-only" for="chSearch">Search by name or business</label>
+          <input id="chSearch" type="search" placeholder="Search by name or business" autocomplete="off" />
+        </div>
+        <p class="ch-list-label">Latest first</p>
+        <div class="ch-list" id="chList" aria-live="polite"></div>
+      </aside>
+
+      <!-- MIDDLE: chat thread -->
+      <section class="ch-thread" id="chThread" aria-label="Chat">
+        <div class="ch-empty" id="chEmpty">
+          <span class="ch-empty-heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span>
+          <h2>Your conversations, all in one place.</h2>
+          <p>Select an enquiry to start chatting.</p>
+        </div>
+
+        <div class="ch-login" id="chLoggedOut" hidden>
+          <h2>Log in to chat with our team</h2>
+          <p>Send your wedding date, city and guest count. Our team replies here.</p>
+          <a class="btn btn-maroon" id="chLoginBtn" href="../login/?next=%2Fchat%2F">Log in to chat</a>
+        </div>
+
+        <div class="ch-chat" id="chChat" hidden>
+          <header class="ch-head">
+            <span class="ch-avatar" id="chAvatar">WD</span>
+            <div class="ch-head-text">
+              <h2 id="chTitle">WeddingDost Team</h2>
+              <p id="chSub">Wedding help and enquiries</p>
+            </div>
+            <button class="ch-back" type="button" id="chBack" aria-label="Back to conversations">Back</button>
+          </header>
+          <div class="ch-banner" id="chBanner" hidden></div>
+          <div class="ch-messages" id="chMessages" aria-live="polite"></div>
+          <form class="ch-form" id="chForm" novalidate>
+            <label class="sr-only" for="chInput">Write a message</label>
+            <textarea id="chInput" rows="1" maxlength="2000" placeholder="Write a message · Enter to send"></textarea>
+            <button class="btn btn-maroon ch-send" type="submit">Send</button>
+          </form>
+          <p class="ch-status" id="chStatus" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="ch-foot">
+    <a class="ch-foot-brand" href="../">WeddingDost</a>
+    <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+  </footer>
+
+  <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+    <form class="login-box" id="loginForm" novalidate>
+      <h2 id="loginTitle">Log in</h2>
+      <p class="login-lead" id="loginLead">Use Google or your email. No password needed.</p>
+      <div class="login-step" id="loginStepEmail">
+        <button class="btn btn-maroon" type="button" id="googleBtn">Continue with Google</button>
+        <label for="loginEmail">Or get a sign-in link by email</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        <button class="btn btn-maroon" type="submit" id="loginSendBtn">Email me a link</button>
+      </div>
+      <div class="login-step" id="loginStepAccount" hidden>
+        <p>Logged in as <strong id="accountEmail"></strong></p>
+        <button class="btn btn-maroon" type="button" id="logoutBtn">Log out</button>
+      </div>
+      <p class="form-msg" id="loginMsg" role="status"></p>
+      <button class="dialog-close" type="button" id="loginClose" aria-label="Close login">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/wd-supabase.js?v=2"></script>
+  <script src="../js/wd-login.js"></script>
+  <script src="../js/wd-offline.js"></script>
+  <script src="chat.js?v=1"></script>
+</body>
+</html>

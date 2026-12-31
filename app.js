@@ -99,6 +99,7 @@
         '<p class="vendor-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>' + Number(v.rating).toFixed(1) + ' \u00B7 ' + Number(v.reviews) + ' reviews</p>' +
         '<p class="vendor-price">Starting from ' + formatPrice(v) + '</p>' +
         '<a class="card-btn profile-btn" href="' + url + '">View Profile</a>' +
+        ' <a class="card-btn" href="' + url + '#reviews">Give Review</a>' +
       '</article>'
     );
   }
@@ -130,10 +131,47 @@
     }).join('');
   }
 
+  /* City list on the home hero: only cities that have a real vendor or venue. */
+  function isoLocal(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  function fillHeroCities() {
+    var sel = document.getElementById('citySelect');
+    if (!sel) return;
+    var seen = {}, list = [];
+    var HIDDEN = { 'Mumbai': 1, 'Delhi NCR': 1, 'Bengaluru': 1 };
+    (window.WD_VENDORS || []).forEach(function (v) { if (v.city && !HIDDEN[v.city] && !seen[v.city]) { seen[v.city] = true; list.push(v.city); } });
+    (window.WD_VENUES || []).forEach(function (v) { if (v.city && !HIDDEN[v.city] && !seen[v.city]) { seen[v.city] = true; list.push(v.city); } });
+    list.sort();
+    sel.innerHTML = '<option value="">All Cities</option>' + list.map(function (c) {
+      return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+    }).join('');
+  }
+  fillHeroCities();
+
+  /* Hero date: a wedding date must be at least 5 days from today. */
+  var heroDate = document.getElementById('heroDate');
+  function minWeddingDate() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + 5);
+    return d;
+  }
+  if (heroDate) {
+    heroDate.min = isoLocal(minWeddingDate());
+    heroDate.addEventListener('input', function () { heroDate.setCustomValidity(''); });
+  }
+
   /* Hero search sends the choice to the All Vendors page. */
   var heroForm = document.getElementById('heroSearch');
   heroForm.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (heroDate && heroDate.value && new Date(heroDate.value + 'T00:00:00') < minWeddingDate()) {
+      heroDate.setCustomValidity('Pick a date at least 5 days from today.');
+      heroDate.reportValidity();
+      return;
+    }
     var category = document.getElementById('vendorType').value;
     var city = document.getElementById('citySelect').value;
     if (category === 'Venues') {
@@ -219,13 +257,6 @@
     });
   });
 
-  /* Dost AI links open chat */
-  document.getElementById('genieLink').addEventListener('click', function (e) {
-    e.preventDefault();
-    chatWidget.hidden = false;
-    chatInput.focus();
-  });
-
   /* ---------- App link form ---------- */
 
   var appForm = document.getElementById('appForm');
@@ -302,124 +333,6 @@
   reviewForm.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!submittingReview) submitReview();
-  });
-
-  /* ---------- Dost AI chat ---------- */
-
-  var chatBtn = document.getElementById('chatBtn');
-  var chatWidget = document.getElementById('chatWidget');
-  var chatLog = document.getElementById('chatLog');
-  var chatForm = document.getElementById('chatForm');
-  var chatInput = document.getElementById('chatInput');
-  var chatSendBtn = chatForm.querySelector('button[type="submit"]');
-  var chatThread = null;
-  try { chatThread = JSON.parse(localStorage.getItem('wd_chat') || 'null'); } catch (e) { chatThread = null; }
-  var chatBusy = false;
-
-  function saveChatThread() {
-    try {
-      if (chatThread) localStorage.setItem('wd_chat', JSON.stringify(chatThread));
-      else localStorage.removeItem('wd_chat');
-    } catch (e) { /* storage blocked: the thread just lasts for this page view */ }
-  }
-
-  function appendChat(cls, text) {
-    var p = document.createElement('p');
-    p.className = cls;
-    p.textContent = text;
-    chatLog.appendChild(p);
-    chatLog.scrollTop = chatLog.scrollHeight;
-    return p;
-  }
-
-  /* Same short replies as the server fallback. Used only when the API cannot be reached. */
-  function localReplyFor(text) {
-    var t = text.toLowerCase();
-    if (t.indexOf('budget') !== -1 || t.indexOf('cost') !== -1 || t.indexOf('price') !== -1) {
-      return 'As a simple rule, keep the venue at 25 to 30 percent of your total budget. Use the search box in the vendors section to compare starting prices.';
-    }
-    if (t.indexOf('venue') !== -1 || t.indexOf('hall') !== -1 || t.indexOf('hotel') !== -1) {
-      return 'Check guest count first, then shortlist venues by city in the Venues section. Ask about per plate price, decor rules and parking.';
-    }
-    if (t.indexOf('makeup') !== -1 || t.indexOf('photograph') !== -1) {
-      return 'Book makeup artists and photographers 4 to 6 months before the wedding, and take a trial or a pre wedding shoot first.';
-    }
-    if (t.indexOf('time') !== -1 || t.indexOf('plan') !== -1 || t.indexOf('month') !== -1) {
-      return 'A 6 month plan: month 1 for budget and dates, months 2 to 3 for venue and photographer, month 4 for outfits and decor, month 5 for invites and food, month 6 for final counts.';
-    }
-    return 'I can help with budgets, venues, makeup, photographers and timelines. Try asking "How much should a venue cost?"';
-  }
-
-  async function ensureThread(forceNew) {
-    if (chatThread && chatThread.threadId && !forceNew) return chatThread;
-    var data = await api('/api/chat/threads', { method: 'POST' });
-    chatThread = { threadId: data.threadId, guestToken: data.guestToken || '' };
-    saveChatThread();
-    return chatThread;
-  }
-
-  async function postChat(thread, text) {
-    var headers = thread.guestToken ? { 'X-Guest-Token': thread.guestToken } : {};
-    return api('/api/chat/threads/' + thread.threadId + '/messages', {
-      method: 'POST',
-      headers: headers,
-      body: { message: text }
-    });
-  }
-
-  async function sendChat(text) {
-    appendChat('user', text);
-    var pending = appendChat('bot', '\u2026');
-    chatInput.value = '';
-    chatBusy = true;
-    chatInput.disabled = true;
-    chatSendBtn.disabled = true;
-    try {
-      var thread = await ensureThread(false);
-      var data;
-      try {
-        data = await postChat(thread, text);
-      } catch (err) {
-        if (err.status === 404 || err.status === 403) {
-          /* Old thread from another browser or a cleared database: start a new chat once. */
-          chatThread = null;
-          saveChatThread();
-          thread = await ensureThread(true);
-          data = await postChat(thread, text);
-        } else {
-          throw err;
-        }
-      }
-      pending.textContent = data.reply;
-    } catch (err) {
-      if (err.code === 'NETWORK') {
-        pending.textContent = localReplyFor(text);
-      } else {
-        pending.textContent = err.message || 'Dost AI is not available right now. Try again.';
-        pending.classList.add('error');
-      }
-    } finally {
-      chatBusy = false;
-      chatInput.disabled = false;
-      chatSendBtn.disabled = false;
-      chatInput.focus();
-      chatLog.scrollTop = chatLog.scrollHeight;
-    }
-  }
-
-  chatBtn.addEventListener('click', function () {
-    chatWidget.hidden = !chatWidget.hidden;
-    if (!chatWidget.hidden) chatInput.focus();
-  });
-  document.getElementById('chatClose').addEventListener('click', function () {
-    chatWidget.hidden = true;
-    chatBtn.focus();
-  });
-  chatForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var text = chatInput.value.trim();
-    if (!text || chatBusy) return;
-    sendChat(text);
   });
 
   /* ---------- Hero scroll video ---------- */

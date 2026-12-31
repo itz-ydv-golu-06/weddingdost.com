@@ -59,7 +59,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </button>
         <button class="login-link" id="loginBtn">Login</button>
-        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
       </div>
     </div>
   </header>
@@ -78,27 +77,20 @@
         <p class="hero-sub">Discover exceptional wedding vendors, explore inspiration and plan your perfect celebration with WeddingDost.</p>
         <div class="hero-actions">
           <a class="btn btn-gold" href="vendors/">Explore Vendors</a>
-          <a class="btn btn-light" href="#assistant">Start Planning</a>
+          <a class="btn btn-light" href="chat/">Start Planning</a>
         </div>
 
         <form class="hero-search" id="heroSearch" aria-label="Search wedding vendors">
           <div class="hero-field">
             <label for="citySelect">Select City</label>
             <select id="citySelect">
-              <option value="">Mumbai, Jaipur, Udaipur…</option>
-              <option>Delhi NCR</option>
-              <option>Mumbai</option>
-              <option>Bengaluru</option>
-              <option>Udaipur</option>
-              <option>Jaipur</option>
-              <option>Hyderabad</option>
-              <option>Kolkata</option>
+              <option value="">All Cities</option>
             </select>
           </div>
           <div class="hero-field">
             <label for="vendorType">Select Category</label>
             <select id="vendorType">
-              <option value="">Venues, Photographers, Mehndi…</option>
+              <option value="">All Categories</option>
               <option value="Venues">Venues</option>
               <option value="Photographers">Photographers</option>
               <option value="Makeup">Makeup artists</option>
@@ -109,7 +101,7 @@
           </div>
           <div class="hero-field">
             <label for="heroDate">Date</label>
-            <input id="heroDate" type="month" aria-label="Wedding date (optional)" />
+            <input id="heroDate" type="date" aria-label="Wedding date (optional)" />
           </div>
           <button class="btn btn-maroon hero-search-btn" type="submit">Search</button>
         </form>
@@ -283,22 +275,22 @@
       </div>
     </section>
 
-    <!-- AI ASSISTANT -->
-    <section class="ai-band" id="assistant" aria-labelledby="aiTitle">
+    <!-- CHAT WITH ADMIN -->
+    <section class="ai-band" id="chat" aria-labelledby="chatTitle">
       <div class="ai-inner">
         <div class="ai-text">
-          <p class="eyebrow gold">AI wedding assistant</p>
-          <h2 id="aiTitle">Meet Your Personal Wedding Planning Assistant</h2>
-          <p>From budget planning to finding the perfect vendors, your wedding companion is always here.</p>
-          <button class="btn btn-gold" type="button" id="genieLink">Try AI Assistant</button>
+          <p class="eyebrow gold">Chat with our team</p>
+          <h2 id="chatTitle">Talk to a real wedding planner</h2>
+          <p>Ask about budgets, vendors, dates or guest counts. Our team replies in your chat.</p>
+          <a class="btn btn-gold" href="chat/">Start a Chat</a>
         </div>
         <div class="ai-preview" aria-hidden="true">
-          <p class="ai-label">Wedding Assistant</p>
+          <p class="ai-label">Chat with Admin</p>
           <p class="ai-bubble user">Plan a ₹25 lakh wedding for 300 guests in Jaipur.</p>
-          <p class="ai-bubble bot">Here’s a starting split: venue 35%, catering 30%, decor 15%, photography 10%, and a 10% buffer. Shall I shortlist venues?</p>
+          <p class="ai-bubble bot">Hi! Share your city, date and guest count. Our team will send venue and vendor options that fit your budget.</p>
           <div class="ai-chips">
-            <span class="ai-chip hot">Venues · 12 matches</span>
-            <span class="ai-chip">Caterers · 8 matches</span>
+            <span class="ai-chip hot">Venues · shortlist</span>
+            <span class="ai-chip">Caterers · quotes</span>
           </div>
         </div>
       </div>
@@ -347,14 +339,12 @@
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Wedding Planning</h3>
-        <a href="#assistant">Budget Planner</a>
-        <a href="#assistant">AI Assistant</a>
+        <a href="chat/">Chat with Admin</a>
         <a href="coming-soon/">Inspiration</a>
         <a href="coming-soon/">Write a Review</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">For Vendors</h3>
-        <a href="mailto:partners@weddingdost.com">List Your Business</a>
         <a href="#top">Vendor Login</a>
         <a href="mailto:hello@weddingdost.com">Contact</a>
       </div>
@@ -418,30 +408,14 @@
     </form>
   </dialog>
 
-  <!-- CHAT -->
-  <div class="chat-widget" id="chatWidget" role="dialog" aria-label="Dost AI chat" hidden>
-    <div class="chat-head">
-      <span class="chat-title">Dost AI</span>
-      <button id="chatClose" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
-    </div>
-    <div class="chat-log" id="chatLog" aria-live="polite">
-      <p class="bot">Hi! I can help with venue budgets, vendor shortlists and timelines. Ask me something.</p>
-    </div>
-    <form class="chat-form" id="chatForm">
-      <label class="sr-only" for="chatInput">Message</label>
-      <input id="chatInput" placeholder="Ask Dost AI..." autocomplete="off" />
-      <button class="btn btn-maroon" type="submit">Send</button>
-    </form>
-  </div>
-  <button class="chat-fab" id="chatBtn" aria-label="Open Dost AI chat">
-    Ask Dost AI
-  </button>
+  <a class="chat-fab" href="chat/" aria-label="Chat with admin">Chat with Admin</a>
 
   <script src="vendors/vendor-data.js?v=4"></script>
   <script src="venues/venue-data.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="js/supabase-config.js"></script>
-  <script src="js/wd-supabase.js?v=2" data-next="app.js?v=9sb"></script>
+  <script src="js/wd-supabase.js?v=2" data-next="app.js?v=10"></script>
   <script src="js/wd-login.js"></script>
+  <script src="js/wd-offline.js"></script>
 </body>
 </html>

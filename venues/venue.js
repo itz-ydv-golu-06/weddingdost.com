@@ -17,6 +17,18 @@
 
   function rupees(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
 
+  /* Price helpers: a venue can charge per plate, per day or as a venue rental. */
+  function unitOf(v) {
+    if (v.priceUnit) return String(v.priceUnit).trim();
+    if (v.unit) return String(v.unit).trim();
+    return v.plate ? 'per plate' : (v.rental ? 'venue rental' : 'per plate');
+  }
+  function priceOf(v) {
+    if (typeof v.price === 'number' && v.price > 0) return v.price;
+    if (v.plate > 0) return v.plate;
+    return 0;
+  }
+
   function maskPhone(p) {
     return '+91 ' + p.slice(0, 2) + '\u2022\u2022\u2022 \u2022\u2022' + p.slice(-3);
   }
@@ -69,57 +81,68 @@
     $('crumbCity').setAttribute('href', './');
     $('crumbName').textContent = v.name;
     $('venueName').textContent = v.name;
-    $('venueLoc').textContent = v.city + ', ' + v.state;
-    $('venueRating').textContent = '\u2605 ' + v.rating.toFixed(1) + ' \u00B7 ' + v.reviews + ' reviews';
+    $('venueLoc').textContent = v.state ? v.city + ', ' + v.state : v.city;
+    $('venueRating').textContent = '\u2605 ' + Number(v.rating || 0).toFixed(1) + ' \u00B7 ' + Number(v.reviews || 0) + ' reviews';
 
-    var g = v.gallery;
+    var g = (Array.isArray(v.gallery) && v.gallery.length) ? v.gallery : ['cat-venues.jpg'];
+    var photoCount = Math.max(1, Number(v.photos) || g.length);
     $('photoMain').src = window.WD_IMG(IMG, g[0]);
     $('photoMain').alt = v.name + ' photo 1';
-    $('photoSide1').src = window.WD_IMG(IMG, g[1]);
+    $('photoSide1').src = window.WD_IMG(IMG, g[1] || g[0]);
     $('photoSide1').alt = v.name + ' photo 2';
-    $('photoSide2').src = window.WD_IMG(IMG, g[2]);
+    $('photoSide2').src = window.WD_IMG(IMG, g[2] || g[0]);
     $('photoSide2').alt = v.name + ' photo 3';
-    $('photoCounter').textContent = '1 / ' + v.photos;
-    $('viewAllPhotos').textContent = 'View all ' + v.photos + ' photos';
+    $('photoCounter').textContent = '1 / ' + photoCount;
+    $('viewAllPhotos').textContent = 'View all ' + photoCount + ' photos';
 
-    $('platePrice').textContent = rupees(v.plate) + ' per plate';
-    $('rentalPrice').textContent = 'Venue rental from ' + rupees(v.rental);
+    var startPrice = priceOf(v);
+    $('platePrice').textContent = startPrice > 0 ? rupees(startPrice) + ' ' + unitOf(v) : 'Price on request';
+    var rentalAmt = Number(v.rental) || 0;
+    $('rentalPrice').textContent = rentalAmt > 0 ? 'Venue rental from ' + rupees(rentalAmt) : '';
+    $('rentalPrice').hidden = rentalAmt <= 0;
+    var pkgUnit = unitOf(v);
 
     $('gType').textContent = v.typeLabel;
     $('gIndoor').textContent = v.indoor ? 'Up to ' + v.indoor + ' guests' : 'Not available';
     $('gOutdoor').textContent = v.outdoor ? 'Up to ' + v.outdoor + ' guests' : 'Not available';
     $('gRooms').textContent = v.rooms ? v.rooms + ' rooms' : 'No rooms on site';
 
-    $('aboutText').textContent = v.about;
-    $('facilityList').innerHTML = v.venueFacilities.map(function (f) {
+    $('aboutText').textContent = v.about || '';
+    var facilities = Array.isArray(v.venueFacilities) ? v.venueFacilities : [];
+    $('facilityList').innerHTML = facilities.map(function (f) {
       return '<li>' + escapeHtml(f) + '</li>';
     }).join('');
-    $('cateringList').innerHTML = v.cateringPolicies.map(function (c) {
+    var catering = Array.isArray(v.cateringPolicies) ? v.cateringPolicies : [];
+    $('cateringList').innerHTML = catering.map(function (c) {
       return '<li>' + escapeHtml(c) + '</li>';
     }).join('');
-    $('accomText').textContent = v.accommodationText;
+    $('accomText').textContent = v.accommodationText || '';
 
-    $('capBody').innerHTML = v.capacityRows.map(function (r) {
+    var capRows = Array.isArray(v.capacityRows) ? v.capacityRows : [];
+    $('capBody').innerHTML = capRows.map(function (r) {
       return '<tr><td>' + escapeHtml(r.label) + '</td><td>' + escapeHtml(r.indoor) + '</td><td>' + escapeHtml(r.outdoor) + '</td></tr>';
     }).join('');
 
-    $('packageList').innerHTML = v.packages.map(function (p) {
+    var pkgs = Array.isArray(v.packages) ? v.packages : [];
+    $('packageList').innerHTML = pkgs.length ? pkgs.map(function (p) {
       return '<div class="vd-pkg">' +
         '<h3>' + escapeHtml(p.name) + '</h3>' +
-        '<span class="vd-pkg-price">' + rupees(p.price) + ' per plate</span>' +
-        '<p>' + escapeHtml(p.guests) + ' \u00B7 ' + escapeHtml(p.desc) + '</p>' +
+        '<span class="vd-pkg-price">' + rupees(p.price) + ' ' + escapeHtml(pkgUnit) + '</span>' +
+        '<p>' + escapeHtml(p.guests || '') + (p.guests && p.desc ? ' \u00B7 ' : '') + escapeHtml(p.desc || '') + '</p>' +
       '</div>';
-    }).join('');
+    }).join('') : '<p class="vd-lead">Price on request. Send a quote request to ask for packages.</p>';
 
-    $('reviewList').innerHTML = v.guestReviews.map(function (r) {
+    var revs = Array.isArray(v.guestReviews) ? v.guestReviews : [];
+    $('reviewList').innerHTML = revs.length ? revs.map(function (r) {
       return '<article class="vd-review">' +
         '<p class="vd-stars" aria-label="5 out of 5 stars">\u2605\u2605\u2605\u2605\u2605</p>' +
         '<blockquote>\u201C' + escapeHtml(r.text) + '\u201D</blockquote>' +
         '<cite>' + escapeHtml(r.who) + ' \u00B7 ' + escapeHtml(r.event) + ' \u00B7 ' + escapeHtml(r.date) + '</cite>' +
       '</article>';
-    }).join('');
+    }).join('') : '<p class="vd-lead">No reviews yet.</p>';
 
-    $('faqList').innerHTML = v.faqs.map(function (f) {
+    var faqs = Array.isArray(v.faqs) ? v.faqs : [];
+    $('faqList').innerHTML = faqs.map(function (f) {
       return '<div class="vd-faq"><h3>' + escapeHtml(f.q) + '</h3><p>' + escapeHtml(f.a) + '</p></div>';
     }).join('');
 
@@ -135,8 +158,8 @@
       return '<a class="vd-sim-card" href="venue.html?venue=' + encodeURIComponent(x.slug) + '">' +
         '<span class="vd-sim-img"><img src="' + window.WD_IMG(IMG, escapeHtml(x.img)) + '" alt="' + escapeHtml(x.name) + '" loading="lazy" /></span>' +
         '<h3>' + escapeHtml(x.name) + '</h3>' +
-        '<p>' + escapeHtml(x.city) + ', ' + escapeHtml(x.state) + '</p>' +
-        '<p class="vd-sim-price">From ' + rupees(x.plate) + ' per plate</p>' +
+        '<p>' + escapeHtml(x.city) + (x.state ? ', ' + escapeHtml(x.state) : '') + '</p>' +
+        '<p class="vd-sim-price">' + (priceOf(x) > 0 ? 'From ' + rupees(priceOf(x)) + ' ' + escapeHtml(unitOf(x)) : 'Price on request') + '</p>' +
       '</a>';
     }).join('');
   }
@@ -151,6 +174,19 @@
     quoteMsg.classList.add('error');
   }
 
+  /* A wedding date must be at least 5 days from today. */
+  function isoLocal(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  var minDay = new Date();
+  minDay.setHours(0, 0, 0, 0);
+  minDay.setDate(minDay.getDate() + 5);
+  if ($('qDate')) {
+    $('qDate').min = isoLocal(minDay);
+    $('qDate').addEventListener('input', function () { $('qDate').setCustomValidity(''); });
+  }
+
   quoteForm.addEventListener('submit', function (e) {
     e.preventDefault();
     quoteMsg.classList.remove('error');
@@ -162,11 +198,9 @@
     if (!guests || guests < 10 || guests > 5000) return quoteError('Enter a guest count between 10 and 5000.');
     if (name.length < 2) return quoteError('Enter your full name.');
     if (!/^[6-9]\d{9}$/.test(phone)) return quoteError('Enter a valid 10 digit mobile number.');
-    var before = new Date();
-    before.setHours(0, 0, 0, 0);
-    if (new Date(date + 'T00:00:00') < before) return quoteError('Pick a date from today or later.');
-    quoteMsg.textContent = 'Request ready. Dost AI will send it to ' + venue.name + '. Press Send in the chat.';
-    openChat('I want a quote from ' + venue.name + ', ' + venue.city + ', for ' + guests + ' guests on ' + date + '. Name: ' + name + '. Phone: +91 ' + phone + '.');
+    if (new Date(date + 'T00:00:00') < minDay) return quoteError('Pick a date at least 5 days from today.');
+    var prefill = 'I want a quote from ' + venue.name + ', ' + venue.city + ', for ' + guests + ' guests on ' + date + '. Name: ' + name + '. Phone: +91 ' + phone + '.';
+    location.href = '../chat/?to=' + encodeURIComponent(venue.slug) + '&name=' + encodeURIComponent(venue.name) + '&prefill=' + encodeURIComponent(prefill);
   });
 
   /* ---------- Page start ---------- */
@@ -228,123 +262,4 @@
     }
   });
 
-  /* ---------- Dost AI chat ---------- */
-
-  var chatBtn = $('chatBtn');
-  var chatWidget = $('chatWidget');
-  var chatLog = $('chatLog');
-  var chatForm = $('chatForm');
-  var chatInput = $('chatInput');
-  var chatSendBtn = chatForm.querySelector('button[type="submit"]');
-  var chatThread = null;
-  try { chatThread = JSON.parse(localStorage.getItem('wd_chat') || 'null'); } catch (e) { chatThread = null; }
-  var chatBusy = false;
-
-  function saveChatThread() {
-    try {
-      if (chatThread) localStorage.setItem('wd_chat', JSON.stringify(chatThread));
-      else localStorage.removeItem('wd_chat');
-    } catch (e) { /* storage blocked */ }
-  }
-
-  function appendChat(cls, text) {
-    var p = document.createElement('p');
-    p.className = cls;
-    p.textContent = text;
-    chatLog.appendChild(p);
-    chatLog.scrollTop = chatLog.scrollHeight;
-    return p;
-  }
-
-  function openChat(prefill) {
-    chatWidget.hidden = false;
-    if (prefill) chatInput.value = prefill;
-    chatInput.focus();
-    chatWidget.scrollIntoView({ block: 'nearest' });
-  }
-
-  function localReplyFor(text) {
-    var t = text.toLowerCase();
-    if (t.indexOf('quote') !== -1 || t.indexOf('price') !== -1 || t.indexOf('cost') !== -1 || t.indexOf('budget') !== -1) {
-      return 'As a simple rule, keep the venue at 25 to 30 percent of your total budget. Use the Venues page to compare starting prices per plate and venue rental.';
-    }
-    if (t.indexOf('guest') !== -1) {
-      return 'Check your guest count first, then use the Guest Capacity filter on the Venues page to see venues that can hold everyone.';
-    }
-    if (t.indexOf('venue') !== -1 || t.indexOf('hall') !== -1 || t.indexOf('resort') !== -1) {
-      return 'Ask about per plate price, decor rules, parking and the time slot before you book a venue.';
-    }
-    return 'I can help with venue budgets, shortlists and guest counts. Try asking "How much should a venue cost?"';
-  }
-
-  async function ensureThread(forceNew) {
-    if (chatThread && chatThread.threadId && !forceNew) return chatThread;
-    var data = await api('/api/chat/threads', { method: 'POST' });
-    chatThread = { threadId: data.threadId, guestToken: data.guestToken || '' };
-    saveChatThread();
-    return chatThread;
-  }
-
-  async function postChat(thread, text) {
-    var headers = thread.guestToken ? { 'X-Guest-Token': thread.guestToken } : {};
-    return api('/api/chat/threads/' + thread.threadId + '/messages', {
-      method: 'POST',
-      headers: headers,
-      body: { message: text }
-    });
-  }
-
-  async function sendChat(text) {
-    appendChat('user', text);
-    var pending = appendChat('bot', '\u2026');
-    chatInput.value = '';
-    chatBusy = true;
-    chatInput.disabled = true;
-    chatSendBtn.disabled = true;
-    try {
-      var thread = await ensureThread(false);
-      var data;
-      try {
-        data = await postChat(thread, text);
-      } catch (err) {
-        if (err.status === 404 || err.status === 403) {
-          chatThread = null;
-          saveChatThread();
-          thread = await ensureThread(true);
-          data = await postChat(thread, text);
-        } else {
-          throw err;
-        }
-      }
-      pending.textContent = data.reply;
-    } catch (err) {
-      if (err.code === 'NETWORK') {
-        pending.textContent = localReplyFor(text);
-      } else {
-        pending.textContent = err.message || 'Dost AI is not available right now. Try again.';
-        pending.classList.add('error');
-      }
-    } finally {
-      chatBusy = false;
-      chatInput.disabled = false;
-      chatSendBtn.disabled = false;
-      chatInput.focus();
-      chatLog.scrollTop = chatLog.scrollHeight;
-    }
-  }
-
-  chatBtn.addEventListener('click', function () {
-    chatWidget.hidden = !chatWidget.hidden;
-    if (!chatWidget.hidden) chatInput.focus();
-  });
-  $('chatClose').addEventListener('click', function () {
-    chatWidget.hidden = true;
-    chatBtn.focus();
-  });
-  chatForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var text = chatInput.value.trim();
-    if (!text || chatBusy) return;
-    sendChat(text);
-  });
 })();

@@ -51,7 +51,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </a>
         <button class="login-link" id="loginBtn">Login</button>
-        <a class="biz-btn" href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a class="biz-btn" href="../login/?mode=vendor-signup">List Your Business</a>
       </div>
     </div>
   </header>
@@ -218,14 +218,13 @@
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Wedding Planning</h3>
-        <a href="../#assistant">Budget Planner</a>
-        <a href="../#assistant">AI Assistant</a>
+        <a href="../chat/">Chat with Admin</a>
         <a href="../coming-soon/">Inspiration</a>
         <a href="../coming-soon/">Write a Review</a>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">For Vendors</h3>
-        <a href="mailto:partners@weddingdost.com">List Your Business</a>
+        <a href="../login/?mode=vendor-signup">List Your Business</a>
         <a href="../#top">Vendor Login</a>
         <a href="mailto:hello@weddingdost.com">Contact</a>
       </div>
@@ -269,28 +268,13 @@
   </dialog>
 
   <!-- CHAT -->
-  <div class="chat-widget" id="chatWidget" role="dialog" aria-label="Dost AI chat" hidden>
-    <div class="chat-head">
-      <span class="chat-title">Dost AI</span>
-      <button id="chatClose" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
-    </div>
-    <div class="chat-log" id="chatLog" aria-live="polite">
-      <p class="bot">Hi! I can help with venue budgets, shortlists and guest counts. Ask me something.</p>
-    </div>
-    <form class="chat-form" id="chatForm">
-      <label class="sr-only" for="chatInput">Message</label>
-      <input id="chatInput" placeholder="Ask Dost AI..." autocomplete="off" />
-      <button class="btn btn-maroon" type="submit">Send</button>
-    </form>
-  </div>
-  <button class="chat-fab" id="chatBtn" aria-label="Open Dost AI chat">
-    Ask Dost AI
-  </button>
+  <a class="chat-fab" href="../chat/">Chat with Admin</a>
 
   <script src="venue-data.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/wd-supabase.js?v=2" data-next="venue.js?v=1sb"></script>
+  <script src="../js/wd-supabase.js?v=2" data-next="venue.js?v=2"></script>
   <script src="../js/wd-login.js"></script>
+  <script src="../js/wd-offline.js"></script>
 </body>
 </html>

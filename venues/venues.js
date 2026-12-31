@@ -1,4 +1,4 @@
-/* Wedding venues page: filters, search, sorting, collections, phone login, app link and Dost AI chat. */
+/* Wedding venues page: filters, search, sorting, collections, phone login and app link. */
 (function () {
   'use strict';
 
@@ -10,20 +10,44 @@
   /* Venue list and details come from venue-data.js. */
   var VENUES = window.WD_VENUES || [];
 
+  /* Price helpers: a venue can charge per plate, per day or as a venue rental. */
+  function unitOf(v) {
+    if (v.priceUnit) return String(v.priceUnit).trim();
+    if (v.unit) return String(v.unit).trim();
+    return v.plate ? 'per plate' : (v.rental ? 'venue rental' : 'per plate');
+  }
+  function priceOf(v) {
+    if (typeof v.price === 'number' && v.price > 0) return v.price;
+    if (v.plate > 0) return v.plate;
+    if (v.rental > 0) return v.rental;
+    return 0;
+  }
+  function isPlate(v) { return /plate/i.test(unitOf(v)); }
+  function priceLine(v) {
+    var p = priceOf(v);
+    return p > 0 ? 'From ' + rupees(p) + ' ' + escapeHtml(unitOf(v)) : 'Price on request';
+  }
+
   /* Collection rows are built from the live venue list. No fixed names. */
   function buildCollections() {
-    var byRating = VENUES.slice().sort(function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; });
-    var byPrice = VENUES.slice().sort(function (a, b) { return a.plate - b.plate; });
-    var raj = VENUES.filter(function (v) { return v.state === 'Rajasthan'; });
+    var byRating = VENUES.slice().sort(function (a, b) { return (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0); });
+    var raj = VENUES.filter(function (v) { return String(v.state || '').trim() === 'Rajasthan'; });
     var dest = VENUES.filter(function (v) {
-      return /palace|resort|destination/i.test((v.type || '') + ' ' + (v.capacityText || '') + ' ' + (v.features || []).join(' '));
+      return /palace|resort|destination/i.test((v.name || '') + ' ' + (v.type || '') + ' ' + (v.typeLabel || '') + ' ' + (v.capacityText || '') + ' ' + (Array.isArray(v.features) ? v.features.join(' ') : ''));
     });
+    var budget = VENUES.filter(function (v) {
+      var p = priceOf(v);
+      if (p <= 0) return false;
+      return isPlate(v) ? p <= 3000 : p <= 100000;
+    }).sort(function (a, b) { return priceOf(a) - priceOf(b); });
+    var luxury = VENUES.filter(function (v) { return priceOf(v) > 0; })
+      .sort(function (a, b) { return priceOf(b) - priceOf(a); });
     return {
       popular: { title: 'Popular Wedding Venues', list: byRating.slice(0, 4) },
-      luxury: { title: 'Luxury Wedding Venues', list: byPrice.slice().reverse().slice(0, 4) },
-      budget: { title: 'Budget-Friendly Wedding Venues', list: byPrice.slice(0, 4) },
-      destination: { title: 'Destination Wedding Venues', list: (dest.length ? dest : byRating).slice(0, 4) },
-      rajasthan: { title: 'Wedding Venues in Rajasthan', list: (raj.length ? raj : byRating).slice(0, 4) },
+      luxury: { title: 'Luxury Wedding Venues', list: luxury.slice(0, 4) },
+      budget: { title: 'Budget-Friendly Wedding Venues', list: budget.slice(0, 4) },
+      destination: { title: 'Destination Wedding Venues', list: dest.slice(0, 4) },
+      rajasthan: { title: 'Wedding Venues in Rajasthan', list: raj.slice(0, 4) },
       recent: { title: 'Recently Added Venues', list: VENUES.slice(-4).reverse() }
     };
   }
@@ -43,6 +67,17 @@
   var $ = function (id) { return document.getElementById(id); };
   var citySelect = $('venueCity');
   var dateInput = $('venueDate');
+  function isoLocal(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  var minDay = new Date();
+  minDay.setHours(0, 0, 0, 0);
+  minDay.setDate(minDay.getDate() + 5);
+  if (dateInput) {
+    dateInput.min = isoLocal(minDay);
+    dateInput.addEventListener('input', function () { dateInput.setCustomValidity(''); });
+  }
   var queryInput = $('venueQuery');
   var localitySelect = $('localitySelect');
   var priceSlider = $('priceSlider');
@@ -128,7 +163,7 @@
     localitySelect.innerHTML = '<option value="">All localities</option>' + list.map(function (l) {
       return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
     }).join('');
-    locCity.textContent = city || 'All cities';
+    locCity.textContent = city || 'All Cities';
   }
 
   function readFilters() {
@@ -192,8 +227,8 @@
       var min = state.ratings.indexOf('4') !== -1 ? 4 : 3;
       if (v.rating < min) return false;
     }
-    var price = state.priceMode === 'rental' ? v.rental : v.plate;
-    if (price > state.priceMax) return false;
+    var filterPrice = state.priceMode === 'rental' ? (Number(v.rental) || 0) : (isPlate(v) ? priceOf(v) : 0);
+    if (filterPrice > state.priceMax) return false;
     var words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length) {
       var hay = (v.name + ' ' + v.type + ' ' + v.city + ' ' + v.state + ' ' + v.locality).toLowerCase();
@@ -206,15 +241,20 @@
 
   function sorted(list) {
     var copy = list.slice();
-    if (state.sort === 'rating') copy.sort(function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; });
-    else if (state.sort === 'price-asc') copy.sort(function (a, b) { return a.plate - b.plate; });
-    else if (state.sort === 'price-desc') copy.sort(function (a, b) { return b.plate - a.plate; });
+    if (state.sort === 'rating') copy.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0); });
+    else if (state.sort === 'price-asc') copy.sort(function (a, b) { return priceOf(a) - priceOf(b); });
+    else if (state.sort === 'price-desc') copy.sort(function (a, b) { return priceOf(b) - priceOf(a); });
     else copy.sort(function (a, b) { return a.featured - b.featured; });
     return copy;
   }
 
   function cardHtml(v) {
     var isLiked = !!liked[v.name];
+    var photos = Number(v.photos) || (Array.isArray(v.gallery) ? v.gallery.length : 1) || 1;
+    var rental = Number(v.rental) || 0;
+    var cap = Number(v.capacity) || 0;
+    var facts = (cap > 0 ? 'Up to ' + cap.toLocaleString('en-IN') + ' guests' : '') +
+      (cap > 0 && v.capacityText ? ' \u00B7 ' : '') + (v.capacityText || '');
     return (
       '<article class="vp-card">' +
         '<div class="vp-photo">' +
@@ -223,18 +263,18 @@
           '<button class="vp-like' + (isLiked ? ' is-liked' : '') + '" type="button" data-like="' + escapeHtml(v.name) + '" aria-label="Save ' + escapeHtml(v.name) + '" aria-pressed="' + (isLiked ? 'true' : 'false') + '">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg>' +
           '</button>' +
-          '<span class="vp-photo-count">1 / ' + v.photos + ' photos</span>' +
+          '<span class="vp-photo-count">1 / ' + photos + ' photos</span>' +
         '</div>' +
         '<div class="vp-card-body">' +
           '<p class="vp-type">' + escapeHtml(v.type) + '</p>' +
           '<h3>' + escapeHtml(v.name) + '</h3>' +
-          '<p class="vp-meta">' + escapeHtml(v.city) + ', ' + escapeHtml(v.state) + ' \u00B7 <strong>\u2605 ' + v.rating.toFixed(1) + '</strong> (' + v.reviews + ' reviews)</p>' +
-          '<p class="vp-price">From ' + rupees(v.plate) + ' <small>per plate</small></p>' +
-          '<p class="vp-rental">Venue rental ' + rupees(v.rental) + ' onwards</p>' +
-          '<p class="vp-facts">Up to ' + Number(v.capacity).toLocaleString('en-IN') + ' guests \u00B7 ' + escapeHtml(v.capacityText) + '</p>' +
+          '<p class="vp-meta">' + escapeHtml(v.city) + (v.state ? ', ' + escapeHtml(v.state) : '') + ' \u00B7 <strong>\u2605 ' + Number(v.rating || 0).toFixed(1) + '</strong> (' + Number(v.reviews || 0) + ' reviews)</p>' +
+          '<p class="vp-price">' + priceLine(v) + '</p>' +
+          (rental > 0 ? '<p class="vp-rental">Venue rental ' + rupees(rental) + ' onwards</p>' : '') +
+          (facts ? '<p class="vp-facts">' + facts + '</p>' : '') +
           '<div class="vp-actions">' +
             '<a class="btn vp-btn-light" href="venue.html?venue=' + encodeURIComponent(v.slug) + '">View Details</a>' +
-            '<button class="btn btn-maroon" type="button" data-quote="I want a quote for ' + escapeHtml(v.name) + '">Get Quote</button>' +
+            '<button class="btn btn-maroon" type="button" data-quote="I want a quote for ' + escapeHtml(v.name) + '" data-slug="' + escapeHtml(v.slug) + '" data-name="' + escapeHtml(v.name) + '">Get Quote</button>' +
           '</div>' +
         '</div>' +
       '</article>'
@@ -251,7 +291,28 @@
     var shown = list.slice(0, state.visible);
     venueList.innerHTML = shown.map(cardHtml).join('');
     venueList.classList.toggle('is-list', state.view === 'list');
-    venueEmpty.hidden = list.length > 0;
+    if (list.length === 0) {
+      var typeExists = !state.types.length || VENUES.some(function (x) { return state.types.indexOf(x.type) !== -1; });
+      if (window.WD_ADMIN_MSG) {
+        window.WD_ADMIN_MSG.render(venueEmpty, {
+          id: 'venueEmptyMsg',
+          context: 'Venue search',
+          title: (!VENUES.length || !typeExists)
+            ? "Sorry, currently we don't have any of this type of venue."
+            : "Sorry, we don't have a venue that matches your filters right now.",
+          line: (!VENUES.length || !typeExists)
+            ? 'Do you know someone? Tell them to join us :)'
+            : 'Tell us what you need. Our team will find the right venue and reply in your chat.'
+        });
+      } else {
+        venueEmpty.hidden = false;
+        venueEmpty.textContent = 'No venues match your filters. Try fewer options or another city.';
+      }
+    } else if (window.WD_ADMIN_MSG) {
+      window.WD_ADMIN_MSG.hide(venueEmpty);
+    } else {
+      venueEmpty.hidden = true;
+    }
     var hasMore = list.length > state.visible;
     venueMore.hidden = list.length === 0;
     if (list.length) {
@@ -311,6 +372,11 @@
   });
   $('venueSearch').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (dateInput && dateInput.value && new Date(dateInput.value + 'T00:00:00') < minDay) {
+      dateInput.setCustomValidity('Pick a date at least 5 days from today.');
+      dateInput.reportValidity();
+      return;
+    }
     applyFilters();
     $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -343,7 +409,12 @@
       return;
     }
     var btn = e.target.closest ? e.target.closest('[data-quote]') : null;
-    if (btn) openChat(btn.getAttribute('data-quote'));
+    if (btn) {
+      var q = btn.getAttribute('data-quote');
+      var slug = btn.getAttribute('data-slug') || '';
+      var name = btn.getAttribute('data-name') || '';
+      location.href = '../chat/?to=' + encodeURIComponent(slug) + '&name=' + encodeURIComponent(name) + '&prefill=' + encodeURIComponent(q);
+    }
   });
 
   /* Collections */
@@ -358,7 +429,7 @@
             '<span class="vp-mini-img"><img src="' + window.WD_IMG(IMG, escapeHtml(v.img)) + '" alt="' + escapeHtml(v.name) + '" loading="lazy" /></span>' +
             '<h3>' + escapeHtml(v.name) + '</h3>' +
             '<p>' + escapeHtml(v.city) + '</p>' +
-            '<p class="vp-mini-price">From ' + rupees(v.plate) + ' per plate</p>' +
+            '<p class="vp-mini-price">' + (priceOf(v) > 0 ? 'From ' + rupees(priceOf(v)) + ' ' + escapeHtml(unitOf(v)) : 'Price on request') + '</p>' +
           '</a>'
         );
       }).join('');
@@ -431,134 +502,16 @@
     }
   });
 
-  /* ---------- Dost AI chat ---------- */
-
-  var chatBtn = $('chatBtn');
-  var chatWidget = $('chatWidget');
-  var chatLog = $('chatLog');
-  var chatForm = $('chatForm');
-  var chatInput = $('chatInput');
-  var chatSendBtn = chatForm.querySelector('button[type="submit"]');
-  var chatThread = null;
-  try { chatThread = JSON.parse(localStorage.getItem('wd_chat') || 'null'); } catch (e) { chatThread = null; }
-  var chatBusy = false;
-
-  function saveChatThread() {
-    try {
-      if (chatThread) localStorage.setItem('wd_chat', JSON.stringify(chatThread));
-      else localStorage.removeItem('wd_chat');
-    } catch (e) { /* storage blocked */ }
-  }
-
-  function appendChat(cls, text) {
-    var p = document.createElement('p');
-    p.className = cls;
-    p.textContent = text;
-    chatLog.appendChild(p);
-    chatLog.scrollTop = chatLog.scrollHeight;
-    return p;
-  }
-
-  function openChat(prefill) {
-    chatWidget.hidden = false;
-    if (prefill) chatInput.value = prefill;
-    chatInput.focus();
-  }
-
-  function localReplyFor(text) {
-    var t = text.toLowerCase();
-    if (t.indexOf('quote') !== -1 || t.indexOf('price') !== -1 || t.indexOf('cost') !== -1 || t.indexOf('budget') !== -1) {
-      return 'As a simple rule, keep the venue at 25 to 30 percent of your total budget. Use the filters on this page to compare starting prices per plate and venue rental.';
-    }
-    if (t.indexOf('guest') !== -1) {
-      return 'Check your guest count first, then use the Guest Capacity filter to see venues that can hold everyone.';
-    }
-    if (t.indexOf('venue') !== -1 || t.indexOf('hall') !== -1 || t.indexOf('resort') !== -1) {
-      return 'Ask about per plate price, decor rules, parking and the time slot before you book a venue.';
-    }
-    return 'I can help with venue budgets, shortlists and guest counts. Try asking "How much should a venue cost?"';
-  }
-
-  async function ensureThread(forceNew) {
-    if (chatThread && chatThread.threadId && !forceNew) return chatThread;
-    var data = await api('/api/chat/threads', { method: 'POST' });
-    chatThread = { threadId: data.threadId, guestToken: data.guestToken || '' };
-    saveChatThread();
-    return chatThread;
-  }
-
-  async function postChat(thread, text) {
-    var headers = thread.guestToken ? { 'X-Guest-Token': thread.guestToken } : {};
-    return api('/api/chat/threads/' + thread.threadId + '/messages', {
-      method: 'POST',
-      headers: headers,
-      body: { message: text }
-    });
-  }
-
-  async function sendChat(text) {
-    appendChat('user', text);
-    var pending = appendChat('bot', '\u2026');
-    chatInput.value = '';
-    chatBusy = true;
-    chatInput.disabled = true;
-    chatSendBtn.disabled = true;
-    try {
-      var thread = await ensureThread(false);
-      var data;
-      try {
-        data = await postChat(thread, text);
-      } catch (err) {
-        if (err.status === 404 || err.status === 403) {
-          chatThread = null;
-          saveChatThread();
-          thread = await ensureThread(true);
-          data = await postChat(thread, text);
-        } else {
-          throw err;
-        }
-      }
-      pending.textContent = data.reply;
-    } catch (err) {
-      if (err.code === 'NETWORK') {
-        pending.textContent = localReplyFor(text);
-      } else {
-        pending.textContent = err.message || 'Dost AI is not available right now. Try again.';
-        pending.classList.add('error');
-      }
-    } finally {
-      chatBusy = false;
-      chatInput.disabled = false;
-      chatSendBtn.disabled = false;
-      chatInput.focus();
-      chatLog.scrollTop = chatLog.scrollHeight;
-    }
-  }
-
-  chatBtn.addEventListener('click', function () {
-    chatWidget.hidden = !chatWidget.hidden;
-    if (!chatWidget.hidden) chatInput.focus();
-  });
-  $('chatClose').addEventListener('click', function () {
-    chatWidget.hidden = true;
-    chatBtn.focus();
-  });
-  chatForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var text = chatInput.value.trim();
-    if (!text || chatBusy) return;
-    sendChat(text);
-  });
-
   function fillCities() {
+    var HIDDEN = { 'Mumbai': 1, 'Delhi NCR': 1, 'Bengaluru': 1 };
     var seen = {};
     var list = [];
     VENUES.forEach(function (v) {
-      if (v.city && !seen[v.city]) { seen[v.city] = true; list.push(v.city); }
+      if (v.city && !HIDDEN[v.city] && !seen[v.city]) { seen[v.city] = true; list.push(v.city); }
     });
     list.sort();
     var current = citySelect.value;
-    citySelect.innerHTML = '<option value="">All cities</option>' + list.map(function (c) {
+    citySelect.innerHTML = '<option value="">All Cities</option>' + list.map(function (c) {
       return '<option' + (c === current ? ' selected' : '') + '>' + escapeHtml(c) + '</option>';
     }).join('');
     state.city = list.indexOf(current) !== -1 ? current : '';

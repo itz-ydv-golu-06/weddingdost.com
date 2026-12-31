@@ -205,6 +205,9 @@ fieldset.vnd-fgroup legend + * { clear: both; }
 .vnd-btn { flex: 1; padding: 9px 8px; font-size: 12px; border-color: var(--line); }
 .vnd-btn.btn-maroon { border-color: var(--maroon); }
 .vnd-btn:hover { border-color: var(--maroon); }
+.vnd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vnd-actions .vnd-btn { width: 100%; }
+.vnd-actions .vnd-btn:nth-child(3) { grid-column: 1 / -1; }
 
 .vnd-empty { padding: 28px 0; color: var(--muted); font-size: 14px; }
 .vnd-more { display: grid; justify-items: center; gap: 10px; margin-top: 26px; font-size: 12.5px; color: var(--muted); }
@@ -340,3 +343,13 @@ fieldset.vnd-fgroup legend + * { clear: both; }
   .vnd-card:hover .vnd-photo img, .vnd-city:hover img, .vnd-service-tile:hover img, .vnd-service-card:hover .vnd-service-img img { transform: none; }
   .vnd-strip { scroll-behavior: auto; }
 }
+
+/* Empty state with a message field for the admin team */
+.wd-empty-card { max-width: 560px; margin: 8px auto 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px; text-align: left; }
+.wd-empty-card h3 { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; color: var(--ink); }
+.wd-empty-card p { margin-top: 6px; font-size: 14px; color: var(--ink-soft); }
+.wd-empty-join a { color: var(--maroon); font-weight: 600; }
+.wd-admin-msg-form { margin-top: 14px; display: grid; gap: 8px; }
+.wd-admin-msg-form label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.wd-admin-msg-form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; }
+.wd-admin-msg-form .btn { justify-self: start; }
