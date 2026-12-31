@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 370" aria-busy="true" role="img" aria-label="Loading">
+<style>
+.h{stroke-dasharray:1 1;animation:flow 2.4s linear infinite}
+.b{animation:slide 1.4s linear infinite}
+@keyframes flow{from{stroke-dashoffset:1}to{stroke-dashoffset:-1}}
+@keyframes slide{from{transform:translateX(-120px)}to{transform:translateX(300px)}}
+@media (prefers-reduced-motion:reduce){.h{animation:none}.b{animation-duration:4s}}
+</style>
+<defs>
+<linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="180"><stop stop-color="#C4346B"/><stop offset="1" stop-color="#7A1238"/></linearGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="180"><stop stop-color="#F0BE4E"/><stop offset="1" stop-color="#B47410"/></linearGradient>
+<linearGradient id="bg" x1="0" x2="1"><stop stop-color="#7A1238"/><stop offset="1" stop-color="#E8B445"/></linearGradient>
+<clipPath id="c"><rect x="100" y="335" width="300" height="8" rx="4"/></clipPath>
+</defs>
+<g transform="translate(100 10) scale(1.5)">
+<g fill="none" stroke-width="16" stroke-linecap="round">
+<path class="h" pathLength="1" stroke="url(#w)" d="M100 178C60 154 30 130 30 106C30 80 68 74 90 100"/>
+<path class="h" pathLength="1" stroke="url(#g)" d="M100 178C140 154 170 130 170 106C170 80 132 74 110 100"/></g>
+<circle class="d" cx="64" cy="50" r="19" fill="url(#w)"/><circle class="d" cx="136" cy="50" r="19" fill="url(#g)"/></g>
+<rect x="100" y="335" width="300" height="8" rx="4" fill="#F3E3E8"/>
+<g clip-path="url(#c)"><rect class="b" x="100" y="335" width="120" height="8" rx="4" fill="url(#bg)"/></g>
+</svg>
