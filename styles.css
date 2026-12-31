@@ -82,7 +82,6 @@ h1, h2, h3, p, dl, dd, figure, blockquote { margin: 0; }
   letter-spacing: -0.01em; color: var(--maroon); text-decoration: none; flex-shrink: 0;
 }
 .brand-logo { height: 34px; width: auto; display: block; }
-.brand-mark { width: 36px; height: 34px; object-fit: contain; pointer-events: none; background: transparent; }
 .main-nav { display: flex; gap: 24px; margin: 0 auto; }
 .main-nav a {
   text-decoration: none; font-size: 13.5px; color: var(--ink-soft); font-weight: 500;
