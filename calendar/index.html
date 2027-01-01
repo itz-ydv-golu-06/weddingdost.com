@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>Booking Calendar — WeddingDost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../font.css" />
+  <link rel="stylesheet" href="../styles.css?v=10" />
+  <link rel="stylesheet" href="calendar.css?v=1" />
+  <link rel="icon" type="image/png" href="../assets/img/logo.png" />
+</head>
+<body>
+  <script src="../js/wd-loader.js"></script>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="nav-wrap">
+      <a class="brand" href="../" aria-label="WeddingDost home"><img class="brand-logo" src="../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../venues/">Venues</a>
+        <a class="is-current" href="../vendors/" aria-current="page">Vendors</a>
+        <a href="../coming-soon/">Real Weddings</a>
+        <a href="../coming-soon/">Inspiration</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-maroon" href="../vendors/dashboard/">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="cal-wrap">
+    <div id="calGate" class="vd-gate" hidden>
+      <h1>Booking Calendar</h1>
+      <p id="calGateText">Log in with your vendor account to open your booking calendar.</p>
+      <p><a class="btn btn-maroon" id="calGateLink" href="../login/?mode=vendor-login&amp;next=/calendar/">Vendor login</a></p>
+    </div>
+
+    <div id="calApp" hidden>
+      <section id="wdc">
+        <div class="row">
+          <h2>Booking Calendar</h2>
+          <input id="q" type="search" placeholder="Search booking or customer" aria-label="Search booking or customer" autocomplete="off" />
+          <select id="filter" aria-label="Filter by status"></select>
+          <button class="pri" type="button" data-act="add">+ Add Booking</button>
+        </div>
+        <div class="row">
+          <button class="alt" type="button" data-act="today">Today</button>
+          <button type="button" data-act="prev" aria-label="Previous">&#8249;</button>
+          <button type="button" data-act="next" aria-label="Next">&#8250;</button>
+          <h3 id="range"></h3>
+          <div class="views">
+            <button type="button" data-view="day">Day</button>
+            <button type="button" data-view="week">Week</button>
+            <button type="button" data-view="month">Month</button>
+          </div>
+        </div>
+        <div class="row" id="legend" aria-hidden="true"></div>
+        <div class="scroll"><div id="grid"></div></div>
+        <div class="row" style="margin-top:14px">
+          <span id="stats" class="stats"></span>
+          <button class="alt" type="button" data-act="block">Block dates</button>
+          <button class="alt" type="button" data-act="resource">Add resource</button>
+        </div>
+        <dialog id="dlg" aria-label="Booking calendar dialog"></dialog>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="../"><img class="footer-logo-img" src="../assets/img/logo-white.png" alt="" width="36" height="36" />WeddingDost</a>
+        <p class="footer-tag">Your Dream Wedding Starts Here.</p>
+        <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Explore Vendors</h3>
+        <a href="../venues/">Wedding Venues</a>
+        <a href="../vendors/all/?category=Photographers">Photographers</a>
+        <a href="../vendors/all/?category=Makeup">Makeup Artists</a>
+        <a href="../vendors/all/?category=Decorators">Decorators</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Wedding Planning</h3>
+        <a href="../chat/?to=admin">Chat with Admin</a>
+        <a href="../coming-soon/">Inspiration</a>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">For Vendors</h3>
+        <a href="../vendors/dashboard/">Vendor Dashboard</a>
+        <a href="../login/?mode=vendor-login">Vendor Login</a>
+        <a href="mailto:hello@weddingdost.com">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 WeddingDost. All rights reserved.</span>
+      <span><a href="../">Home</a> &middot; <a href="../vendors/all/">All Vendors</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/wd-supabase.js"></script>
+  <script src="calendar.js?v=1"></script>
+  <script src="../js/wd-offline.js"></script>
+</body>
+</html>
