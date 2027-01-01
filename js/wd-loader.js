@@ -16,7 +16,7 @@
   css.textContent = [
     '.wdld{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;pointer-events:none;background:transparent;opacity:1;transition:opacity 320ms ease}',
     '.wdld.is-out{opacity:0}',
-    '.wdld-img{width:min(280px,46vw);height:auto;max-height:60vh;object-fit:contain;display:block;background:transparent}',
+    '.wdld-img{width:min(130px,30vw);height:auto;max-height:30vh;object-fit:contain;display:block;background:transparent}',
     '.wdld[hidden]{display:none}'
   ].join('');
   (document.head || document.documentElement).appendChild(css);
