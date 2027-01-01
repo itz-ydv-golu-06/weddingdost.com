@@ -120,13 +120,6 @@
       return;
     }
     RES = res[0].data || [];
-    if (!RES.length && !sessionStorage.getItem('wd_cal_seed')) {
-      /* First visit: make one resource from the business profile so the calendar works. */
-      sessionStorage.setItem('wd_cal_seed', '1');
-      var detail = [vendor.category, vendor.city].filter(Boolean).join(' \u00b7 ');
-      var ins = await sb.from('vendor_resources').insert({ vendor_slug: vendor.slug, name: vendor.name || 'My business', detail: detail });
-      if (!ins.error) { await load(doRender); return; }
-    }
     BK = (res[1].data || []).map(mapBooking);
     BUSY = {};
     (res[2].data || []).forEach(function (r) { BUSY[r.busy_date] = { source: r.source || 'manual', reason: r.reason || '' }; });
@@ -205,7 +198,7 @@
     }).join('');
     grid.style.cssText = '--n:' + n + ';min-width:' + (200 + n * (view === 'day' ? 300 : 68)) + 'px';
     grid.innerHTML = '<div class="line"><div class="res"><b>Resource</b></div><div class="days">' + head.join('') + '</div></div>' +
-      (rows || '<p class="empty">No resources yet. Use "Add resource" below to add your first hall, lawn or team.</p>');
+      (rows || '<p class="empty">No spaces yet. Add your halls, lawns or rooms in <a href="../vendors/dashboard/#business">Business Profile</a>, or use "Add space" below.</p>');
 
     $('#range').textContent = n === 1
       ? fmt(from, { day: 'numeric', month: 'long', year: 'numeric' })
@@ -290,7 +283,7 @@
 
   function showForm(isBlock, p) {
     p = p || {};
-    if (!RES.length) { alert('Add a resource first. Use the "Add resource" button.'); return; }
+    if (!RES.length) { alert('Add a space first. Use the "Add space" button.'); return; }
     var html = '<h3>' + (isBlock ? 'Block dates' : 'Add booking') + '</h3>' +
       '<form data-form="' + (isBlock ? 'block' : 'booking') + '">' +
       '<label>Resource<select name="resource_id">' + resourceOptions(p.res) + '</select></label>' +
@@ -316,11 +309,11 @@
   }
 
   function showResourceForm() {
-    openDialog('<h3>Add resource</h3><p style="font-size:13px;color:#776d70">A resource is a hall, lawn or team you take bookings for. Each one gets its own row.</p>' +
+    openDialog('<h3>Add space</h3><p style="font-size:13px;color:#776d70">A space is a hall, lawn, room or team you take bookings for. Each one gets its own row. You can also add spaces in Business Profile.</p>' +
       '<form data-form="resource">' +
-      field('Name', 'name') +
+      field('Space name', 'name') +
       field('Details (optional)', 'detail', 'text', '', false) +
-      '<button class="pri wide" type="submit">Add resource</button></form>', 'mid');
+      '<button class="pri wide" type="submit">Add space</button></form>', 'mid');
   }
 
   /* ---------- Writes ---------- */
@@ -341,7 +334,7 @@
     var row = Object.fromEntries(new FormData(form));
 
     if (kind === 'resource') {
-      if (!row.name || row.name.trim().length < 2) { alert('Enter a resource name.'); return; }
+      if (!row.name || row.name.trim().length < 2) { alert('Enter a space name.'); return; }
       var ir = await sb.from('vendor_resources').insert({ vendor_slug: vendor.slug, name: row.name.trim(), detail: (row.detail || '').trim() });
       if (ir.error) { alert('Not saved: ' + ir.error.message); return; }
       closeDialog();

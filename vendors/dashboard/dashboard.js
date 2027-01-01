@@ -970,6 +970,64 @@
     });
   }
 
+  /* ---------- Spaces (rows in the full Booking Calendar) ---------- */
+
+  var spCache = [];
+
+  function renderSpaces() {
+    var box = $('spList');
+    if (!box) return;
+    if (!spCache.length) {
+      box.innerHTML = '<p class="vd-muted">No spaces added yet. Add your halls, lawns or rooms below.</p>';
+      return;
+    }
+    box.innerHTML = spCache.map(function (r) {
+      return '<span class="vd-chip">' + escapeHtml(r.name) +
+        '<button type="button" data-sp-remove="' + escapeHtml(r.id) + '" aria-label="Remove ' + escapeHtml(r.name) + '">&times;</button></span>';
+    }).join('');
+  }
+
+  async function loadSpaces() {
+    if (!$('spList')) return;
+    var res = await sb.from('vendor_resources').select('*').eq('vendor_slug', vendor.slug).order('id');
+    if (res.error) {
+      spCache = [];
+      $('spList').innerHTML = '<p class="vd-muted">Could not load your spaces. Run supabase/upgrade-8.sql in Supabase first.</p>';
+      return;
+    }
+    spCache = res.data || [];
+    renderSpaces();
+  }
+
+  if ($('spForm')) {
+    $('spForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = $('spMsg');
+      var input = $('spInput');
+      var val = input.value.trim();
+      if (val.length < 2) return say(msg, 'Type a space name first.', true);
+      if (spCache.some(function (r) { return String(r.name).toLowerCase() === val.toLowerCase(); })) return say(msg, 'That space is already in your list.', true);
+      say(msg, 'Saving...');
+      var ins = await sb.from('vendor_resources').insert({ vendor_slug: vendor.slug, name: val, detail: '' });
+      if (ins.error) return say(msg, 'Could not save the space. Run supabase/upgrade-8.sql in Supabase first.', true);
+      input.value = '';
+      say(msg, 'Space added. It now shows in the Booking Calendar.');
+      await loadSpaces();
+    });
+    $('spList').addEventListener('click', async function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-sp-remove]') : null;
+      if (!btn) return;
+      var row = spCache.filter(function (r) { return String(r.id) === btn.getAttribute('data-sp-remove'); })[0];
+      if (!row) return;
+      if (!confirm('Remove the space "' + row.name + '"? Bookings on it stay in your list.')) return;
+      var msg = $('spMsg');
+      var del = await sb.from('vendor_resources').delete().eq('id', row.id).eq('vendor_slug', vendor.slug);
+      if (del.error) return say(msg, 'Could not remove the space. Try again.', true);
+      say(msg, 'Space removed.');
+      await loadSpaces();
+    });
+  }
+
   /* ---------- Booking calendar ---------- */
 
   var busyCache = {};
@@ -1424,7 +1482,7 @@
     renderPackages();
     renderGallery();
     loadMsgRead();
-    await Promise.all([loadOverview(), loadEnquiries(), loadBookings(), loadReviews(), loadAnalytics(), loadBilling(), loadCalendar(), loadMessages()]);
+    await Promise.all([loadOverview(), loadEnquiries(), loadBookings(), loadReviews(), loadAnalytics(), loadBilling(), loadCalendar(), loadMessages(), loadSpaces()]);
     var hash = (location.hash || '').replace('#', '');
     if (hash && $('vd-panel-' + hash)) showPanel(hash);
   }

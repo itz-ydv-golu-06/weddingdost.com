@@ -218,6 +218,19 @@
             </form>
             <p class="vd-msg" id="facMsg" role="status"></p>
           </article>
+
+          <article class="vd-card">
+            <h3>Spaces, halls and lawns</h3>
+            <p class="vd-sub">Add each space you take bookings for, like Banquet Hall or Sheesh Mahal. Each space gets its own row in the Booking Calendar.</p>
+            <div class="vd-chips" id="spList"></div>
+            <form id="spForm" class="vd-inline" novalidate>
+              <label class="sr-only" for="spInput">Add a space</label>
+              <input id="spInput" type="text" maxlength="80" placeholder="For example Banquet Hall, Sheesh Mahal, Lawn" />
+              <button class="btn btn-maroon" type="submit">Add space</button>
+            </form>
+            <p class="vd-msg" id="spMsg" role="status"></p>
+            <p class="vd-sub" style="margin-top:10px"><a href="../../calendar/">Open the Booking Calendar</a></p>
+          </article>
         </section>
 
         <!-- SERVICES & PRICING -->
@@ -526,7 +539,7 @@
   <script src="../../js/supabase-config.js"></script>
   <script src="../../js/wd-supabase.js?v=3"></script>
   <script src="../../js/wd-login.js"></script>
-  <script src="dashboard.js?v=3"></script>
+  <script src="dashboard.js?v=4"></script>
   <script src="../../js/wd-offline.js"></script>
 </body>
 </html>
