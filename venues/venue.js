@@ -199,6 +199,7 @@
     if (name.length < 2) return quoteError('Enter your full name.');
     if (!/^[6-9]\d{9}$/.test(phone)) return quoteError('Enter a valid 10 digit mobile number.');
     if (new Date(date + 'T00:00:00') < minDay) return quoteError('Pick a date at least 5 days from today.');
+    if (window.WD_IS_BUSY && window.WD_IS_BUSY(venue.slug, date)) return quoteError('Sorry, this date is already booked. Pick another date.');
     var prefill = 'I want a quote from ' + venue.name + ', ' + venue.city + ', for ' + guests + ' guests on ' + date + '. Name: ' + name + '. Phone: +91 ' + phone + '.';
     location.href = '../chat/?to=' + encodeURIComponent(venue.slug) + '&name=' + encodeURIComponent(venue.name) + '&prefill=' + encodeURIComponent(prefill);
   });
@@ -232,34 +233,6 @@
     });
   });
 
-  /* ---------- App link form ---------- */
-
-  var appForm = $('appForm');
-  var appMsg = $('appMsg');
-  var appBtn = appForm.querySelector('button[type="submit"]');
-  appForm.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var phone = $('phone').value.replace(/\D/g, '');
-    appMsg.classList.remove('error');
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      appMsg.textContent = 'Enter a 10 digit mobile number.';
-      appMsg.classList.add('error');
-      return;
-    }
-    appBtn.disabled = true;
-    appMsg.textContent = 'Sending\u2026';
-    try {
-      var data = await api('/api/app-link', { method: 'POST', body: { phone: phone } });
-      appMsg.textContent = data.dev
-        ? 'Dev mode: SMS is not set up. The link request for ' + maskPhone(phone) + ' is saved.'
-        : 'Sent. Check your messages at ' + maskPhone(phone) + '.';
-      appForm.reset();
-    } catch (err) {
-      appMsg.textContent = err.message;
-      appMsg.classList.add('error');
-    } finally {
-      appBtn.disabled = false;
-    }
-  });
+  /* App link form removed. */
 
 })();

@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>WeddingDost — Every Love Story Deserves a Beautiful Wedding</title>
   <meta name="description" content="Discover exceptional wedding vendors, explore inspiration and plan your perfect celebration with WeddingDost." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="font.css" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <link rel="icon" type="image/png" href="assets/img/logo.png" />
 </head>
 <body>
@@ -78,7 +80,7 @@
         <p class="hero-sub">Discover exceptional wedding vendors, explore inspiration and plan your perfect celebration with WeddingDost.</p>
         <div class="hero-actions">
           <a class="btn btn-gold" href="vendors/">Explore Vendors</a>
-          <a class="btn btn-light" href="chat/">Start Planning</a>
+          <a class="btn btn-light" href="chat/?to=admin">Start Planning</a>
         </div>
 
         <form class="hero-search" id="heroSearch" aria-label="Search wedding vendors">
@@ -280,19 +282,15 @@
     <section class="ai-band" id="chat" aria-labelledby="chatTitle">
       <div class="ai-inner">
         <div class="ai-text">
-          <p class="eyebrow gold">Chat with our team</p>
+          <p class="eyebrow gold">Admin chat</p>
           <h2 id="chatTitle">Talk to a real wedding planner</h2>
           <p>Ask about budgets, vendors, dates or guest counts. Our team replies in your chat.</p>
-          <a class="btn btn-gold" href="chat/">Start a Chat</a>
+          <a class="btn btn-gold" href="chat/?to=admin">Chat with Admin</a>
         </div>
-        <div class="ai-preview" aria-hidden="true">
-          <p class="ai-label">Chat with Admin</p>
-          <p class="ai-bubble user">Plan a ₹25 lakh wedding for 300 guests in Jaipur.</p>
-          <p class="ai-bubble bot">Hi! Share your city, date and guest count. Our team will send venue and vendor options that fit your budget.</p>
-          <div class="ai-chips">
-            <span class="ai-chip hot">Venues · shortlist</span>
-            <span class="ai-chip">Caterers · quotes</span>
-          </div>
+        <div class="ai-preview">
+          <p class="ai-label">Admin chat</p>
+          <p class="ai-bubble bot">Tap the button and message the WeddingDost team directly in chat.</p>
+          <a class="btn btn-gold" href="chat/?to=admin">Chat with Admin</a>
         </div>
       </div>
     </section>
@@ -320,15 +318,6 @@
         <p class="footer-tag">Your Dream Wedding Starts Here.</p>
         <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
         <p><a class="footer-about" href="#top">About WeddingDost</a></p>
-        <form class="app-form" id="appForm">
-          <label class="footer-col-title" for="phone">Get the app</label>
-          <div class="app-row">
-            <span class="cc">+91</span>
-            <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel-national" required />
-            <button class="btn btn-gold" type="submit">Send link</button>
-          </div>
-          <p class="form-msg" id="appMsg" role="status"></p>
-        </form>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Explore Vendors</h3>
@@ -409,13 +398,13 @@
     </form>
   </dialog>
 
-  <a class="chat-fab" href="chat/" aria-label="Chat with admin">Chat with Admin</a>
+  <a class="chat-fab" href="chat/?to=admin" aria-label="Chat with admin">Chat with Admin</a>
 
   <script src="vendors/vendor-data.js?v=4"></script>
   <script src="venues/venue-data.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="js/supabase-config.js"></script>
-  <script src="js/wd-supabase.js?v=2" data-next="app.js?v=10"></script>
+  <script src="js/wd-supabase.js?v=3" data-next="app.js?v=11"></script>
   <script src="js/wd-login.js"></script>
   <script src="js/wd-offline.js"></script>
 </body>

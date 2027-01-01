@@ -21,7 +21,7 @@
 
   var state = {
     cats: [], city: '', min: null, max: null, rating: 0, verified: false, q: '',
-    sort: 'recommended', view: 'grid', visible: PAGE
+    sort: 'recommended', view: 'grid', visible: PAGE, date: ''
   };
 
   /* Prefill filters from the URL, for example ?category=Photographers&city=Jaipur */
@@ -29,6 +29,7 @@
   if (qs.get('category')) state.cats = [qs.get('category')];
   if (qs.get('city')) state.city = qs.get('city');
   if (qs.get('q')) state.q = qs.get('q');
+  if (qs.get('date')) state.date = qs.get('date');
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (ch) {
@@ -152,6 +153,7 @@
     $('searchCity').value = state.city;
     $('searchCat').value = state.cats.length === 1 ? state.cats[0] : '';
     $('searchQ').value = state.q;
+    if ($('searchDate')) $('searchDate').value = state.date || '';
     minRange.value = state.min === null ? 0 : state.min;
     maxRange.value = state.max === null ? MAX_PRICE : Math.min(state.max, MAX_PRICE);
     drawRange();
@@ -175,6 +177,7 @@
       if (state.max !== null && v.price > state.max) return false;
       if (state.rating && v.rating < state.rating) return false;
       if (state.verified && !v.verified) return false;
+      if (state.date && window.WD_IS_BUSY && window.WD_IS_BUSY(v.slug, state.date)) return false;
       if (q) {
         var hay = (v.name + ' ' + v.loc + ' ' + v.category + ' ' + (CAT[v.category] ? CAT[v.category].label : '')).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
@@ -225,6 +228,7 @@
     var parts = [];
     if (state.cats.length) parts.push(state.cats.map(function (s) { return PLURAL[s] || s; }).join(', '));
     if (state.city) parts.push('in ' + state.city);
+    if (state.date) parts.push('available on ' + state.date);
     var label = state.cats.length || state.city ? parts.join(' ') : 'All vendors';
     $('vendorCount').textContent = list.length + (list.length === 1 ? ' vendor found' : ' vendors found') + ' \u00B7 ' + label;
   }
@@ -259,7 +263,7 @@
 
   $('clearFilters').addEventListener('click', function () {
     state.cats = []; state.city = ''; state.min = null; state.max = null;
-    state.rating = 0; state.verified = false; state.q = ''; state.visible = PAGE;
+    state.rating = 0; state.verified = false; state.q = ''; state.date = ''; state.visible = PAGE;
     syncControls();
     render();
   });
@@ -271,6 +275,7 @@
     if (cat) state.cats = [cat];
     state.city = $('searchCity').value;
     state.q = $('searchQ').value;
+    state.date = $('searchDate') ? $('searchDate').value : '';
     state.min = null; state.max = null; state.rating = 0; state.verified = false;
     state.visible = PAGE;
     syncControls();

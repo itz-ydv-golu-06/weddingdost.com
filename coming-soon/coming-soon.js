@@ -54,21 +54,4 @@
     notifyForm.reset();
   });
 
-  /* ---------- Footer app link form (demo only, no SMS is sent) ---------- */
-  var appForm = $('appForm');
-  var appMsg = $('appMsg');
-
-  appForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    appMsg.classList.remove('error');
-    var phone = $('phone').value.trim();
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      appMsg.textContent = 'Enter a 10 digit mobile number that starts with 6 to 9.';
-      appMsg.classList.add('error');
-      $('phone').focus();
-      return;
-    }
-    appMsg.textContent = 'Demo only: no app link SMS was sent.';
-    appForm.reset();
-  });
 })();

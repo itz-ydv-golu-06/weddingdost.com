@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>Venue Details — WeddingDost</title>
   <meta name="description" content="See photos, prices, capacity, packages and reviews for a wedding venue on WeddingDost." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../font.css" />
-  <link rel="stylesheet" href="../styles.css?v=9" />
+  <link rel="stylesheet" href="../styles.css?v=10" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
   <link rel="stylesheet" href="venue.css?v=2" />
 </head>
@@ -52,7 +54,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </a>
         <button class="login-link" id="loginBtn">Login</button>
-        <a class="biz-btn" href="../login/?mode=vendor-signup">List Your Business</a>
       </div>
     </div>
   </header>
@@ -199,15 +200,6 @@
         <p class="footer-tag">Your Dream Wedding Starts Here.</p>
         <p>WeddingDost connects couples with trusted wedding vendors, venues and inspiration across India.</p>
         <p><a class="footer-about" href="../#top">About WeddingDost</a></p>
-        <form class="app-form" id="appForm">
-          <label class="footer-col-title" for="phone">Get the app</label>
-          <div class="app-row">
-            <span class="cc">+91</span>
-            <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel-national" required />
-            <button class="btn btn-gold" type="submit">Send link</button>
-          </div>
-          <p class="form-msg" id="appMsg" role="status"></p>
-        </form>
       </div>
       <div class="footer-col">
         <h3 class="footer-col-title">Explore Vendors</h3>
@@ -274,7 +266,7 @@
   <script src="venue-data.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/wd-supabase.js?v=2" data-next="venue.js?v=2"></script>
+  <script src="../js/wd-supabase.js?v=3" data-next="venue.js?v=3"></script>
   <script src="../js/wd-login.js"></script>
   <script src="../js/wd-offline.js"></script>
 </body>

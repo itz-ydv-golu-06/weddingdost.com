@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>Vendor Profile — WeddingDost</title>
   <meta name="description" content="See photos, prices, services and reviews for a wedding vendor on WeddingDost." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../font.css" />
-  <link rel="stylesheet" href="../../styles.css?v=9" />
-  <link rel="stylesheet" href="profile.css?v=4" />
+  <link rel="stylesheet" href="../../styles.css?v=10" />
+  <link rel="stylesheet" href="profile.css?v=5" />
   <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
 </head>
 <body>
@@ -52,7 +54,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         </a>
         <button class="login-link" id="loginBtn">Login</button>
-        <a class="biz-btn" href="../../login/?mode=vendor-signup">List Your Business</a>
       </div>
     </div>
   </header>
@@ -122,6 +123,8 @@
             <dl>
               <div><dt>Category</dt><dd id="gCat"></dd></div>
               <div><dt>City</dt><dd id="gCity"></dd></div>
+              <div id="gCapacityRow" hidden><dt>Guest capacity</dt><dd id="gCapacity"></dd></div>
+              <div id="gRoomsRow" hidden><dt>Rooms</dt><dd id="gRooms"></dd></div>
               <div><dt>Rating</dt><dd id="gRating"></dd></div>
               <div><dt>Reviews</dt><dd id="gReviews"></dd></div>
             </dl>
@@ -137,6 +140,10 @@
             <p id="aboutText"></p>
             <h2 id="serviceHead">Services offered</h2>
             <ul class="vpf-chips" id="serviceList"></ul>
+            <div id="facilityBlock" hidden>
+              <h2>Facilities</h2>
+              <ul class="vpf-chips" id="facilityList"></ul>
+            </div>
           </div>
           <div class="vpf-col">
             <h2>Pricing &amp; packages</h2>
@@ -269,7 +276,7 @@
   <script src="../vendor-data.js?v=4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-config.js"></script>
-  <script src="../../js/wd-supabase.js?v=2" data-next="profile.js?v=4"></script>
+  <script src="../../js/wd-supabase.js?v=3" data-next="profile.js?v=5"></script>
   <script src="../../js/wd-login.js"></script>
 
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">

@@ -142,7 +142,8 @@
       { ok: !!(vendor.cover_url || g.length), label: 'Cover photo or portfolio photo' },
       { ok: !!vendor.logo_url, label: 'Logo' },
       { ok: s.length > 0, label: 'At least one service' },
-      { ok: p.length > 0, label: 'At least one package' }
+      { ok: p.length > 0, label: 'At least one package' },
+      { ok: Array.isArray(vendor.facilities) && vendor.facilities.length > 0, label: 'At least one facility' }
     ];
     var done = checks.filter(function (c) { return c.ok; }).length;
     var pct = Math.round(done / checks.length * 100);
@@ -242,8 +243,11 @@
     $('bPhone').value = vendor.phone || '';
     $('bEmail').value = vendor.email || '';
     $('bYear').value = vendor.established_year || '';
+    $('bCapacity').value = Number(vendor.capacity) > 0 ? vendor.capacity : '';
+    $('bRooms').value = Number(vendor.rooms) > 0 ? vendor.rooms : '';
     $('bAbout').value = vendor.about || '';
     renderBusinessMedia();
+    renderFacilities();
   }
   function renderBusinessMedia() {
     var cover = $('bpCover');
@@ -275,6 +279,8 @@
     var phone = cleanPhone($('bPhone').value);
     var email = $('bEmail').value.trim();
     var year = $('bYear').value;
+    var capacity = $('bCapacity').value;
+    var rooms = $('bRooms').value;
     var about = $('bAbout').value.trim();
     if (name.length < 2) return say(msg, 'Enter your business name.', true);
     if (!category) return say(msg, 'Select a category.', true);
@@ -284,12 +290,16 @@
     if (phone && !/^[6-9]\d{9}$/.test(phone)) return say(msg, 'Enter a valid 10 digit phone number.', true);
     if (email && !isEmail(email)) return say(msg, 'Enter a valid email address.', true);
     if (year && (Number(year) < 1900 || Number(year) > 2100)) return say(msg, 'Enter a valid year between 1900 and 2100.', true);
+    if (capacity !== '' && Number(capacity) < 0) return say(msg, 'Enter a valid guest capacity.', true);
+    if (rooms !== '' && Number(rooms) < 0) return say(msg, 'Enter a valid room count.', true);
     var btn = $('bizSave');
     btn.disabled = true;
     say(msg, 'Saving\u2026');
     var ok = await updateVendor({
       name: name, category: category, city: city, loc: loc, price: Math.round(price), unit: unit,
-      phone: phone, email: email, established_year: year ? Number(year) : null, about: about
+      phone: phone, email: email, established_year: year ? Number(year) : null, about: about,
+      capacity: capacity === '' ? null : Math.round(Number(capacity)),
+      rooms: rooms === '' ? null : Math.round(Number(rooms))
     }, msg, 'Business profile saved.');
     btn.disabled = false;
     if (ok) { renderTop(); fillBusinessForm(); }
@@ -630,7 +640,8 @@
     if (res.error) return say(msg, 'Could not add the booking. Make sure you ran supabase/upgrade-4.sql.', true);
     say(msg, 'Booking added.');
     $('bkForm').reset();
-    loadBookings();
+    await loadBookings();
+    await refreshBusyForDate(date);
   });
 
   $('bkList').addEventListener('change', async function (e) {
@@ -640,16 +651,21 @@
     var res = await sb.from('bookings').update({ status: sel.value }).eq('id', id);
     if (res.error) return alert('Could not update the booking. Try again.');
     say($('bkMsg'), 'Booking updated.');
+    var row = bkCache.filter(function (x) { return x.id === id; })[0];
+    if (row) { row.status = sel.value; await refreshBusyForDate(row.event_date); }
   });
 
   $('bkList').addEventListener('click', async function (e) {
     var btn = e.target.closest ? e.target.closest('[data-bk-delete]') : null;
     if (!btn) return;
     if (!confirm('Delete this booking?')) return;
-    var res = await sb.from('bookings').delete().eq('id', btn.getAttribute('data-bk-delete'));
+    var delId = btn.getAttribute('data-bk-delete');
+    var gone = bkCache.filter(function (x) { return x.id === delId; })[0];
+    var res = await sb.from('bookings').delete().eq('id', delId);
     if (res.error) return alert('Could not delete the booking. Try again.');
     say($('bkMsg'), 'Booking deleted.');
-    loadBookings();
+    await loadBookings();
+    if (gone) await refreshBusyForDate(gone.event_date);
   });
 
   /* ---------- Reviews ---------- */
@@ -912,6 +928,307 @@
     loadBilling();
   });
 
+
+  /* ---------- Facilities ---------- */
+
+  function renderFacilities() {
+    var box = $('facList');
+    if (!box) return;
+    var arr = Array.isArray(vendor.facilities) ? vendor.facilities : [];
+    if (!arr.length) {
+      box.innerHTML = '<p class="vd-muted">No facilities added yet.</p>';
+      return;
+    }
+    box.innerHTML = arr.map(function (f, i) {
+      return '<span class="vd-chip">' + escapeHtml(f) +
+        '<button type="button" data-fac-remove="' + i + '" aria-label="Remove ' + escapeHtml(f) + '">&times;</button></span>';
+    }).join('');
+  }
+
+  if ($('facForm')) {
+    $('facForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = $('facMsg');
+      var input = $('facInput');
+      var val = input.value.trim();
+      if (val.length < 2) return say(msg, 'Type a facility name first.', true);
+      var arr = (Array.isArray(vendor.facilities) ? vendor.facilities : []).slice();
+      if (arr.some(function (x) { return x.toLowerCase() === val.toLowerCase(); })) return say(msg, 'That facility is already in your list.', true);
+      arr.push(val);
+      say(msg, 'Saving...');
+      if (await updateVendor({ facilities: arr }, msg, 'Facility added.')) {
+        input.value = '';
+        renderFacilities();
+      }
+    });
+    $('facList').addEventListener('click', async function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-fac-remove]') : null;
+      if (!btn) return;
+      var arr = (Array.isArray(vendor.facilities) ? vendor.facilities : []).slice();
+      arr.splice(Number(btn.getAttribute('data-fac-remove')), 1);
+      if (await updateVendor({ facilities: arr }, $('facMsg'), 'Facility removed.')) renderFacilities();
+    });
+  }
+
+  /* ---------- Booking calendar ---------- */
+
+  var busyCache = {};
+  var calMonth = new Date();
+  calMonth.setDate(1);
+
+  function renderCalendar() {
+    var grid = $('calGrid');
+    if (!grid) return;
+    var y = calMonth.getFullYear();
+    var m = calMonth.getMonth();
+    $('calTitle').textContent = calMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    var first = new Date(y, m, 1);
+    var startPad = (first.getDay() + 6) % 7;
+    var total = new Date(y, m + 1, 0).getDate();
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var html = days.map(function (d) { return '<span class="vd-cal-day">' + d + '</span>'; }).join('');
+    for (var p = 0; p < startPad; p++) html += '<span class="vd-cal-cell is-empty"></span>';
+    for (var day = 1; day <= total; day++) {
+      var d = new Date(y, m, day);
+      var key = dateKey(d);
+      var src = busyCache[key];
+      var past = d < today;
+      var cls = 'vd-cal-cell' + (src ? ' is-busy' : '') + (past ? ' is-past' : '');
+      html += '<button type="button" class="' + cls + '" data-cal-date="' + key + '"' + (past ? ' disabled' : '') + ' aria-label="' +
+        escapeHtml(day + ' ' + (src === 'booking' ? 'booked' : src === 'manual' ? 'blocked' : 'free')) + '">' + day +
+        (src ? '<small>' + (src === 'booking' ? 'Booked' : 'Blocked') + '</small>' : '') + '</button>';
+    }
+    grid.innerHTML = html;
+  }
+
+  async function loadCalendar() {
+    var res = await sb.from('vendor_busy_dates').select('busy_date,source').eq('vendor_slug', vendor.slug);
+    if (res.error) {
+      $('calMsg').textContent = PAY_MSG;
+      busyCache = {};
+      renderCalendar();
+      return;
+    }
+    busyCache = {};
+    (res.data || []).forEach(function (r) { busyCache[r.busy_date] = r.source || 'manual'; });
+    renderCalendar();
+  }
+
+  if ($('calGrid')) {
+    $('calPrev').addEventListener('click', function () {
+      calMonth.setMonth(calMonth.getMonth() - 1);
+      renderCalendar();
+    });
+    $('calNext').addEventListener('click', function () {
+      calMonth.setMonth(calMonth.getMonth() + 1);
+      renderCalendar();
+    });
+    $('calGrid').addEventListener('click', async function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-cal-date]') : null;
+      if (!btn || btn.disabled) return;
+      var date = btn.getAttribute('data-cal-date');
+      var msg = $('calMsg');
+      var src = busyCache[date];
+      if (src === 'booking') return say(msg, 'This date has a booking. Change or delete the booking on the Bookings page to free it.', true);
+      if (src === 'manual') {
+        var del = await sb.from('vendor_busy_dates').delete().eq('vendor_slug', vendor.slug).eq('busy_date', date);
+        if (del.error) return say(msg, 'Could not free this date. Run supabase/upgrade-7.sql first.', true);
+        delete busyCache[date];
+        say(msg, 'Date freed: ' + date + '.');
+      } else {
+        var ins = await sb.from('vendor_busy_dates').insert({ vendor_slug: vendor.slug, busy_date: date, source: 'manual' });
+        if (ins.error) return say(msg, 'Could not block this date. Run supabase/upgrade-7.sql first.', true);
+        busyCache[date] = 'manual';
+        say(msg, 'Date blocked: ' + date + '. Couples will not see your business for this date.');
+      }
+      renderCalendar();
+    });
+  }
+
+  async function refreshBusyForDate(date) {
+    if (!date) return;
+    var res = await sb.from('bookings').select('id').eq('vendor_slug', vendor.slug).eq('event_date', date).neq('status', 'cancelled').limit(1);
+    var hasBooking = !res.error && res.data && res.data.length;
+    if (hasBooking) {
+      await sb.from('vendor_busy_dates').upsert({ vendor_slug: vendor.slug, busy_date: date, source: 'booking' }, { onConflict: 'vendor_slug,busy_date' });
+      busyCache[date] = 'booking';
+    } else if (busyCache[date] !== 'manual') {
+      await sb.from('vendor_busy_dates').delete().eq('vendor_slug', vendor.slug).eq('busy_date', date);
+      delete busyCache[date];
+    }
+    renderCalendar();
+  }
+
+  /* ---------- Messages (live) ---------- */
+
+  var msgConvs = [];
+  var msgActive = null;
+  var msgLast = {};
+  var msgRead = {};
+  var msgChannel = null;
+
+  function msgReadKey() { return 'wd_vendor_msg_read_' + (vendor ? vendor.slug : ''); }
+  function loadMsgRead() {
+    try { msgRead = JSON.parse(localStorage.getItem(msgReadKey()) || '{}') || {}; } catch (e) { msgRead = {}; }
+  }
+  function saveMsgRead() {
+    try { localStorage.setItem(msgReadKey(), JSON.stringify(msgRead)); } catch (e) { /* ignore */ }
+  }
+
+  function unreadCount() {
+    var n = 0;
+    msgConvs.forEach(function (c) {
+      var last = msgLast[c.id];
+      if (!last || last.sender !== 'guest') return;
+      var seen = msgRead[c.id] || '';
+      if (!seen || last.created_at > seen) n++;
+    });
+    return n;
+  }
+  function renderMsgBadge() {
+    var b = $('msgBadge');
+    if (!b) return;
+    var n = unreadCount();
+    b.hidden = !n;
+    b.textContent = n;
+  }
+
+  function renderConvs() {
+    var box = $('msgConvList');
+    if (!box) return;
+    if (!msgConvs.length) {
+      box.innerHTML = '<p class="vd-muted">No messages yet. Couples message you from your public profile page.</p>';
+      renderMsgBadge();
+      return;
+    }
+    box.innerHTML = msgConvs.map(function (c) {
+      var last = msgLast[c.id];
+      var unread = last && last.sender === 'guest' && (!msgRead[c.id] || last.created_at > msgRead[c.id]);
+      return '<button type="button" class="vd-conv' + (msgActive && msgActive.id === c.id ? ' is-active' : '') + '" data-conv="' + escapeHtml(c.id) + '">' +
+        '<strong>' + escapeHtml(c.name || 'Couple') + (unread ? ' <span class="vd-dot-inline"></span>' : '') + '</strong>' +
+        '<span>' + escapeHtml(last ? String(last.body || '').slice(0, 60) : 'No messages yet') + '</span>' +
+        '<small>' + escapeHtml(fmtDate(c.updated_at || (last && last.created_at))) + '</small>' +
+      '</button>';
+    }).join('');
+    renderMsgBadge();
+  }
+
+  function renderThread(rows) {
+    var box = $('msgThread');
+    if (!box) return;
+    if (!rows.length) {
+      box.innerHTML = '<p class="vd-muted">No messages yet. Write the first reply below.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(function (m) {
+      var out = m.sender === 'business';
+      return '<div class="vd-bub-row ' + (out ? 'out' : 'in') + '">' +
+        '<div class="vd-bub">' + escapeHtml(m.body) + '</div>' +
+        '<small>' + escapeHtml(fmtDate(m.created_at)) + '</small></div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function loadThread() {
+    if (!msgActive || !msgActive.id) return;
+    var res = await sb.from('messages').select('id,sender,body,created_at').eq('conversation_id', msgActive.id).order('created_at');
+    if (res.error) {
+      $('msgThread').innerHTML = '<p class="vd-muted">Could not load messages. Run supabase/upgrade-7.sql first.</p>';
+      return;
+    }
+    renderThread(res.data || []);
+    msgRead[msgActive.id] = new Date().toISOString();
+    saveMsgRead();
+    renderMsgBadge();
+    renderConvs();
+  }
+
+  function subscribeActive() {
+    if (msgChannel) { try { sb.removeChannel(msgChannel); } catch (e) { /* ignore */ } msgChannel = null; }
+    if (!msgActive || !msgActive.id || !sb.channel) return;
+    try {
+      msgChannel = sb.channel('vd-msgs-' + vendor.slug)
+        .on('postgres_changes', {
+          event: 'INSERT', schema: 'public', table: 'messages',
+          filter: 'conversation_id=eq.' + msgActive.id
+        }, function () { loadThread(); loadMessages(); })
+        .subscribe();
+    } catch (e) { /* polling still works */ }
+  }
+
+  function openConv(id) {
+    var row = msgConvs.filter(function (c) { return c.id === id; })[0];
+    if (!row) return;
+    msgActive = row;
+    $('msgThreadHead').textContent = row.name || 'Couple';
+    $('msgReplyForm').hidden = false;
+    say($('msgReplyStatus'), '');
+    renderConvs();
+    loadThread();
+    subscribeActive();
+  }
+
+  async function loadMessages() {
+    if (!vendor || !$('msgConvList')) return;
+    var res = await sb.from('conversations').select('id,user_id,vendor_name,updated_at').eq('vendor_slug', vendor.slug).order('updated_at', { ascending: false });
+    if (res.error) {
+      $('msgConvList').innerHTML = '<p class="vd-muted">' + PAY_MSG + '</p>';
+      return;
+    }
+    msgConvs = res.data || [];
+    var names = {};
+    var uids = msgConvs.map(function (c) { return c.user_id; });
+    if (uids.length) {
+      var pr = await sb.from('profiles').select('id,full_name').in('id', uids);
+      if (!pr.error && pr.data) pr.data.forEach(function (x) { if (x.full_name) names[x.id] = x.full_name; });
+    }
+    msgConvs.forEach(function (c) { c.name = names[c.user_id] || 'Couple'; });
+    msgLast = {};
+    var ids = msgConvs.map(function (c) { return c.id; });
+    if (ids.length) {
+      var mr = await sb.from('messages').select('conversation_id,sender,body,created_at').in('conversation_id', ids).order('created_at', { ascending: false });
+      if (!mr.error && mr.data) mr.data.forEach(function (m) { if (!msgLast[m.conversation_id]) msgLast[m.conversation_id] = m; });
+    }
+    if (msgActive) {
+      var nowRow = msgConvs.filter(function (c) { return c.id === msgActive.id; })[0];
+      if (nowRow) msgActive = nowRow;
+    }
+    renderConvs();
+    if (msgActive) loadThread();
+  }
+
+  if ($('msgConvList')) {
+    $('msgConvList').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-conv]') : null;
+      if (!btn) return;
+      openConv(btn.getAttribute('data-conv'));
+    });
+    $('msgReplyForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!msgActive) return;
+      var input = $('msgReplyInput');
+      var text = input.value.trim();
+      var st = $('msgReplyStatus');
+      if (!text) return say(st, 'Write a message first.', true);
+      var btn = $('msgReplyForm').querySelector('button[type="submit"]');
+      btn.disabled = true;
+      say(st, 'Sending...');
+      var ins = await sb.from('messages').insert({ conversation_id: msgActive.id, sender: 'business', body: text });
+      btn.disabled = false;
+      if (ins.error) return say(st, 'Could not send. Run supabase/upgrade-7.sql first.', true);
+      input.value = '';
+      say(st, 'Sent.');
+      await sb.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', msgActive.id);
+      loadThread();
+      loadMessages();
+    });
+    setInterval(function () {
+      if (document.hidden || !vendor || !$('vd-panel-messages') || $('vd-panel-messages').hidden) return;
+      loadMessages();
+    }, 4000);
+  }
+
   /* ---------- Navigation ---------- */
 
   function showPanel(name) {
@@ -957,7 +1274,8 @@
     renderServices();
     renderPackages();
     renderGallery();
-    await Promise.all([loadOverview(), loadEnquiries(), loadBookings(), loadReviews(), loadAnalytics(), loadBilling()]);
+    loadMsgRead();
+    await Promise.all([loadOverview(), loadEnquiries(), loadBookings(), loadReviews(), loadAnalytics(), loadBilling(), loadCalendar(), loadMessages()]);
     var hash = (location.hash || '').replace('#', '');
     if (hash && $('vd-panel-' + hash)) showPanel(hash);
   }

@@ -9,6 +9,7 @@
 
   /* A full URL or "storage:path" comes from Supabase Storage; a plain file name stays in assets/img. */
   window.WD_SB = sb;
+  window.WD_BUSY = window.WD_BUSY || {};
 
   window.WD_IMG = function (base, value) {
     value = String(value || '');
@@ -64,8 +65,8 @@
       unit: unit || 'per plate',
       plate: /plate/i.test(unit) || !unit ? (Number(v.price) || 0) : 0,
       rental: 0,
-      capacity: 0,
-      capacityText: 'Ask the venue for guest capacity',
+      capacity: Number(v.capacity) || 0,
+      capacityText: Number(v.capacity) ? String(v.capacity) + ' guests' : 'Ask the venue for guest capacity',
       rating: Number(v.rating) || 0,
       reviews: Number(v.reviews) || 0,
       featured: 0,
@@ -74,11 +75,12 @@
       img: gallery[0],
       cover_url: v.cover_url || '',
       about: v.about || (v.name + ' is a wedding venue' + (v.loc ? ' in ' + v.loc : '') + (v.city ? ', ' + v.city : '') + '.'),
-      venueFacilities: services.length ? services : ['Wedding functions', 'Custom setup'],
+      venueFacilities: (Array.isArray(v.facilities) && v.facilities.length) ? v.facilities : (services.length ? services : ['Wedding functions', 'Custom setup']),
+      facilities: Array.isArray(v.facilities) ? v.facilities : [],
       cateringPolicies: ['Ask the venue about catering options.'],
       accommodationText: 'Ask the venue about rooms for guests.',
       features: [], catering: [], accommodation: [], facilities: [],
-      indoor: 0, outdoor: 0, rooms: 0,
+      indoor: 0, outdoor: 0, rooms: Number(v.rooms) || 0,
       capacityRows: [],
       packages: Array.isArray(v.packages) ? v.packages.map(function (p) {
         return { name: p.name || 'Package', price: Number(p.price) || 0, guests: '', desc: p.note || '' };
@@ -88,9 +90,22 @@
     };
   }
 
+  window.WD_IS_BUSY = function (slug, date) {
+    if (!slug || !date) return false;
+    var m = window.WD_BUSY && window.WD_BUSY[slug];
+    return !!(m && m[date]);
+  };
+
   async function loadData() {
     if (!sb) return;
     var jobs = [];
+    jobs.push(sb.from('vendor_busy_dates').select('vendor_slug,busy_date').then(function (r) {
+      if (!r.error && r.data) {
+        var map = {};
+        r.data.forEach(function (row) { (map[row.vendor_slug] = map[row.vendor_slug] || {})[row.busy_date] = true; });
+        window.WD_BUSY = map;
+      }
+    }));
     if (window.WD_VENDORS) jobs.push(sb.from('vendors').select('*').eq('is_active', true).order('sort').then(function (r) {
       if (!r.error && r.data.length) window.WD_VENDORS = r.data;
     }));

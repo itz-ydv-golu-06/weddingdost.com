@@ -75,6 +75,7 @@
   minDay.setHours(0, 0, 0, 0);
   minDay.setDate(minDay.getDate() + 5);
   if (dateInput) {
+    try { var qd = new URLSearchParams(location.search).get('date'); if (qd) dateInput.value = qd; } catch (e) {}
     dateInput.min = isoLocal(minDay);
     dateInput.addEventListener('input', function () { dateInput.setCustomValidity(''); });
   }
@@ -167,6 +168,7 @@
   }
 
   function readFilters() {
+    state.date = dateInput ? dateInput.value : '';
     state.city = citySelect.value;
     state.locality = localitySelect.value;
     state.query = queryInput.value.trim();
@@ -210,6 +212,7 @@
   }
 
   function matches(v) {
+    if (state.date && window.WD_IS_BUSY && window.WD_IS_BUSY(v.slug, state.date)) return false;
     if (state.city && v.city !== state.city) return false;
     if (state.locality && v.locality !== state.locality) return false;
     if (state.collection) {
@@ -472,35 +475,7 @@
     queryInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  /* ---------- App link form ---------- */
-
-  var appForm = $('appForm');
-  var appMsg = $('appMsg');
-  var appBtn = appForm.querySelector('button[type="submit"]');
-  appForm.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var phone = $('phone').value.replace(/\D/g, '');
-    appMsg.classList.remove('error');
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      appMsg.textContent = 'Enter a 10 digit mobile number.';
-      appMsg.classList.add('error');
-      return;
-    }
-    appBtn.disabled = true;
-    appMsg.textContent = 'Sending\u2026';
-    try {
-      var data = await api('/api/app-link', { method: 'POST', body: { phone: phone } });
-      appMsg.textContent = data.dev
-        ? 'Dev mode: SMS is not set up. The link request for ' + maskPhone(phone) + ' is saved.'
-        : 'Sent. Check your messages at ' + maskPhone(phone) + '.';
-      appForm.reset();
-    } catch (err) {
-      appMsg.textContent = err.message;
-      appMsg.classList.add('error');
-    } finally {
-      appBtn.disabled = false;
-    }
-  });
+  /* App link form removed. */
 
   function fillCities() {
     var HIDDEN = { 'Mumbai': 1, 'Delhi NCR': 1, 'Bengaluru': 1 };

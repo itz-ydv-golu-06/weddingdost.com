@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>Vendor Dashboard — WeddingDost</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../font.css" />
-  <link rel="stylesheet" href="../../styles.css?v=9" />
-  <link rel="stylesheet" href="dashboard.css?v=2" />
+  <link rel="stylesheet" href="../../styles.css?v=10" />
+  <link rel="stylesheet" href="dashboard.css?v=3" />
   <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
 </head>
 <body>
@@ -39,7 +41,6 @@
       </nav>
       <div class="nav-actions">
         <button class="login-link" id="loginBtn">Login</button>
-        <a class="biz-btn" href="../../login/?mode=vendor-signup">List Your Business</a>
       </div>
     </div>
   </header>
@@ -60,7 +61,9 @@
           <button type="button" class="vd-side-link" data-panel="services">Services &amp; Pricing</button>
           <button type="button" class="vd-side-link" data-panel="gallery">Portfolio &amp; Gallery</button>
           <button type="button" class="vd-side-link" data-panel="enquiries">Enquiries <span class="vd-badge" id="enqBadge" hidden></span></button>
+          <button type="button" class="vd-side-link" data-panel="messages">Messages <span class="vd-badge" id="msgBadge" hidden></span></button>
           <button type="button" class="vd-side-link" data-panel="bookings">Bookings</button>
+          <button type="button" class="vd-side-link" data-panel="availability">Booking Calendar</button>
           <button type="button" class="vd-side-link" data-panel="reviews">Reviews &amp; Ratings</button>
           <button type="button" class="vd-side-link" data-panel="analytics">Analytics</button>
           <button type="button" class="vd-side-link" data-panel="billing">Subscription &amp; Payments</button>
@@ -185,6 +188,14 @@
                 <label for="bYear">YEAR STARTED</label>
                 <input id="bYear" type="number" min="1900" max="2100" />
               </div>
+              <div class="vf-field">
+                <label for="bCapacity">GUEST CAPACITY</label>
+                <input id="bCapacity" type="number" min="0" max="1000000" placeholder="For example 500" />
+              </div>
+              <div class="vf-field">
+                <label for="bRooms">TOTAL ROOMS</label>
+                <input id="bRooms" type="number" min="0" max="100000" placeholder="For example 40" />
+              </div>
               <div class="vf-field vf-span2">
                 <label for="bAbout">ABOUT THE BUSINESS</label>
                 <textarea id="bAbout" rows="4" maxlength="1200" placeholder="Tell couples about your work, team and experience."></textarea>
@@ -194,6 +205,18 @@
                 <button class="btn btn-maroon" type="submit" id="bizSave">Save changes</button>
               </div>
             </form>
+          </article>
+
+          <article class="vd-card">
+            <h3>Facilities &amp; other options</h3>
+            <p class="vd-sub">Add everything your property or business offers: parking, AC hall, pool, catering, lawn, rooms and more. These show on your public profile.</p>
+            <div class="vd-chips" id="facList"></div>
+            <form id="facForm" class="vd-inline" novalidate>
+              <label class="sr-only" for="facInput">Add a facility</label>
+              <input id="facInput" type="text" maxlength="80" placeholder="For example Parking, AC hall, Swimming pool" />
+              <button class="btn btn-maroon" type="submit">Add facility</button>
+            </form>
+            <p class="vd-msg" id="facMsg" role="status"></p>
           </article>
         </section>
 
@@ -262,6 +285,25 @@
           </article>
         </section>
 
+        <!-- MESSAGES -->
+        <section class="vd-panel" id="vd-panel-messages" hidden>
+          <h2>Messages</h2>
+          <p class="vd-sub">Chat with couples. New messages show up here without a page reload.</p>
+          <div class="vd-msg-wrap">
+            <aside class="vd-conv-list" id="msgConvList"><p class="vd-muted">Loading&hellip;</p></aside>
+            <div class="vd-msg-thread">
+              <div class="vd-msg-head" id="msgThreadHead"></div>
+              <div class="vd-thread" id="msgThread"><p class="vd-muted">Pick a conversation to read and reply.</p></div>
+              <form id="msgReplyForm" class="vd-inline" hidden novalidate>
+                <label class="sr-only" for="msgReplyInput">Write a reply</label>
+                <input id="msgReplyInput" type="text" maxlength="2000" placeholder="Write a reply and press Send" />
+                <button class="btn btn-maroon" type="submit">Send</button>
+              </form>
+              <p class="vd-msg" id="msgReplyStatus" role="status"></p>
+            </div>
+          </div>
+        </section>
+
         <!-- BOOKINGS -->
         <section class="vd-panel" id="vd-panel-bookings" hidden>
           <h2>Bookings</h2>
@@ -316,6 +358,22 @@
           <article class="vd-card">
             <h3>All bookings</h3>
             <div class="vd-table-wrap" id="bkList"><p class="vd-muted">Loading&hellip;</p></div>
+          </article>
+        </section>
+
+        <!-- BOOKING CALENDAR -->
+        <section class="vd-panel" id="vd-panel-availability" hidden>
+          <h2>Booking Calendar</h2>
+          <p class="vd-sub">Mark the dates you are booked or unavailable. Couples do not see your business when they search for a booked date. A booking on the Bookings page blocks its date automatically.</p>
+          <article class="vd-card">
+            <div class="vd-cal-head">
+              <button type="button" class="btn vd-btn-soft" id="calPrev" aria-label="Previous month">Prev</button>
+              <h3 id="calTitle"></h3>
+              <button type="button" class="btn vd-btn-soft" id="calNext" aria-label="Next month">Next</button>
+            </div>
+            <div class="vd-cal" id="calGrid"></div>
+            <p class="vd-sub vd-cal-legend"><span class="vd-dot busy"></span> Booked or blocked &nbsp;&nbsp; <span class="vd-dot"></span> Free. Tap a free date to block it. Tap a blocked date to free it.</p>
+            <p class="vd-msg" id="calMsg" role="status"></p>
           </article>
         </section>
 
@@ -432,9 +490,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-config.js"></script>
-  <script src="../../js/wd-supabase.js?v=2"></script>
+  <script src="../../js/wd-supabase.js?v=3"></script>
   <script src="../../js/wd-login.js"></script>
-  <script src="dashboard.js?v=1"></script>
+  <script src="dashboard.js?v=3"></script>
   <script src="../../js/wd-offline.js"></script>
 </body>
 </html>

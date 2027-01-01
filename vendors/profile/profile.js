@@ -161,6 +161,22 @@
       return '<li>' + escapeHtml(s) + '</li>';
     }).join('');
 
+    var facilities = Array.isArray(v.facilities) ? v.facilities.filter(Boolean) : [];
+    if ($('facilityBlock')) $('facilityBlock').hidden = !facilities.length;
+    if ($('facilityList')) $('facilityList').innerHTML = facilities.map(function (f) {
+      return '<li>' + escapeHtml(f) + '</li>';
+    }).join('');
+    if ($('gCapacityRow')) {
+      var cap = Number(v.capacity) || 0;
+      $('gCapacityRow').hidden = !(cap > 0);
+      $('gCapacity').textContent = cap > 0 ? cap + ' guests' : '';
+    }
+    if ($('gRoomsRow')) {
+      var rms = Number(v.rooms) || 0;
+      $('gRoomsRow').hidden = !(rms > 0);
+      $('gRooms').textContent = rms > 0 ? String(rms) : '';
+    }
+
     var units = v.unit || 'onwards';
     var realPacks = Array.isArray(v.packages) ? v.packages : [];
     if (realPacks.length) {
@@ -301,7 +317,17 @@
   function initTracking(v) {
     var sb = window.WD_SB;
     if (!sb) return;
-    sb.from('vendor_views').insert({ vendor_slug: v.slug }).then(function () {}, function () {});
+    var key = 'wd_view_' + v.slug;
+    var last = 0;
+    try { last = Number(localStorage.getItem(key) || 0); } catch (e) { last = 0; }
+    if (Date.now() - last > 3600000) {
+      try { localStorage.setItem(key, String(Date.now())); } catch (e) { /* ignore */ }
+      (sb.rpc('track_vendor_view', { p_slug: v.slug }) || Promise.resolve()).then(function (res) {
+        if (res && res.error) sb.from('vendor_views').insert({ vendor_slug: v.slug }).then(function () {}, function () {});
+      }, function () {
+        sb.from('vendor_views').insert({ vendor_slug: v.slug }).then(function () {}, function () {});
+      });
+    }
     sb.auth.getSession().then(function (res) {
       var session = res && res.data && res.data.session;
       if (!session) return;
@@ -324,7 +350,18 @@
   var minDayDate = new Date();
   minDayDate.setHours(0, 0, 0, 0);
   minDayDate.setDate(minDayDate.getDate() + 5);
-  if ($('qDate')) $('qDate').min = isoLocal(minDayDate);
+  if ($('qDate')) {
+    $('qDate').min = isoLocal(minDayDate);
+    $('qDate').addEventListener('change', function () {
+      if (vendor && this.value && window.WD_IS_BUSY && window.WD_IS_BUSY(vendor.slug, this.value)) {
+        quoteMsg.textContent = 'This date is already booked. Pick another date.';
+        quoteMsg.classList.add('error');
+      } else if (quoteMsg && quoteMsg.textContent.indexOf('already booked') !== -1) {
+        quoteMsg.textContent = '';
+        quoteMsg.classList.remove('error');
+      }
+    });
+  }
 
   function quoteError(text) {
     quoteMsg.textContent = text;
@@ -348,6 +385,7 @@
       minDay.setHours(0, 0, 0, 0);
       minDay.setDate(minDay.getDate() + 5);
       if (new Date(date + 'T00:00:00') < minDay) return quoteError('Pick a date at least 5 days from today.');
+      if (window.WD_IS_BUSY && window.WD_IS_BUSY(vendor.slug, date)) return quoteError('Sorry, this date is already booked. Pick another date.');
       var sb = window.WD_SB;
       if (!sb) return quoteError('Enquiries are not set up yet. Try again later.');
       var btn = quoteForm.querySelector('button[type="submit"]');

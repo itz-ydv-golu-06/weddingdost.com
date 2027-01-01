@@ -181,6 +181,8 @@
     var params = new URLSearchParams();
     if (category) params.set('category', category);
     if (city) params.set('city', city);
+    var chosenDate = document.getElementById('heroDate');
+    if (chosenDate && chosenDate.value) params.set('date', chosenDate.value);
     var query = params.toString();
     location.href = 'vendors/all/' + (query ? '?' + query : '');
   });
@@ -255,36 +257,6 @@
       globalInput.value = b.getAttribute('data-q');
       runGlobalSearch(globalInput.value);
     });
-  });
-
-  /* ---------- App link form ---------- */
-
-  var appForm = document.getElementById('appForm');
-  var appMsg = document.getElementById('appMsg');
-  var appBtn = appForm.querySelector('button[type="submit"]');
-
-  appForm.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var phone = document.getElementById('phone').value.replace(/\D/g, '');
-    appMsg.classList.remove('error');
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      appMsg.textContent = 'Enter a 10 digit mobile number.';
-      appMsg.classList.add('error');
-      return;
-    }
-    appBtn.disabled = true;
-    appMsg.textContent = 'Sending\u2026';
-    try {
-      var data = await api('/api/app-link', { method: 'POST', body: { phone: phone } });
-      if (data.dev) appMsg.textContent = 'Dev mode: SMS is not set up. The link request for ' + maskPhone(phone) + ' is saved.';
-      else appMsg.textContent = 'Sent. Check your messages at ' + maskPhone(phone) + '.';
-      appForm.reset();
-    } catch (err) {
-      appMsg.textContent = err.message;
-      appMsg.classList.add('error');
-    } finally {
-      appBtn.disabled = false;
-    }
   });
 
   /* ---------- Review form ---------- */
