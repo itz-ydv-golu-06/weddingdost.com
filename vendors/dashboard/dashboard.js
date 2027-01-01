@@ -973,33 +973,149 @@
   /* ---------- Booking calendar ---------- */
 
   var busyCache = {};
-  var calMonth = new Date();
-  calMonth.setDate(1);
+  var calDate = new Date();
+  calDate.setHours(0, 0, 0, 0);
+  var calView = 'month';
+  var calQuery = '';
+
+  function calIso(d) { return dateKey(d); }
+  function calAddDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function calStartOfWeek(d) {
+    var x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  }
+  function calFmtShort(d) { return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); }
+
+  function calStatusClass(st) {
+    st = String(st || '').toLowerCase();
+    if (st === 'confirmed' || st === 'pending' || st === 'tentative' || st === 'completed' || st === 'cancelled') return st;
+    return 'pending';
+  }
+  function calIcon(st) {
+    if (st === 'blocked') return '\u2298 ';
+    if (st === 'cancelled') return '\u00d7 ';
+    if (st === 'pending' || st === 'tentative') return '\u25d4 ';
+    return '\u2713 ';
+  }
+
+  /* All items for a date: bookings and manual blocks. */
+  function calItemsFor(date, skipQuery) {
+    var out = [];
+    bkCache.forEach(function (b) {
+      if (b.event_date !== date) return;
+      if (!skipQuery && calQuery) {
+        var hay = ((b.customer_name || '') + ' ' + (b.event_type || '') + ' ' + (b.phone || '') + ' ' + (b.notes || '')).toLowerCase();
+        if (hay.indexOf(calQuery) === -1) return;
+      }
+      var bits = [];
+      if (b.event_type) bits.push(b.event_type);
+      if (b.guests) bits.push(b.guests + ' guests');
+      if (b.notes) bits.push(b.notes);
+      out.push({
+        cls: calStatusClass(b.status),
+        title: b.customer_name || 'Booking',
+        sub: bits.join(' \u00b7 ') || 'Booking',
+        icon: calIcon(calStatusClass(b.status)),
+        bookingId: b.id
+      });
+    });
+    if (!calQuery || 'blocked'.indexOf(calQuery) !== -1) {
+      if (busyCache[date] === 'manual' && !bkCache.some(function (b) { return b.event_date === date && b.status !== 'cancelled'; })) {
+        out.push({ cls: 'blocked', title: 'Blocked', sub: 'Unavailable', icon: calIcon('blocked') });
+      }
+    }
+    return out;
+  }
+
+  function calChip(it, compact) {
+    return '<div class="bc-chip ' + it.cls + '" title="' + escapeHtml(it.title + ' - ' + it.sub) + '">' +
+      '<strong>' + escapeHtml(it.icon + it.title) + '</strong>' +
+      (compact ? '' : '<small>' + escapeHtml(it.sub) + '</small>') +
+    '</div>';
+  }
 
   function renderCalendar() {
     var grid = $('calGrid');
     if (!grid) return;
-    var y = calMonth.getFullYear();
-    var m = calMonth.getMonth();
-    $('calTitle').textContent = calMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-    var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    var first = new Date(y, m, 1);
-    var startPad = (first.getDay() + 6) % 7;
-    var total = new Date(y, m + 1, 0).getDate();
     var today = new Date(); today.setHours(0, 0, 0, 0);
-    var html = days.map(function (d) { return '<span class="vd-cal-day">' + d + '</span>'; }).join('');
-    for (var p = 0; p < startPad; p++) html += '<span class="vd-cal-cell is-empty"></span>';
-    for (var day = 1; day <= total; day++) {
-      var d = new Date(y, m, day);
-      var key = dateKey(d);
-      var src = busyCache[key];
-      var past = d < today;
-      var cls = 'vd-cal-cell' + (src ? ' is-busy' : '') + (past ? ' is-past' : '');
-      html += '<button type="button" class="' + cls + '" data-cal-date="' + key + '"' + (past ? ' disabled' : '') + ' aria-label="' +
-        escapeHtml(day + ' ' + (src === 'booking' ? 'booked' : src === 'manual' ? 'blocked' : 'free')) + '">' + day +
-        (src ? '<small>' + (src === 'booking' ? 'Booked' : 'Blocked') + '</small>' : '') + '</button>';
+    var todayKey = calIso(today);
+    var cursorKey = calIso(calDate);
+    var html = '';
+
+    if (calView === 'month') {
+      var y = calDate.getFullYear(), m = calDate.getMonth();
+      var first = new Date(y, m, 1);
+      var startPad = (first.getDay() + 6) % 7;
+      var total = new Date(y, m + 1, 0).getDate();
+      $('calTitle').textContent = calDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      html += '<div class="bc-monthhead">';
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (d) { html += '<span>' + d + '</span>'; });
+      html += '</div><div class="bc-month">';
+      for (var p = 0; p < startPad; p++) html += '<div class="bc-cell is-empty"></div>';
+      for (var day = 1; day <= total; day++) {
+        var d = new Date(y, m, day);
+        var key = calIso(d);
+        var items = calItemsFor(key, false);
+        var hasManual = busyCache[key] === 'manual';
+        var cls = 'bc-cell' + (key === todayKey ? ' is-today' : '') + (d < today ? ' is-past' : '') + (hasManual ? ' is-blocked' : '');
+        html += '<button type="button" class="' + cls + '" data-cal-date="' + key + '"' + (d < today ? ' disabled' : '') + ' aria-label="' + escapeHtml(calFmtShort(d)) + '">' +
+          '<span class="bc-daynum">' + day + '</span>' +
+          '<span class="bc-chipwrap">' + items.slice(0, 2).map(function (it) { return calChip(it, true); }).join('') +
+          (items.length > 2 ? '<small class="bc-more">+' + (items.length - 2) + ' more</small>' : '') + '</span>' +
+        '</button>';
+      }
+      html += '</div>';
+    } else if (calView === 'week') {
+      var ws = calStartOfWeek(calDate);
+      var we = calAddDays(ws, 6);
+      $('calTitle').textContent = calFmtShort(ws) + ' \u2013 ' + calFmtShort(we) + ' ' + we.getFullYear();
+      html += '<div class="bc-week">';
+      for (var i = 0; i < 7; i++) {
+        var wd = calAddDays(ws, i);
+        var wk = calIso(wd);
+        var witems = calItemsFor(wk, false);
+        var wcls = 'bc-wcol' + (wk === todayKey ? ' is-today' : '') + (wd < today ? ' is-past' : '');
+        html += '<div class="' + wcls + '">' +
+          '<button type="button" class="bc-whead" data-cal-date="' + wk + '"' + (wd < today ? ' disabled' : '') + '>' +
+            '<span>' + wd.toLocaleDateString('en-IN', { weekday: 'short' }) + '</span>' +
+            '<strong>' + wd.getDate() + '</strong>' +
+            '<small>' + wd.toLocaleDateString('en-IN', { month: 'short' }) + '</small>' +
+          '</button>' +
+          '<div class="bc-wbody" data-cal-date="' + wk + '">' +
+            (witems.length ? witems.map(function (it) { return calChip(it, false); }).join('') : '<span class="bc-free">Free</span>') +
+          '</div>' +
+        '</div>';
+      }
+      html += '</div>';
+    } else {
+      $('calTitle').textContent = calDate.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      var ditems = calItemsFor(cursorKey, false);
+      html += '<div class="bc-dayview">' +
+        '<div class="bc-wbody bc-daybody" data-cal-date="' + cursorKey + '">' +
+          (ditems.length ? ditems.map(function (it) { return calChip(it, false); }).join('') : '<span class="bc-free">No bookings or blocks on this day. Tap to block it.</span>') +
+        '</div>' +
+        (cursorKey >= todayKey ? '<p class="vd-sub">' + (busyCache[cursorKey] === 'manual' ? 'This date is blocked.' : 'This date is free.') + '</p>' : '') +
+      '</div>';
     }
     grid.innerHTML = html;
+
+    /* Summary */
+    var occupied = 0, blocked = 0, cancelled = 0;
+    var sy, sm;
+    if (calView === 'month') { sy = calDate.getFullYear(); sm = calDate.getMonth(); }
+    else if (calView === 'week') { var w0 = calStartOfWeek(calDate); sy = w0.getFullYear(); sm = w0.getMonth(); }
+    bkCache.forEach(function (b) {
+      var bd = new Date(b.event_date + 'T00:00:00');
+      if (b.status === 'cancelled') { if (b.event_date === cursorKey) cancelled++; return; }
+      if (b.status === 'confirmed' || b.status === 'completed') occupied++;
+      else if (b.status === 'pending') occupied++;
+    });
+    Object.keys(busyCache).forEach(function (k) { if (busyCache[k] === 'manual' && (!bkCache.some(function (b) { return b.event_date === k && b.status !== 'cancelled'; }))) blocked++; });
+    var totalDays = calView === 'month' ? new Date(calDate.getFullYear(), calDate.getMonth() + 1, 0).getDate() : (calView === 'week' ? 7 : 1);
+    var slots = Math.max(0, totalDays - occupied - blocked);
+    $('calSummary').textContent = 'Available slots this period: ' + slots + ' \u00b7 Occupied: ' + occupied + ' \u00b7 Blocked: ' + blocked + (cancelled ? ' \u00b7 Cancelled: ' + cancelled : '');
   }
 
   async function loadCalendar() {
@@ -1015,34 +1131,67 @@
     renderCalendar();
   }
 
+  async function calToggleDate(date) {
+    var msg = $('calMsg');
+    if (!date) return;
+    var hasBooking = bkCache.some(function (b) { return b.event_date === date && b.status !== 'cancelled'; });
+    if (hasBooking) return say(msg, 'This date has a booking. Change or delete the booking on the Bookings page to free it.', true);
+    if (busyCache[date] === 'manual') {
+      var del = await sb.from('vendor_busy_dates').delete().eq('vendor_slug', vendor.slug).eq('busy_date', date);
+      if (del.error) return say(msg, 'Could not free this date. Run supabase/upgrade-7.sql first.', true);
+      delete busyCache[date];
+      say(msg, 'Date freed: ' + date + '.');
+    } else {
+      var ins = await sb.from('vendor_busy_dates').insert({ vendor_slug: vendor.slug, busy_date: date, source: 'manual' });
+      if (ins.error) return say(msg, 'Could not block this date. Run supabase/upgrade-7.sql first.', true);
+      busyCache[date] = 'manual';
+      say(msg, 'Date blocked: ' + date + '. Couples will not see your business for this date.');
+    }
+    renderCalendar();
+  }
+
   if ($('calGrid')) {
     $('calPrev').addEventListener('click', function () {
-      calMonth.setMonth(calMonth.getMonth() - 1);
+      if (calView === 'month') calDate.setMonth(calDate.getMonth() - 1);
+      else if (calView === 'week') calDate = calAddDays(calDate, -7);
+      else calDate = calAddDays(calDate, -1);
       renderCalendar();
     });
     $('calNext').addEventListener('click', function () {
-      calMonth.setMonth(calMonth.getMonth() + 1);
+      if (calView === 'month') calDate.setMonth(calDate.getMonth() + 1);
+      else if (calView === 'week') calDate = calAddDays(calDate, 7);
+      else calDate = calAddDays(calDate, 1);
       renderCalendar();
     });
-    $('calGrid').addEventListener('click', async function (e) {
-      var btn = e.target.closest ? e.target.closest('[data-cal-date]') : null;
-      if (!btn || btn.disabled) return;
-      var date = btn.getAttribute('data-cal-date');
-      var msg = $('calMsg');
-      var src = busyCache[date];
-      if (src === 'booking') return say(msg, 'This date has a booking. Change or delete the booking on the Bookings page to free it.', true);
-      if (src === 'manual') {
-        var del = await sb.from('vendor_busy_dates').delete().eq('vendor_slug', vendor.slug).eq('busy_date', date);
-        if (del.error) return say(msg, 'Could not free this date. Run supabase/upgrade-7.sql first.', true);
-        delete busyCache[date];
-        say(msg, 'Date freed: ' + date + '.');
-      } else {
-        var ins = await sb.from('vendor_busy_dates').insert({ vendor_slug: vendor.slug, busy_date: date, source: 'manual' });
-        if (ins.error) return say(msg, 'Could not block this date. Run supabase/upgrade-7.sql first.', true);
-        busyCache[date] = 'manual';
-        say(msg, 'Date blocked: ' + date + '. Couples will not see your business for this date.');
-      }
+    $('calToday').addEventListener('click', function () {
+      calDate = new Date(); calDate.setHours(0, 0, 0, 0);
       renderCalendar();
+    });
+    document.querySelectorAll('[data-cal-view]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        calView = b.getAttribute('data-cal-view');
+        document.querySelectorAll('[data-cal-view]').forEach(function (o) { o.classList.toggle('is-active', o === b); });
+        renderCalendar();
+      });
+    });
+    $('calSearch').addEventListener('input', function () {
+      calQuery = this.value.trim().toLowerCase();
+      renderCalendar();
+    });
+    $('calFilterBtn').addEventListener('click', function () { $('calSearch').focus(); });
+    $('calAddBtn').addEventListener('click', function () {
+      showPanel('bookings');
+      if ($('bkName')) $('bkName').focus();
+    });
+    $('calBlockMode').addEventListener('click', function () {
+      say($('calMsg'), 'Tap a free date to block it, or tap a Blocked date to free it.');
+      $('calGrid').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    $('calGrid').addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-cal-date]') : null;
+      if (!el || el.disabled) return;
+      calDate = new Date(el.getAttribute('data-cal-date') + 'T00:00:00');
+      calToggleDate(el.getAttribute('data-cal-date'));
     });
   }
 

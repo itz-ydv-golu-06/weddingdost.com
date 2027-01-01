@@ -363,18 +363,51 @@
 
         <!-- BOOKING CALENDAR -->
         <section class="vd-panel" id="vd-panel-availability" hidden>
-          <h2>Booking Calendar</h2>
-          <p class="vd-sub">Mark the dates you are booked or unavailable. Couples do not see your business when they search for a booked date. A booking on the Bookings page blocks its date automatically.</p>
-          <article class="vd-card">
-            <div class="vd-cal-head">
-              <button type="button" class="btn vd-btn-soft" id="calPrev" aria-label="Previous month">Prev</button>
-              <h3 id="calTitle"></h3>
-              <button type="button" class="btn vd-btn-soft" id="calNext" aria-label="Next month">Next</button>
+          <div class="bc-top">
+            <div>
+              <h2>Booking Calendar</h2>
+              <p class="vd-sub">Tap a free date to block it. Blocked and booked dates hide your business from couples who search for that date.</p>
             </div>
-            <div class="vd-cal" id="calGrid"></div>
-            <p class="vd-sub vd-cal-legend"><span class="vd-dot busy"></span> Booked or blocked &nbsp;&nbsp; <span class="vd-dot"></span> Free. Tap a free date to block it. Tap a blocked date to free it.</p>
-            <p class="vd-msg" id="calMsg" role="status"></p>
+            <div class="bc-tools">
+              <label class="bc-search">
+                <span class="sr-only">Search booking or customer</span>
+                <input id="calSearch" type="search" placeholder="Search booking or customer" autocomplete="off" />
+              </label>
+              <button type="button" class="bc-tool-btn" id="calFilterBtn">Filter</button>
+              <button type="button" class="btn btn-maroon bc-add-btn" id="calAddBtn">+ Add Booking</button>
+            </div>
+          </div>
+
+          <div class="bc-bar">
+            <button type="button" class="bc-today" id="calToday">Today</button>
+            <button type="button" class="bc-arrow" id="calPrev" aria-label="Previous period">&#8249;</button>
+            <button type="button" class="bc-arrow" id="calNext" aria-label="Next period">&#8250;</button>
+            <span class="bc-range" id="calTitle"></span>
+            <div class="bc-views" role="group" aria-label="Calendar view">
+              <button type="button" data-cal-view="day">Day</button>
+              <button type="button" data-cal-view="week">Week</button>
+              <button type="button" data-cal-view="month" class="is-active">Month</button>
+            </div>
+          </div>
+
+          <div class="bc-legend" aria-hidden="true">
+            <span><i class="bc-dot confirmed"></i>Confirmed</span>
+            <span><i class="bc-dot pending"></i>Pending</span>
+            <span><i class="bc-dot tentative"></i>Tentative</span>
+            <span><i class="bc-dot blocked"></i>Blocked</span>
+            <span><i class="bc-dot completed"></i>Completed</span>
+            <span><i class="bc-dot cancelled"></i>Cancelled</span>
+          </div>
+
+          <article class="bc-board">
+            <div id="calGrid" class="bc-grid"></div>
           </article>
+
+          <div class="bc-foot">
+            <p class="bc-summary" id="calSummary"></p>
+            <button type="button" class="bc-blockbtn" id="calBlockMode">Block dates</button>
+          </div>
+          <p class="vd-msg" id="calMsg" role="status"></p>
         </section>
 
         <!-- REVIEWS -->
