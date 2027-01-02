@@ -124,6 +124,17 @@
 .vd-pkg .vd-pkg-price { font-size: 12.5px; font-weight: 600; color: var(--maroon); white-space: nowrap; }
 .vd-pkg p { grid-column: 1 / -1; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
+/* ---------- Portfolio ---------- */
+.vd-portfolio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.vd-port { margin: 0; overflow: hidden; border-radius: 8px; background: #eadfd8; aspect-ratio: 4 / 3; }
+.vd-port button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.vd-port img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vd-shot-main img { cursor: zoom-in; }
+.vd-photo-dialog { border: 0; padding: 0; margin: auto; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); background: #1a1416; border-radius: 12px; overflow: hidden; }
+.vd-photo-dialog::backdrop { background: rgba(15, 8, 10, 0.82); }
+.vd-photo-dialog img { display: block; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); object-fit: contain; }
+.vd-photo-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 253, 247, 0.92); color: #832342; font-size: 22px; line-height: 1; cursor: pointer; }
+
 /* ---------- Reviews ---------- */
 .vd-reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .vd-review { background: var(--bg-soft); border-radius: 4px; padding: 16px 18px; }
@@ -182,6 +193,7 @@
   .vd-side-col { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
 }
 @media (max-width: 760px) {
+  .vd-portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .vd-about-grid { grid-template-columns: 1fr; }
   .vd-sim { grid-template-columns: 1fr 1fr; }
   .vd-reviews { grid-template-columns: 1fr; }

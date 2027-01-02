@@ -185,6 +185,12 @@ a.login-link { text-decoration: none; }
 .vpf-portfolio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
 .vpf-port { margin: 0; overflow: hidden; border-radius: 8px; background: #eadfd8; aspect-ratio: 4 / 3; }
 .vpf-port img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vpf-port button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.vpf-shot img, #photoMain { cursor: zoom-in; }
+.vpf-photo-dialog { border: 0; padding: 0; margin: auto; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); background: #1a1416; border-radius: 12px; overflow: hidden; }
+.vpf-photo-dialog::backdrop { background: rgba(15, 8, 10, 0.82); }
+.vpf-photo-dialog img { display: block; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); object-fit: contain; }
+.vpf-photo-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 253, 247, 0.92); color: #832342; font-size: 22px; line-height: 1; cursor: pointer; }
 .vpf-band[hidden] { display: none; }
 @media (max-width: 680px) { .vpf-portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 

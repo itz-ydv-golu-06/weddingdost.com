@@ -133,6 +133,7 @@
       '</div>';
     }).join('') : '<p class="vd-lead">Price on request. Send a quote request to ask for packages.</p>';
 
+    renderPortfolio(v);
     loadVenueReviews(v);
     initVenueReviewForm(v);
 
@@ -158,6 +159,61 @@
       '</a>';
     }).join('');
   }
+
+  /* ---------- Portfolio (all real photos, with a photo window) ---------- */
+
+  function renderPortfolio(v) {
+    var sec = $('portfolio');
+    var grid = $('portfolioGrid');
+    var link = $('viewAllPhotos');
+    if (!sec || !grid) return;
+    var list = [];
+    if (v.cover_url) list.push(v.cover_url);
+    (Array.isArray(v.gallery) ? v.gallery : []).forEach(function (u) {
+      if (u && list.indexOf(u) === -1) list.push(u);
+    });
+    var photos = list.map(function (u) { return window.WD_IMG(IMG, u); });
+    if (!photos.length) {
+      grid.innerHTML = '';
+      sec.hidden = true;
+      if (link) link.hidden = true;
+      return;
+    }
+    grid.innerHTML = photos.map(function (u, i) {
+      return '<figure class="vd-port"><button type="button" data-photo="' + escapeHtml(u) + '" aria-label="Open ' + escapeHtml(v.name) + ' photo ' + (i + 1) + '">' +
+        '<img src="' + escapeHtml(u) + '" alt="' + escapeHtml(v.name) + ' photo ' + (i + 1) + '" loading="lazy" /></button></figure>';
+    }).join('');
+    sec.hidden = false;
+    if (link) link.hidden = false;
+  }
+
+  function openPhoto(src) {
+    var dlg = $('photoDialog');
+    var img = $('photoBig');
+    if (!dlg || !img || !src) return;
+    img.src = src;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function closePhoto() {
+    var dlg = $('photoDialog');
+    if (!dlg) return;
+    if (dlg.close && dlg.open) dlg.close(); else dlg.removeAttribute('open');
+  }
+
+  if ($('portfolioGrid')) $('portfolioGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-photo]') : null;
+    if (btn) openPhoto(btn.getAttribute('data-photo'));
+  });
+  if ($('viewAllPhotos')) $('viewAllPhotos').addEventListener('click', function (e) {
+    var first = document.querySelector('#portfolioGrid [data-photo]');
+    if (!first) return;
+    e.preventDefault();
+    openPhoto(first.getAttribute('data-photo'));
+  });
+  if ($('photoClose')) $('photoClose').addEventListener('click', closePhoto);
+  if ($('photoDialog')) $('photoDialog').addEventListener('click', function (e) { if (e.target === $('photoDialog')) closePhoto(); });
+  if ($('photoMain')) $('photoMain').addEventListener('click', function () { openPhoto(this.src); });
 
   /* ---------- Property options ---------- */
 

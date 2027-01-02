@@ -89,7 +89,7 @@
             <figure class="vd-shot"><img id="photoSide1" src="" alt="" /></figure>
             <figure class="vd-shot vd-shot-last">
               <img id="photoSide2" src="" alt="" />
-              <a class="vd-viewall vd-viewall-btn" id="viewAllPhotos" href="../coming-soon/">View all photos</a>
+              <a class="vd-viewall vd-viewall-btn" id="viewAllPhotos" href="#portfolio">View all photos</a>
             </figure>
           </div>
         </div>
@@ -162,6 +162,14 @@
             <h2>Pricing &amp; packages</h2>
             <div class="vd-packages" id="packageList"></div>
           </div>
+        </div>
+      </section>
+
+      <!-- PORTFOLIO -->
+      <section class="vd-band" id="portfolio" hidden>
+        <div class="vd-wrap">
+          <h2>Portfolio</h2>
+          <div class="vd-portfolio" id="portfolioGrid"></div>
         </div>
       </section>
 
@@ -260,6 +268,12 @@
     </div>
   </footer>
 
+  <!-- PHOTO WINDOW -->
+  <dialog class="vd-photo-dialog" id="photoDialog" aria-label="Photo">
+    <button class="vd-photo-close" type="button" id="photoClose" aria-label="Close photo">&times;</button>
+    <img id="photoBig" src="" alt="" />
+  </dialog>
+
   <!-- LOGIN DIALOG -->
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
     <form class="login-box" id="loginForm" novalidate>
@@ -292,7 +306,7 @@
   <script src="../js/wd-property-options.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/wd-supabase.js?v=4" data-next="venue.js?v=4"></script>
+  <script src="../js/wd-supabase.js?v=4" data-next="venue.js?v=5"></script>
   <script src="../js/wd-login.js"></script>
   <script src="../js/wd-offline.js"></script>
 </body>

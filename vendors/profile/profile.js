@@ -128,7 +128,9 @@
     if (portSec && portGrid) {
       if (realPhotos.length) {
         portGrid.innerHTML = realPhotos.map(function (u, i) {
-          return '<figure class="vpf-port"><img src="' + window.WD_IMG(IMG, escapeHtml(u)) + '" alt="' + escapeHtml(v.name) + ' photo ' + (i + 1) + '" loading="lazy" /></figure>';
+          var src = window.WD_IMG(IMG, u);
+          return '<figure class="vpf-port"><button type="button" data-photo="' + escapeHtml(src) + '" aria-label="Open ' + escapeHtml(v.name) + ' photo ' + (i + 1) + '">' +
+            '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(v.name) + ' photo ' + (i + 1) + '" loading="lazy" /></button></figure>';
         }).join('');
         portSec.hidden = false;
       } else {
@@ -239,6 +241,28 @@
       '</a>';
     }).join('');
   }
+
+  /* ---------- Photo window ---------- */
+
+  function openPhoto(src) {
+    var dlg = $('photoDialog');
+    var img = $('photoBig');
+    if (!dlg || !img || !src) return;
+    img.src = src;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  function closePhoto() {
+    var dlg = $('photoDialog');
+    if (!dlg) return;
+    if (dlg.close && dlg.open) dlg.close(); else dlg.removeAttribute('open');
+  }
+  if ($('portfolioGrid')) $('portfolioGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-photo]') : null;
+    if (btn) openPhoto(btn.getAttribute('data-photo'));
+  });
+  if ($('photoClose')) $('photoClose').addEventListener('click', closePhoto);
+  if ($('photoDialog')) $('photoDialog').addEventListener('click', function (e) { if (e.target === $('photoDialog')) closePhoto(); });
+  if ($('photoMain')) $('photoMain').addEventListener('click', function () { openPhoto(this.src); });
 
   /* ---------- Reviews from Supabase ---------- */
 
