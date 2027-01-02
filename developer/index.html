@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../font.css" />
-  <link rel="stylesheet" href="../styles.css?v=10" />
-  <link rel="stylesheet" href="../admin/admin.css?v=1" />
-  <link rel="stylesheet" href="developer.css?v=2" />
+  <link rel="stylesheet" href="../styles.css?v=11" />
+  <link rel="stylesheet" href="../admin/admin.css?v=2" />
+  <link rel="stylesheet" href="developer.css?v=3" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
 </head>
 <body>
@@ -30,6 +30,9 @@
   <header class="site-header" id="top">
     <div class="nav-wrap">
       <a class="brand" href="../" aria-label="WeddingDost home"><img class="brand-logo" src="../assets/img/logo.png" alt="" width="34" height="34" />WeddingDost</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
       <nav class="main-nav" id="mainNav" aria-label="Main">
         <a href="../">Home</a>
         <a href="../vendors/all/">Vendors</a>
@@ -64,13 +67,41 @@
 
     <div id="devPanel" hidden>
       <div class="adm-tabs" role="tablist">
+        <button type="button" class="adm-tab" data-tab="analytics">Analytics</button>
         <button type="button" class="adm-tab is-active" data-tab="users">Users &amp; roles</button>
         <button type="button" class="adm-tab" data-tab="vendors">Businesses</button>
         <button type="button" class="adm-tab" data-tab="venues">Properties</button>
+        <button type="button" class="adm-tab" data-tab="reviews">Reviews</button>
         <button type="button" class="adm-tab" data-tab="messages">Messages</button>
         <button type="button" class="adm-tab" data-tab="plans">Plans</button>
       </div>
       <p class="adm-msg" id="admMsg" role="status"></p>
+
+      <section id="tab-analytics" class="adm-tabpanel" hidden>
+        <h2>Performance analytics</h2>
+        <p class="adm-note">Live numbers from the site database. See how the website is doing.</p>
+        <div id="anCards" class="adm-stats"></div>
+        <div class="adm-grid2">
+          <article class="adm-card">
+            <h3>New users &middot; last 8 weeks</h3>
+            <div class="adm-bars" id="anUsersChart"></div>
+          </article>
+          <article class="adm-card">
+            <h3>Bookings by status</h3>
+            <div id="anBookStatus"></div>
+          </article>
+        </div>
+        <div class="adm-grid2">
+          <article class="adm-card">
+            <h3>Enquiries by status</h3>
+            <div id="anEnqStatus"></div>
+          </article>
+          <article class="adm-card">
+            <h3>Vendors by category</h3>
+            <div id="anVendorCats"></div>
+          </article>
+        </div>
+      </section>
 
       <section id="tab-users" class="adm-tabpanel">
         <h2>Create a role</h2>
@@ -95,21 +126,39 @@
         <p class="adm-msg" id="roleMsg" role="status"></p>
         <div class="adm-scroll" id="rolesTable"></div>
 
+        <h2 class="dev-gap">Permissions</h2>
+        <p class="adm-note">Pick a role, tick what it can do, then save. The developer always has all permissions. Run supabase/upgrade-9.sql before you use this editor.</p>
+        <form id="permForm" class="dev-perm-form" novalidate>
+          <div class="dev-field dev-perm-role">
+            <label for="permRole">ROLE</label>
+            <select id="permRole"></select>
+          </div>
+          <div id="permList" class="dev-perm-list"></div>
+          <p class="adm-msg" id="permMsg" role="status"></p>
+          <button class="btn btn-maroon" type="submit" id="permSave">Save permissions</button>
+        </form>
+
         <h2 class="dev-gap">Users</h2>
-        <p class="adm-note">Change a role to give access. Choose <strong>admin</strong> to make an admin. Delete removes the user account for good. Press Save after you pick a role.</p>
+        <p class="adm-note">Change a role to give access. Choose <strong>admin</strong> to make an admin. Edit opens the user details. Delete removes the user account for good. Press Save after you pick a role.</p>
         <div class="adm-scroll" id="usersTable"></div>
       </section>
 
       <section id="tab-vendors" class="adm-tabpanel" hidden>
         <h2>Businesses (vendors)</h2>
-        <p class="adm-note">Every vendor on the site. Hide one to remove it from the public pages. Delete removes it for good.</p>
+        <p class="adm-note">Every vendor on the site. Edit opens all fields. Hide removes it from the public pages. Delete removes it for good.</p>
         <div class="adm-scroll" id="vendorsTable"></div>
       </section>
 
       <section id="tab-venues" class="adm-tabpanel" hidden>
         <h2>Properties (venues)</h2>
-        <p class="adm-note">Every venue on the site. Hide one to remove it from the public pages. Delete removes it for good.</p>
+        <p class="adm-note">Every venue on the site. Edit opens all fields. Hide removes it from the public pages. Delete removes it for good.</p>
         <div class="adm-scroll" id="venuesTable"></div>
+      </section>
+
+      <section id="tab-reviews" class="adm-tabpanel" hidden>
+        <h2>Reviews</h2>
+        <p class="adm-note">Guest reviews. Approve shows the review on the site. You can edit the text or delete a review too.</p>
+        <div class="adm-scroll" id="reviewsTable"></div>
       </section>
 
       <section id="tab-messages" class="adm-tabpanel" hidden>
@@ -119,13 +168,31 @@
       </section>
 
       <section id="tab-plans" class="adm-tabpanel" hidden>
-        <h2>Vendor plans</h2>
+        <h2>Plan prices</h2>
+        <p class="adm-note">Edit the plan name, price, period and features. Separate features with commas. Press Save on the row.</p>
+        <p class="adm-msg" id="planEditMsg" role="status"></p>
+        <div class="adm-scroll" id="planEditTable"></div>
+
+        <h2 class="dev-gap">Vendor plans</h2>
         <p class="adm-note">Active and requested plans. Press Activate after you receive the payment. Pending payments for that vendor become paid.</p>
         <p class="adm-msg" id="plansMsg" role="status"></p>
         <div class="adm-scroll" id="plansTable"></div>
       </section>
     </div>
   </main>
+
+  <dialog class="adm-dialog" id="devEdit" aria-labelledby="devEditTitle">
+    <form id="devEditForm" class="adm-edit-form" novalidate>
+      <button type="button" class="adm-dialog-close" id="devEditClose" aria-label="Close">&times;</button>
+      <h2 id="devEditTitle">Edit</h2>
+      <div id="devEditBody"></div>
+      <p class="adm-msg" id="devEditMsg" role="status"></p>
+      <div class="adm-edit-actions">
+        <button class="btn btn-maroon" type="submit" id="devEditSave">Save changes</button>
+        <button class="btn adm-cancel" type="button" id="devEditCancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
     <form class="login-box" id="loginForm" novalidate>
@@ -150,9 +217,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/wd-supabase.js?v=3"></script>
+  <script src="../js/wd-supabase.js?v=4"></script>
+  <script src="../js/wd-permissions.js?v=1"></script>
   <script src="../js/wd-login.js"></script>
-  <script src="developer.js?v=2"></script>
+  <script src="developer.js?v=3"></script>
   <script src="../js/wd-offline.js"></script>
 </body>
 </html>

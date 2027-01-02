@@ -1,4 +1,4 @@
-/* Developer panel: full access. Manage roles, make admins, users, vendors, venues, messages and plans. */
+/* Developer panel: full access. Analytics, roles, permissions, users, businesses, properties, reviews, messages and plans. */
 (function () {
   'use strict';
 
@@ -11,6 +11,9 @@
   var loaded = false;
   var profiles = {};
   var roles = [];
+  var plansCache = [];
+  var editMode = '';
+  var editTarget = '';
 
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
@@ -20,20 +23,25 @@
 
   function say(text, isError) {
     var el = $('admMsg');
+    if (!el) return;
     el.textContent = text;
     el.classList.toggle('error', !!isError);
   }
 
-  function sayRole(text, isError) {
-    var el = $('roleMsg');
+  function sayIn(id, text, isError) {
+    var el = $(id);
+    if (!el) return;
     el.textContent = text;
     el.classList.toggle('error', !!isError);
   }
 
   function sayLogin(text, isError) {
-    var el = $('devLoginMsg');
-    el.textContent = text;
-    el.classList.toggle('error', !!isError);
+    sayIn('devLoginMsg', text, isError);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    return String(iso).slice(0, 10);
   }
 
   function showGate(text) {
@@ -41,6 +49,15 @@
     panel.hidden = true;
     $('devGateText').textContent = text;
   }
+
+  /* ---------- Header menu ---------- */
+
+  var menuBtn = $('menuBtn');
+  var mainNav = $('mainNav');
+  if (menuBtn && mainNav) menuBtn.addEventListener('click', function () {
+    var open = mainNav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
 
   /* ---------- Tabs ---------- */
 
@@ -53,6 +70,109 @@
     });
   });
 
+  /* ---------- Analytics ---------- */
+
+  function bars(el, labels, values) {
+    var max = Math.max.apply(null, values.concat([1]));
+    el.innerHTML = labels.map(function (label, i) {
+      var v = values[i] || 0;
+      var h = v ? Math.max(8, Math.round(v / max * 108)) : 2;
+      return '<div class="adm-barcol">' +
+        '<span class="adm-barval">' + v + '</span>' +
+        '<span class="adm-barfill' + (v ? '' : ' zero') + '" style="height:' + h + 'px"></span>' +
+        '<span class="adm-barlabel">' + escapeHtml(label) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function statusList(el, map) {
+    var keys = Object.keys(map);
+    if (!keys.length) { el.innerHTML = '<p class="adm-note">No data yet.</p>'; return; }
+    var total = keys.reduce(function (s, k) { return s + map[k]; }, 0) || 1;
+    el.innerHTML = keys.map(function (k) {
+      var c = map[k];
+      var pct = Math.round(c / total * 100);
+      return '<div class="adm-st"><span class="adm-st-label">' + escapeHtml(k) + '</span>' +
+        '<span class="adm-st-track"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="adm-st-num">' + c + '</span></div>';
+    }).join('');
+  }
+
+  async function loadAnalytics() {
+    var cards = $('anCards');
+    if (!cards) return;
+    cards.innerHTML = '<p class="adm-note">Loading analytics\u2026</p>';
+    var results = await Promise.all([
+      sb.from('profiles').select('id, role, created_at'),
+      sb.from('vendors').select('slug, category, is_active'),
+      sb.from('venues').select('slug, is_active'),
+      sb.from('bookings').select('id, status'),
+      sb.from('enquiries').select('id, status'),
+      sb.from('reviews').select('id, status'),
+      sb.from('messages').select('id'),
+      sb.from('vendor_views').select('id'),
+      sb.from('vendor_subscriptions').select('status')
+    ]);
+    var pr = results[0].data || [];
+    var vn = results[1].data || [];
+    var ve = results[2].data || [];
+    var bk = results[3].data || [];
+    var en = results[4].data || [];
+    var rv = results[5].data || [];
+    var ms = results[6].data || [];
+    var vw = results[7].data || [];
+    var su = results[8].data || [];
+
+    var activeVendors = vn.filter(function (v) { return v.is_active; }).length;
+    var pendingReviews = rv.filter(function (r) { return r.status === 'pending'; }).length;
+    var activePlans = su.filter(function (s) { return s.status === 'active'; }).length;
+    var guests = pr.filter(function (p) { return p.role === 'guest'; }).length;
+    var vendorUsers = pr.filter(function (p) { return p.role === 'vendor'; }).length;
+
+    var cardData = [
+      ['Total users', pr.length, guests + ' guests · ' + vendorUsers + ' vendor accounts'],
+      ['Businesses', vn.length, activeVendors + ' visible on site'],
+      ['Properties', ve.length, ve.filter(function (v) { return v.is_active; }).length + ' visible on site'],
+      ['Bookings', bk.length, 'All time'],
+      ['Enquiries', en.length, 'Quote requests'],
+      ['Reviews', rv.length, pendingReviews + ' waiting for approval'],
+      ['Messages', ms.length, 'Guest and business messages'],
+      ['Profile views', vw.length, 'All vendor and venue views'],
+      ['Active plans', activePlans, su.length + ' plan records']
+    ];
+    cards.innerHTML = cardData.map(function (c) {
+      return '<article class="adm-card adm-stat"><span>' + escapeHtml(c[0]) + '</span>' +
+        '<strong>' + escapeHtml(c[1]) + '</strong><small>' + escapeHtml(c[2]) + '</small></article>';
+    }).join('');
+
+    var buckets = [], labels = [];
+    for (var i = 7; i >= 0; i--) {
+      var s = new Date(); s.setHours(0, 0, 0, 0);
+      s.setDate(s.getDate() - (i * 7 + 6));
+      var e = new Date(s); e.setDate(s.getDate() + 7);
+      buckets.push({ start: s.getTime(), end: e.getTime(), n: 0 });
+      labels.push(s.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
+    }
+    pr.forEach(function (p) {
+      var t = new Date(p.created_at).getTime();
+      if (isNaN(t)) return;
+      buckets.forEach(function (b) { if (t >= b.start && t < b.end) b.n++; });
+    });
+    bars($('anUsersChart'), labels, buckets.map(function (b) { return b.n; }));
+
+    var bs = {};
+    bk.forEach(function (b) { bs[b.status || 'pending'] = (bs[b.status || 'pending'] || 0) + 1; });
+    statusList($('anBookStatus'), bs);
+
+    var es = {};
+    en.forEach(function (enq) { es[enq.status || 'new'] = (es[enq.status || 'new'] || 0) + 1; });
+    statusList($('anEnqStatus'), es);
+
+    var cats = {};
+    vn.forEach(function (v) { var c = v.category || 'Other'; cats[c] = (cats[c] || 0) + 1; });
+    statusList($('anVendorCats'), cats);
+  }
+
   /* ---------- Roles ---------- */
 
   function slugCode(text) {
@@ -64,22 +184,25 @@
     var res = await sb.from('roles').select('*').order('is_system', { ascending: false }).order('name');
     if (res.error) { box.innerHTML = '<p class="adm-note">Could not load roles. Run supabase/upgrade-all.sql first.</p>'; roles = []; return; }
     roles = res.data || [];
-    if (!roles.length) { box.innerHTML = '<p class="adm-note">No roles yet.</p>'; return; }
-    box.innerHTML = '<table class="adm-table"><thead><tr>' +
-      '<th>Role</th><th>Code</th><th>Description</th><th>Type</th><th>Actions</th>' +
-      '</tr></thead><tbody>' +
-      roles.map(function (r) {
-        return '<tr>' +
-          '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
-          '<td><code>' + escapeHtml(r.code) + '</code></td>' +
-          '<td>' + escapeHtml(r.description || '') + '</td>' +
-          '<td><span class="adm-badge ' + (r.is_system ? 'off' : 'ok') + '">' + (r.is_system ? 'System' : 'Custom') + '</span></td>' +
-          '<td class="adm-actions">' +
-            (r.is_system ? '<small>Locked</small>' :
-              '<button type="button" class="adm-btn danger" data-role-delete="' + escapeHtml(r.code) + '">Delete</button>') +
-          '</td>' +
-        '</tr>';
-      }).join('') + '</tbody></table>';
+    if (!roles.length) { box.innerHTML = '<p class="adm-note">No roles yet.</p>'; }
+    else {
+      box.innerHTML = '<table class="adm-table"><thead><tr>' +
+        '<th>Role</th><th>Code</th><th>Description</th><th>Type</th><th>Actions</th>' +
+        '</tr></thead><tbody>' +
+        roles.map(function (r) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+            '<td><code>' + escapeHtml(r.code) + '</code></td>' +
+            '<td>' + escapeHtml(r.description || '') + '</td>' +
+            '<td><span class="adm-badge ' + (r.is_system ? 'off' : 'ok') + '">' + (r.is_system ? 'System' : 'Custom') + '</span></td>' +
+            '<td class="adm-actions">' +
+              (r.is_system ? '<small>Locked</small>' :
+                '<button type="button" class="adm-btn danger" data-role-delete="' + escapeHtml(r.code) + '">Delete</button>') +
+            '</td>' +
+          '</tr>';
+        }).join('') + '</tbody></table>';
+    }
+    fillPermRoles();
   }
 
   $('roleForm').addEventListener('submit', async function (e) {
@@ -87,21 +210,90 @@
     var name = $('roleName').value.trim();
     var code = slugCode($('roleCode').value || name);
     var desc = $('roleDesc').value.trim();
-    if (!name) return sayRole('Enter a role name.', true);
-    if (!/^[a-z][a-z0-9_]{1,29}$/.test(code)) return sayRole('Role code must start with a letter. Use 2 to 30 letters, numbers or _.', true);
+    if (!name) return sayIn('roleMsg', 'Enter a role name.', true);
+    if (!/^[a-z][a-z0-9_]{1,29}$/.test(code)) return sayIn('roleMsg', 'Role code must start with a letter. Use 2 to 30 letters, numbers or _.', true);
     var btn = $('roleCreate');
     btn.disabled = true;
-    sayRole('Creating role\u2026');
+    sayIn('roleMsg', 'Creating role\u2026');
     var res = await sb.from('roles').insert({ code: code, name: name, description: desc, is_system: false });
     btn.disabled = false;
     if (res.error) {
-      if (res.error.code === '23505') return sayRole('This role code already exists.', true);
-      return sayRole(res.error.message || 'Could not create the role.', true);
+      if (res.error.code === '23505') return sayIn('roleMsg', 'This role code already exists.', true);
+      return sayIn('roleMsg', res.error.message || 'Could not create the role.', true);
     }
     $('roleForm').reset();
-    sayRole('Role created.');
+    sayIn('roleMsg', 'Role created.');
     await loadRoles();
     loadUsers();
+  });
+
+  /* ---------- Permission editor (role_permissions) ---------- */
+
+  function fillPermRoles() {
+    var sel = $('permRole');
+    if (!sel) return;
+    var old = sel.value;
+    sel.innerHTML = roles.map(function (r) {
+      return '<option value="' + escapeHtml(r.code) + '">' + escapeHtml(r.name) + ' (' + escapeHtml(r.code) + ')</option>';
+    }).join('');
+    if (old && roles.some(function (r) { return r.code === old; })) sel.value = old;
+    loadPermissionsFor($('permRole').value);
+  }
+
+  function renderPermList(have) {
+    var list = $('permList');
+    if (!list) return;
+    var map = {};
+    (have || []).forEach(function (k) { map[k] = true; });
+    list.innerHTML = (window.WD_PERMISSIONS || []).map(function (p) {
+      var id = 'perm-' + p.key;
+      return '<label class="dev-perm-item" for="' + id + '">' +
+        '<input type="checkbox" id="' + id + '" value="' + escapeHtml(p.key) + '"' + (map[p.key] ? ' checked' : '') + ' />' +
+        '<span>' + escapeHtml(p.label) + '</span></label>';
+    }).join('');
+  }
+
+  async function loadPermissionsFor(roleCode) {
+    if (!roleCode) { renderPermList([]); return; }
+    var res = await sb.from('role_permissions').select('permission').eq('role_code', roleCode);
+    if (res.error) {
+      renderPermList([]);
+      sayIn('permMsg', 'Could not load permissions. Run supabase/upgrade-9.sql in Supabase first.', true);
+      return;
+    }
+    sayIn('permMsg', '');
+    renderPermList((res.data || []).map(function (r) { return r.permission; }));
+  }
+
+  if ($('permRole')) $('permRole').addEventListener('change', function () {
+    loadPermissionsFor(this.value);
+  });
+
+  if ($('permForm')) $('permForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var roleCode = $('permRole').value;
+    if (!roleCode) return sayIn('permMsg', 'Pick a role first.', true);
+    var picked = [];
+    document.querySelectorAll('#permList input:checked').forEach(function (el) { picked.push(el.value); });
+    var btn = $('permSave');
+    btn.disabled = true;
+    sayIn('permMsg', 'Saving\u2026');
+    var del = await sb.from('role_permissions').delete().eq('role_code', roleCode);
+    if (del.error) {
+      btn.disabled = false;
+      return sayIn('permMsg', 'Could not save. Run supabase/upgrade-9.sql in Supabase first.', true);
+    }
+    if (picked.length) {
+      var ins = await sb.from('role_permissions').insert(picked.map(function (p) {
+        return { role_code: roleCode, permission: p };
+      }));
+      if (ins.error) {
+        btn.disabled = false;
+        return sayIn('permMsg', ins.error.message || 'Could not save the permissions.', true);
+      }
+    }
+    btn.disabled = false;
+    sayIn('permMsg', 'Permissions saved for ' + roleCode + '.');
   });
 
   /* ---------- Users ---------- */
@@ -131,14 +323,26 @@
           '<td>' + escapeHtml(p.email || '') + '</td>' +
           '<td>' + escapeHtml(p.phone || '') + '</td>' +
           '<td><select class="adm-select" data-role-select="' + escapeHtml(p.id) + '" aria-label="Role for ' + escapeHtml(p.email || p.full_name || 'user') + '">' + options + '</select></td>' +
-          '<td>' + escapeHtml((p.created_at || '').slice(0, 10)) + '</td>' +
+          '<td>' + escapeHtml(fmtDate(p.created_at)) + '</td>' +
           '<td class="adm-actions">' +
             '<button type="button" class="adm-btn" data-save-role="' + escapeHtml(p.id) + '">Save role</button>' +
+            '<button type="button" class="adm-btn" data-user-edit="' + escapeHtml(p.id) + '">Edit</button>' +
             (self ? '' : '<button type="button" class="adm-btn danger" data-del-user="' + escapeHtml(p.id) + '">Delete</button>') +
           '</td>' +
         '</tr>';
       }).join('') + '</tbody></table>';
   }
+
+  var USER_FIELDS = [
+    { k: 'full_name', l: 'Full name', t: 'text' },
+    { k: 'partner_name', l: 'Partner name', t: 'text' },
+    { k: 'email', l: 'Email', t: 'text' },
+    { k: 'phone', l: 'Phone', t: 'text' },
+    { k: 'city', l: 'City', t: 'text' },
+    { k: 'wedding_date', l: 'Wedding date', t: 'date' },
+    { k: 'business_name', l: 'Business name', t: 'text' },
+    { k: 'category', l: 'Business category', t: 'text' }
+  ];
 
   /* ---------- Businesses (vendors) ---------- */
 
@@ -160,6 +364,7 @@
           '<td>' + (v.verified ? 'Yes' : 'No') + '</td>' +
           '<td><span class="adm-badge ' + (v.is_active ? 'ok' : 'off') + '">' + (v.is_active ? 'Visible' : (v.owner_id ? 'Pending review' : 'Hidden')) + '</span></td>' +
           '<td class="adm-actions">' +
+            '<button type="button" class="adm-btn" data-vendor-edit="' + escapeHtml(v.slug) + '">Edit</button>' +
             '<button type="button" class="adm-btn" data-vendor-toggle="' + escapeHtml(v.slug) + '" data-next="' + (!v.is_active) + '">' + (v.is_active ? 'Hide' : 'Show') + '</button>' +
             '<button type="button" class="adm-btn danger" data-vendor-delete="' + escapeHtml(v.slug) + '">Delete</button>' +
           '</td>' +
@@ -187,8 +392,39 @@
           '<td>' + escapeHtml(d.capacity || '') + '</td>' +
           '<td><span class="adm-badge ' + (row.is_active ? 'ok' : 'off') + '">' + (row.is_active ? 'Visible' : 'Hidden') + '</span></td>' +
           '<td class="adm-actions">' +
+            '<button type="button" class="adm-btn" data-venue-edit="' + escapeHtml(row.slug) + '">Edit</button>' +
             '<button type="button" class="adm-btn" data-venue-toggle="' + escapeHtml(row.slug) + '" data-next="' + (!row.is_active) + '">' + (row.is_active ? 'Hide' : 'Show') + '</button>' +
             '<button type="button" class="adm-btn danger" data-venue-delete="' + escapeHtml(row.slug) + '">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  /* ---------- Reviews ---------- */
+
+  async function loadReviews() {
+    var box = $('reviewsTable');
+    var res = await sb.from('reviews').select('*').order('created_at', { ascending: false });
+    if (res.error) { box.innerHTML = '<p class="adm-note">Could not load reviews.</p>'; return; }
+    if (!res.data.length) { box.innerHTML = '<p class="adm-note">No reviews yet.</p>'; return; }
+    box.innerHTML = '<table class="adm-table"><thead><tr>' +
+      '<th>Guest</th><th>For</th><th>Rating</th><th>Review</th><th>Status</th><th>Date</th><th>Actions</th>' +
+      '</tr></thead><tbody>' +
+      res.data.map(function (r) {
+        var opts = ['pending', 'approved', 'rejected'].map(function (s) {
+          return '<option value="' + s + '"' + (r.status === s ? ' selected' : '') + '>' + s + '</option>';
+        }).join('');
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(r.author_name || 'Guest') + '</strong></td>' +
+          '<td>' + escapeHtml(r.vendor_name || r.vendor_slug || '—') + '</td>' +
+          '<td>' + (r.rating ? escapeHtml(r.rating) + ' / 5' : '—') + '</td>' +
+          '<td class="adm-review-body">' + escapeHtml(r.body || '') + '</td>' +
+          '<td><select class="adm-select" data-review-status="' + escapeHtml(r.id) + '">' + opts + '</select></td>' +
+          '<td>' + escapeHtml(fmtDate(r.created_at)) + '</td>' +
+          '<td class="adm-actions">' +
+            '<button type="button" class="adm-btn" data-review-save="' + escapeHtml(r.id) + '">Save</button>' +
+            '<button type="button" class="adm-btn" data-review-edit="' + escapeHtml(r.id) + '" data-body="' + escapeHtml(r.body || '') + '">Edit text</button>' +
+            '<button type="button" class="adm-btn danger" data-review-delete="' + escapeHtml(r.id) + '">Delete</button>' +
           '</td>' +
         '</tr>';
       }).join('') + '</tbody></table>';
@@ -198,14 +434,15 @@
 
   async function loadPlans() {
     var box = $('plansTable');
-    var msg = $('plansMsg');
-    msg.classList.remove('error');
+    sayIn('plansMsg', '');
     var res = await sb.from('vendor_subscriptions').select('*').order('updated_at', { ascending: false });
     if (res.error) { box.innerHTML = '<p class="adm-note">Could not load plans. Run supabase/upgrade-all.sql first.</p>'; return; }
     if (!res.data.length) { box.innerHTML = '<p class="adm-note">No vendor plans yet.</p>'; return; }
-    var planRes = await sb.from('plans').select('*');
+    var planRes = await sb.from('plans').select('*').order('sort');
+    plansCache = planRes.data || [];
+    renderPlanEditor();
     var plans = {};
-    (planRes.data || []).forEach(function (p) { plans[p.code] = p; });
+    plansCache.forEach(function (p) { plans[p.code] = p; });
     var venRes = await sb.from('vendors').select('slug, name');
     var names = {};
     (venRes.data || []).forEach(function (v) { names[v.slug] = v.name; });
@@ -221,9 +458,29 @@
           '<td>' + escapeHtml(p.name) + '</td>' +
           '<td>' + escapeHtml(p.price) + '</td>' +
           '<td><span class="adm-badge ' + (s.status === 'active' ? 'ok' : 'off') + '">' + escapeHtml(s.status) + '</span></td>' +
-          '<td>' + escapeHtml((s.started_at || '').slice(0, 10)) + '</td>' +
-          '<td>' + escapeHtml((s.renews_at || '').slice(0, 10)) + '</td>' +
+          '<td>' + escapeHtml(fmtDate(s.started_at)) + '</td>' +
+          '<td>' + escapeHtml(fmtDate(s.renews_at)) + '</td>' +
           '<td class="adm-actions">' + act + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function renderPlanEditor() {
+    var box = $('planEditTable');
+    if (!box) return;
+    if (!plansCache.length) { box.innerHTML = '<p class="adm-note">No plans yet. Run supabase/upgrade-all.sql first.</p>'; return; }
+    box.innerHTML = '<table class="adm-table"><thead><tr>' +
+      '<th>Code</th><th>Name</th><th>Price</th><th>Period</th><th>Features (comma separated)</th><th>Actions</th>' +
+      '</tr></thead><tbody>' +
+      plansCache.map(function (p) {
+        var feats = Array.isArray(p.features) ? p.features.join(', ') : '';
+        return '<tr data-plan-row="' + escapeHtml(p.code) + '">' +
+          '<td><code>' + escapeHtml(p.code) + '</code></td>' +
+          '<td><input class="dev-pl-name" type="text" data-pl="name" value="' + escapeHtml(p.name) + '" /></td>' +
+          '<td><input type="number" min="0" step="1" data-pl="price" value="' + escapeHtml(p.price) + '" style="max-width:96px" /></td>' +
+          '<td><input type="text" data-pl="period" value="' + escapeHtml(p.period || 'month') + '" style="max-width:90px" /></td>' +
+          '<td><input class="dev-pl-features" type="text" data-pl="features" value="' + escapeHtml(feats) + '" /></td>' +
+          '<td class="adm-actions"><button type="button" class="adm-btn" data-plan-save="' + escapeHtml(p.code) + '">Save</button></td>' +
         '</tr>';
       }).join('') + '</tbody></table>';
   }
@@ -261,6 +518,135 @@
     }).join('');
   }
 
+  /* ---------- Edit dialog ---------- */
+
+  var VENDOR_FIELDS = [
+    { k: 'name', l: 'Name', t: 'text' },
+    { k: 'category', l: 'Category', t: 'text' },
+    { k: 'city', l: 'City', t: 'text' },
+    { k: 'loc', l: 'Area / locality', t: 'text' },
+    { k: 'price', l: 'Starting price', t: 'number' },
+    { k: 'unit', l: 'Price unit', t: 'text' },
+    { k: 'rating', l: 'Rating (0 to 5)', t: 'number', step: '0.1' },
+    { k: 'reviews', l: 'Review count', t: 'number' },
+    { k: 'capacity', l: 'Guest capacity', t: 'number' },
+    { k: 'rooms', l: 'Rooms', t: 'number' },
+    { k: 'phone', l: 'Phone', t: 'text' },
+    { k: 'email', l: 'Email', t: 'text' },
+    { k: 'established_year', l: 'Year started', t: 'number' },
+    { k: 'sort', l: 'Sort order', t: 'number' },
+    { k: 'verified', l: 'Verified', t: 'checkbox' },
+    { k: 'is_active', l: 'Visible on site', t: 'checkbox' },
+    { k: 'about', l: 'About', t: 'textarea' },
+    { k: 'property_options', l: 'Property options (comma separated)', t: 'textarea' }
+  ];
+
+  var VENUE_FIELDS = [
+    { k: 'name', l: 'Name', t: 'text' },
+    { k: 'type', l: 'Type', t: 'text' },
+    { k: 'city', l: 'City', t: 'text' },
+    { k: 'state', l: 'State', t: 'text' },
+    { k: 'locality', l: 'Locality', t: 'text' },
+    { k: 'price', l: 'Starting price', t: 'number' },
+    { k: 'priceUnit', l: 'Price unit', t: 'text' },
+    { k: 'plate', l: 'Per plate', t: 'number' },
+    { k: 'capacity', l: 'Guest capacity', t: 'number' },
+    { k: 'indoor', l: 'Indoor capacity', t: 'number' },
+    { k: 'outdoor', l: 'Outdoor capacity', t: 'number' },
+    { k: 'rooms', l: 'Rooms', t: 'number' },
+    { k: 'rating', l: 'Rating (0 to 5)', t: 'number', step: '0.1' },
+    { k: 'reviews', l: 'Review count', t: 'number' },
+    { k: 'about', l: 'About', t: 'textarea' }
+  ];
+
+  function fieldHtml(f, value) {
+    var id = 'de-' + f.k;
+    if (f.t === 'checkbox') {
+      return '<label class="adm-f adm-f-check" for="' + id + '"><input id="' + id + '" type="checkbox" data-field="' + f.k + '"' + (value ? ' checked' : '') + ' /><span>' + escapeHtml(f.l) + '</span></label>';
+    }
+    if (f.t === 'textarea') {
+      return '<label class="adm-f adm-f-wide" for="' + id + '"><span>' + escapeHtml(f.l) + '</span><textarea id="' + id + '" rows="3" data-field="' + f.k + '" data-type="text">' + escapeHtml(value == null ? '' : value) + '</textarea></label>';
+    }
+    return '<label class="adm-f" for="' + id + '"><span>' + escapeHtml(f.l) + '</span><input id="' + id + '" type="' + (f.t || 'text') + '"' + (f.step ? ' step="' + f.step + '"' : '') + ' data-field="' + f.k + '" data-type="' + (f.t === 'number' ? 'number' : 'text') + '" value="' + escapeHtml(value == null ? '' : value) + '" /></label>';
+  }
+
+  function openEditDialog(mode, title, fields, values) {
+    editMode = mode;
+    $('devEditTitle').textContent = title;
+    $('devEditBody').innerHTML = '<div class="adm-form-grid">' + fields.map(function (f) {
+      return fieldHtml(f, values[f.k]);
+    }).join('') + '</div>';
+    sayIn('devEditMsg', '');
+    var dlg = $('devEdit');
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function closeEditDialog() {
+    var dlg = $('devEdit');
+    if (dlg.close && dlg.open) dlg.close(); else dlg.removeAttribute('open');
+  }
+
+  if ($('devEditClose')) $('devEditClose').addEventListener('click', closeEditDialog);
+  if ($('devEditCancel')) $('devEditCancel').addEventListener('click', closeEditDialog);
+  if ($('devEdit')) $('devEdit').addEventListener('click', function (e) { if (e.target === $('devEdit')) closeEditDialog(); });
+
+  function readEditValues() {
+    var out = {};
+    document.querySelectorAll('#devEditBody [data-field]').forEach(function (el) {
+      var k = el.getAttribute('data-field');
+      if (el.type === 'checkbox') { out[k] = el.checked; return; }
+      if (el.getAttribute('data-type') === 'number') {
+        out[k] = el.value === '' ? null : Number(el.value);
+      } else {
+        out[k] = el.value;
+      }
+    });
+    return out;
+  }
+
+  async function saveEdit() {
+    var msg = $('devEditMsg');
+    var btn = $('devEditSave');
+    btn.disabled = true;
+    msg.classList.remove('error');
+    msg.textContent = 'Saving\u2026';
+    var vals = readEditValues();
+    var res;
+    if (editMode === 'vendor') {
+      if (vals.property_options != null) {
+        vals.property_options = String(vals.property_options).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+      if (vals.rating != null) vals.rating = Math.max(0, Math.min(5, vals.rating));
+      res = await sb.from('vendors').update(vals).eq('slug', editTarget);
+      if (!res.error) { closeEditDialog(); say('Business saved.'); loadVendors(); }
+    } else if (editMode === 'venue') {
+      var got = await sb.from('venues').select('data').eq('slug', editTarget).maybeSingle();
+      if (got.error) { res = got; }
+      else {
+        var data = Object.assign({}, got.data && got.data.data ? got.data.data : {}, vals);
+        res = await sb.from('venues').update({ data: data }).eq('slug', editTarget);
+      }
+      if (!res.error) { closeEditDialog(); say('Property saved.'); loadVenues(); }
+    } else if (editMode === 'user') {
+      vals.updated_at = new Date().toISOString();
+      res = await sb.from('profiles').update(vals).eq('id', editTarget);
+      if (!res.error) { closeEditDialog(); say('User saved.'); loadUsers(); }
+    } else {
+      res = { error: null };
+      closeEditDialog();
+    }
+    btn.disabled = false;
+    if (res && res.error) {
+      msg.textContent = res.error.message || 'Could not save.';
+      msg.classList.add('error');
+    }
+  }
+
+  $('devEditForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    saveEdit();
+  });
+
   /* ---------- Actions ---------- */
 
   $('devPanel').addEventListener('click', async function (e) {
@@ -285,6 +671,11 @@
       if (ru.error) return say(ru.error.message || 'Could not change the role.', true);
       say('Role saved.');
       loadUsers();
+    } else if ((val = btn.getAttribute('data-user-edit'))) {
+      var ur = await sb.from('profiles').select('*').eq('id', val).maybeSingle();
+      if (ur.error || !ur.data) return say('Could not load the user.', true);
+      editTarget = val;
+      openEditDialog('user', 'Edit user: ' + (ur.data.full_name || ur.data.email || ''), USER_FIELDS, ur.data);
     } else if ((val = btn.getAttribute('data-del-user'))) {
       if (!confirm('Delete this user account for good?')) return;
       btn.disabled = true;
@@ -293,6 +684,13 @@
       if (ud.error || ud.data !== true) return say((ud.error && ud.error.message) || 'Could not delete the user.', true);
       say('User deleted.');
       loadUsers();
+    } else if ((val = btn.getAttribute('data-vendor-edit'))) {
+      var vr = await sb.from('vendors').select('*').eq('slug', val).maybeSingle();
+      if (vr.error || !vr.data) return say('Could not load the business.', true);
+      editTarget = val;
+      var vv = Object.assign({}, vr.data);
+      vv.property_options = Array.isArray(vv.property_options) ? vv.property_options.join(', ') : '';
+      openEditDialog('vendor', 'Edit business: ' + vr.data.name, VENDOR_FIELDS, vv);
     } else if ((val = btn.getAttribute('data-vendor-toggle'))) {
       var next = btn.getAttribute('data-next') === 'true';
       var r = await sb.from('vendors').update({ is_active: next }).eq('slug', val);
@@ -305,6 +703,11 @@
       if (d.error) return say('Could not delete the vendor.', true);
       say('Vendor deleted.');
       loadVendors();
+    } else if ((val = btn.getAttribute('data-venue-edit'))) {
+      var ver = await sb.from('venues').select('*').eq('slug', val).maybeSingle();
+      if (ver.error || !ver.data) return say('Could not load the property.', true);
+      editTarget = val;
+      openEditDialog('venue', 'Edit property: ' + ((ver.data.data && ver.data.data.name) || val), VENUE_FIELDS, ver.data.data || {});
     } else if ((val = btn.getAttribute('data-venue-toggle'))) {
       var nextV = btn.getAttribute('data-next') === 'true';
       var rv = await sb.from('venues').update({ is_active: nextV }).eq('slug', val);
@@ -317,6 +720,44 @@
       if (dv.error) return say('Could not delete the venue.', true);
       say('Venue deleted.');
       loadVenues();
+    } else if ((val = btn.getAttribute('data-review-save'))) {
+      var rsel = document.querySelector('[data-review-status="' + val + '"]');
+      if (!rsel) return;
+      var rr = await sb.from('reviews').update({ status: rsel.value, updated_at: new Date().toISOString() }).eq('id', val);
+      if (rr.error) return say('Could not update the review.', true);
+      say('Review updated.');
+      loadReviews();
+    } else if ((val = btn.getAttribute('data-review-edit'))) {
+      var old = btn.getAttribute('data-body') || '';
+      var text = prompt('Edit the review text:', old);
+      if (text === null) return;
+      text = text.trim();
+      if (text.length < 20) return say('A review needs at least 20 characters.', true);
+      var re = await sb.from('reviews').update({ body: text, updated_at: new Date().toISOString() }).eq('id', val);
+      if (re.error) return say('Could not edit the review.', true);
+      say('Review text saved.');
+      loadReviews();
+    } else if ((val = btn.getAttribute('data-review-delete'))) {
+      if (!confirm('Delete this review for good?')) return;
+      var rdv = await sb.from('reviews').delete().eq('id', val);
+      if (rdv.error) return say('Could not delete the review.', true);
+      say('Review deleted.');
+      loadReviews();
+    } else if ((val = btn.getAttribute('data-plan-save'))) {
+      var row = document.querySelector('[data-plan-row="' + val + '"]');
+      if (!row) return;
+      var name = row.querySelector('[data-pl="name"]').value.trim();
+      var price = Number(row.querySelector('[data-pl="price"]').value || 0);
+      var period = row.querySelector('[data-pl="period"]').value.trim() || 'month';
+      var feats = row.querySelector('[data-pl="features"]').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (name.length < 2) return sayIn('planEditMsg', 'Enter a plan name.', true);
+      if (!(price >= 0)) return sayIn('planEditMsg', 'Enter a valid price.', true);
+      btn.disabled = true;
+      var pr = await sb.from('plans').update({ name: name, price: Math.round(price), period: period, features: feats }).eq('code', val);
+      btn.disabled = false;
+      if (pr.error) return sayIn('planEditMsg', pr.error.message || 'Could not save the plan.', true);
+      sayIn('planEditMsg', 'Plan ' + val + ' saved.');
+      loadPlans();
     } else if ((val = btn.getAttribute('data-sub-activate'))) {
       var now = new Date();
       var renew = new Date(now);
@@ -364,11 +805,13 @@
     gate.hidden = true;
     panel.hidden = false;
     await loadRoles();
-    await loadUsers();
+    loadUsers();
     loadVendors();
     loadVenues();
+    loadReviews();
     loadMessages();
     loadPlans();
+    loadAnalytics();
   }
 
   $('devLoginForm').addEventListener('submit', async function (e) {
@@ -405,6 +848,7 @@
       return;
     }
     isDev = true;
+    loaded = false;
     sayLogin('');
     $('devGate').hidden = true;
     loadAll();

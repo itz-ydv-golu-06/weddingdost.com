@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../font.css" />
-  <link rel="stylesheet" href="../../styles.css?v=10" />
-  <link rel="stylesheet" href="dashboard.css?v=3" />
+  <link rel="stylesheet" href="../../styles.css?v=11" />
+  <link rel="stylesheet" href="dashboard.css?v=4" />
   <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
 </head>
 <body>
@@ -207,15 +207,10 @@
             </form>
           </article>
 
-          <article class="vd-card">
-            <h3>Facilities &amp; other options</h3>
-            <p class="vd-sub">Add everything your property or business offers: parking, AC hall, pool, catering, lawn, rooms and more. These show on your public profile.</p>
-            <div class="vd-chips" id="facList"></div>
-            <form id="facForm" class="vd-inline" novalidate>
-              <label class="sr-only" for="facInput">Add a facility</label>
-              <input id="facInput" type="text" maxlength="80" placeholder="For example Parking, AC hall, Swimming pool" />
-              <button class="btn btn-maroon" type="submit">Add facility</button>
-            </form>
+          <article class="vd-card" id="propOptionsCard">
+            <h3>Property options</h3>
+            <p class="vd-sub">Pick everything your property offers. Choose from the lists below only. Couples see your picks on your public page.</p>
+            <div class="vd-opts" id="propOptions"></div>
             <p class="vd-msg" id="facMsg" role="status"></p>
           </article>
 
@@ -537,9 +532,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-config.js"></script>
-  <script src="../../js/wd-supabase.js?v=3"></script>
+  <script src="../../js/wd-supabase.js?v=4"></script>
   <script src="../../js/wd-login.js"></script>
-  <script src="dashboard.js?v=4"></script>
+  <script src="../../js/wd-property-options.js"></script>
+  <script src="dashboard.js?v=5"></script>
   <script src="../../js/wd-offline.js"></script>
 </body>
 </html>

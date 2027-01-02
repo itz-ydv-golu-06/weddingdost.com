@@ -187,3 +187,11 @@ a.login-link { text-decoration: none; }
 .vpf-port img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .vpf-band[hidden] { display: none; }
 @media (max-width: 680px) { .vpf-portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Property options picked by the business */
+.wd-pot { display: grid; gap: 14px; margin-top: 6px; }
+.wd-pot-sec h3 { font-family: var(--serif); font-weight: 500; font-size: 1.05rem; color: var(--ink); margin: 0 0 6px; }
+.wd-pot-group { margin-bottom: 8px; }
+.wd-pot-group h4 { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--maroon); margin: 0 0 6px; }
+.wd-pot-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.wd-pot-list li { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 11.5px; color: var(--ink); }

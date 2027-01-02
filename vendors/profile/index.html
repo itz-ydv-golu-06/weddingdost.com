@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../font.css" />
-  <link rel="stylesheet" href="../../styles.css?v=10" />
-  <link rel="stylesheet" href="profile.css?v=5" />
+  <link rel="stylesheet" href="../../styles.css?v=11" />
+  <link rel="stylesheet" href="profile.css?v=6" />
   <link rel="icon" type="image/png" href="../../assets/img/logo.png" />
 </head>
 <body>
@@ -144,6 +144,10 @@
               <h2>Facilities</h2>
               <ul class="vpf-chips" id="facilityList"></ul>
             </div>
+            <div id="propOptionsBlock" hidden>
+              <h2>Property options</h2>
+              <div class="wd-pot" id="propOptionsList"></div>
+            </div>
           </div>
           <div class="vpf-col">
             <h2>Pricing &amp; packages</h2>
@@ -274,9 +278,10 @@
   </footer>
 
   <script src="../vendor-data.js?v=4"></script>
+  <script src="../../js/wd-property-options.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../../js/supabase-config.js"></script>
-  <script src="../../js/wd-supabase.js?v=3" data-next="profile.js?v=5"></script>
+  <script src="../../js/wd-supabase.js?v=4" data-next="profile.js?v=6"></script>
   <script src="../../js/wd-login.js"></script>
 
   <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">

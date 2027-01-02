@@ -11,9 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../font.css" />
-  <link rel="stylesheet" href="../styles.css?v=10" />
+  <link rel="stylesheet" href="../styles.css?v=11" />
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
-  <link rel="stylesheet" href="venue.css?v=2" />
+  <link rel="stylesheet" href="venue.css?v=3" />
 </head>
 <body>
   <script src="../js/wd-loader.js"></script>
@@ -143,6 +143,10 @@
             <p id="aboutText"></p>
             <h2>Venue facilities</h2>
             <ul class="vd-chips" id="facilityList"></ul>
+            <div id="propOptionsBlock" hidden>
+              <h2>Property options</h2>
+              <div class="wd-pot" id="propOptionsList"></div>
+            </div>
             <h2>Catering policies</h2>
             <ul class="vd-list" id="cateringList"></ul>
             <h2>Accommodation</h2>
@@ -166,6 +170,27 @@
         <div class="vd-wrap">
           <h2>Customer reviews</h2>
           <div class="vd-reviews" id="reviewList"></div>
+          <div class="vd-review-form" id="venueReviewWrap" hidden>
+            <h3>Write a review</h3>
+            <form id="venueReviewForm" novalidate>
+              <div class="vd-field">
+                <label for="vrRating">YOUR RATING</label>
+                <select id="vrRating">
+                  <option value="5">5 stars</option>
+                  <option value="4">4 stars</option>
+                  <option value="3">3 stars</option>
+                  <option value="2">2 stars</option>
+                  <option value="1">1 star</option>
+                </select>
+              </div>
+              <div class="vd-field">
+                <label for="vrText">YOUR REVIEW</label>
+                <textarea id="vrText" rows="3" maxlength="2000" placeholder="Tell other couples about your experience" required></textarea>
+              </div>
+              <p class="vd-form-msg" id="vrMsg" role="status"></p>
+              <button class="btn btn-maroon" type="submit">Post review</button>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -264,9 +289,10 @@
   <a class="chat-fab" href="../chat/">Chat with Admin</a>
 
   <script src="venue-data.js?v=2"></script>
+  <script src="../js/wd-property-options.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="../js/supabase-config.js"></script>
-  <script src="../js/wd-supabase.js?v=3" data-next="venue.js?v=3"></script>
+  <script src="../js/wd-supabase.js?v=4" data-next="venue.js?v=4"></script>
   <script src="../js/wd-login.js"></script>
   <script src="../js/wd-offline.js"></script>
 </body>

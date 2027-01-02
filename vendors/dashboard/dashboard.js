@@ -143,7 +143,7 @@
       { ok: !!vendor.logo_url, label: 'Logo' },
       { ok: s.length > 0, label: 'At least one service' },
       { ok: p.length > 0, label: 'At least one package' },
-      { ok: Array.isArray(vendor.facilities) && vendor.facilities.length > 0, label: 'At least one facility' }
+      { ok: Array.isArray(vendor.property_options) && vendor.property_options.length > 0, label: 'At least one property option' }
     ];
     var done = checks.filter(function (c) { return c.ok; }).length;
     var pct = Math.round(done / checks.length * 100);
@@ -247,7 +247,7 @@
     $('bRooms').value = Number(vendor.rooms) > 0 ? vendor.rooms : '';
     $('bAbout').value = vendor.about || '';
     renderBusinessMedia();
-    renderFacilities();
+    renderPropertyOptions();
   }
   function renderBusinessMedia() {
     var cover = $('bpCover');
@@ -929,44 +929,31 @@
   });
 
 
-  /* ---------- Facilities ---------- */
+  /* ---------- Property options (fixed lists, no custom text) ---------- */
 
-  function renderFacilities() {
-    var box = $('facList');
-    if (!box) return;
-    var arr = Array.isArray(vendor.facilities) ? vendor.facilities : [];
-    if (!arr.length) {
-      box.innerHTML = '<p class="vd-muted">No facilities added yet.</p>';
-      return;
-    }
-    box.innerHTML = arr.map(function (f, i) {
-      return '<span class="vd-chip">' + escapeHtml(f) +
-        '<button type="button" data-fac-remove="' + i + '" aria-label="Remove ' + escapeHtml(f) + '">&times;</button></span>';
-    }).join('');
+  function renderPropertyOptions() {
+    var box = $('propOptions');
+    if (!box || !window.WD_propertyOptionInputs) return;
+    var picked = Array.isArray(vendor.property_options) ? vendor.property_options : [];
+    box.innerHTML = window.WD_propertyOptionInputs(picked);
   }
 
-  if ($('facForm')) {
-    $('facForm').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var msg = $('facMsg');
-      var input = $('facInput');
-      var val = input.value.trim();
-      if (val.length < 2) return say(msg, 'Type a facility name first.', true);
-      var arr = (Array.isArray(vendor.facilities) ? vendor.facilities : []).slice();
-      if (arr.some(function (x) { return x.toLowerCase() === val.toLowerCase(); })) return say(msg, 'That facility is already in your list.', true);
-      arr.push(val);
-      say(msg, 'Saving...');
-      if (await updateVendor({ facilities: arr }, msg, 'Facility added.')) {
-        input.value = '';
-        renderFacilities();
-      }
+  function selectedPropertyOptions() {
+    var out = [];
+    document.querySelectorAll('#propOptions [data-prop-option]:checked').forEach(function (el) {
+      out.push(el.value);
     });
-    $('facList').addEventListener('click', async function (e) {
-      var btn = e.target.closest ? e.target.closest('[data-fac-remove]') : null;
-      if (!btn) return;
-      var arr = (Array.isArray(vendor.facilities) ? vendor.facilities : []).slice();
-      arr.splice(Number(btn.getAttribute('data-fac-remove')), 1);
-      if (await updateVendor({ facilities: arr }, $('facMsg'), 'Facility removed.')) renderFacilities();
+    return out;
+  }
+
+  if ($('propOptions')) {
+    $('propOptions').addEventListener('change', async function () {
+      var msg = $('facMsg');
+      var arr = selectedPropertyOptions();
+      say(msg, 'Saving\u2026');
+      if (await updateVendor({ property_options: arr }, msg, 'Property options saved.')) {
+        renderStrength();
+      }
     });
   }
 

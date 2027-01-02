@@ -77,6 +77,8 @@
       about: v.about || (v.name + ' is a wedding venue' + (v.loc ? ' in ' + v.loc : '') + (v.city ? ', ' + v.city : '') + '.'),
       venueFacilities: (Array.isArray(v.facilities) && v.facilities.length) ? v.facilities : (services.length ? services : ['Wedding functions', 'Custom setup']),
       facilities: Array.isArray(v.facilities) ? v.facilities : [],
+      propertyOptions: Array.isArray(v.property_options) ? v.property_options : [],
+      owner_id: v.owner_id || null,
       cateringPolicies: ['Ask the venue about catering options.'],
       accommodationText: 'Ask the venue about rooms for guests.',
       features: [], catering: [], accommodation: [], facilities: [],

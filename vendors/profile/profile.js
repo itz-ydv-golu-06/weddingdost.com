@@ -166,6 +166,12 @@
     if ($('facilityList')) $('facilityList').innerHTML = facilities.map(function (f) {
       return '<li>' + escapeHtml(f) + '</li>';
     }).join('');
+    var propOpts = Array.isArray(v.property_options) ? v.property_options : [];
+    if ($('propOptionsBlock')) {
+      var poHtml = window.WD_propertyOptionView ? window.WD_propertyOptionView(propOpts) : '';
+      $('propOptionsBlock').hidden = !poHtml;
+      if ($('propOptionsList')) $('propOptionsList').innerHTML = poHtml;
+    }
     if ($('gCapacityRow')) {
       var cap = Number(v.capacity) || 0;
       $('gCapacityRow').hidden = !(cap > 0);

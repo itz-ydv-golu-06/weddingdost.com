@@ -73,7 +73,16 @@
 #wdc form .row { gap: 10px; }
 #wdc .close { float: right; background: var(--soft); color: var(--wine); padding: 6px 12px; }
 @media (max-width: 700px) {
-  #wdc .line { grid-template-columns: 120px 1fr; }
-  #wdc h2 { font-size: 28px; width: 100%; }
+  .cal-wrap { padding: 16px 10px 40px; }
+  #wdc { padding: 16px 12px; border-radius: 14px; }
+  #wdc .line { grid-template-columns: 110px 1fr; }
+  #wdc .res { padding: 12px; }
+  #wdc h2 { font-size: 26px; width: 100%; }
+  #wdc .row { gap: 8px; }
+  #wdc button, #wdc input, #wdc select { padding: 9px 12px; font-size: 13.5px; }
   #wdc .views { margin-left: 0; }
+  #wdc .views button { min-width: 0; flex: 1; padding: 9px 10px; }
+  #wdc .views { display: flex; width: 100%; }
+  #wdc .key { margin-right: 14px; }
+  #wdc dialog { padding: 18px; }
 }

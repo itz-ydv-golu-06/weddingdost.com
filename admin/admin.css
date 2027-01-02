@@ -32,7 +32,58 @@
 .adm-reply { display: flex; gap: 8px; }
 .adm-reply input { flex: 1; border: 1px solid #e5d6c8; border-radius: 10px; padding: 10px 12px; font: inherit; }
 .adm-reply input:focus { outline: 2px solid #832342; outline-offset: 1px; }
+/* Analytics cards and charts */
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.adm-card { background: #fff; border: 1px solid #f0e2d6; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.adm-card h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: 1.05rem; color: #38121f; margin: 0 0 12px; }
+.adm-stat { margin-bottom: 0; }
+.adm-stat span { display: block; font-size: 12px; color: #7a6a70; }
+.adm-stat strong { display: block; font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: 1.7rem; color: #38121f; line-height: 1.2; margin: 4px 0 2px; }
+.adm-stat small { font-size: 11.5px; color: #9a8a90; }
+.adm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.adm-bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding-top: 6px; }
+.adm-barcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; min-width: 0; }
+.adm-barval { font-size: 10.5px; color: #7a6a70; }
+.adm-barfill { width: 100%; max-width: 30px; background: linear-gradient(180deg, #832342, #b0455f); border-radius: 4px 4px 0 0; min-height: 2px; }
+.adm-barfill.zero { background: #eadfd8; }
+.adm-barlabel { font-size: 10px; color: #7a6a70; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.adm-st { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12.5px; color: #5b4a50; }
+.adm-st-label { width: 96px; text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-st-track { flex: 1; height: 9px; background: #f0e2d6; border-radius: 999px; overflow: hidden; }
+.adm-st-track i { display: block; height: 100%; background: #832342; border-radius: 999px; }
+.adm-st-num { width: 28px; text-align: right; font-weight: 600; color: #38121f; }
+
+/* Review text cell */
+.adm-review-body { max-width: 320px; min-width: 180px; white-space: pre-wrap; word-break: break-word; }
+
+/* Edit dialog */
+.adm-dialog { border: 0; border-radius: 16px; padding: 0; width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 32px); background: #fffdf7; color: #2d2226; box-shadow: 0 24px 70px rgba(50, 15, 25, 0.3); overflow: auto; }
+.adm-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.adm-edit-form { position: relative; padding: 22px; display: grid; gap: 12px; }
+.adm-edit-form h2 { font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: 1.4rem; color: #6b1a36; margin: 0; padding-right: 34px; }
+.adm-dialog-close { position: absolute; top: 12px; right: 12px; border: 0; background: #faf4f0; color: #832342; width: 32px; height: 32px; border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
+.adm-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.adm-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #6b5b61; min-width: 0; }
+.adm-f span { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a50; }
+.adm-f input, .adm-f textarea { width: 100%; border: 1px solid #e5d6c8; border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 13.5px; background: #fff; color: #2d2226; }
+.adm-f textarea { resize: vertical; }
+.adm-f-wide { grid-column: 1 / -1; }
+.adm-f-check { flex-direction: row; align-items: center; gap: 8px; padding-top: 18px; }
+.adm-f-check input { width: 16px; height: 16px; accent-color: #832342; }
+.adm-f-check span { font-size: 12px; letter-spacing: 0; text-transform: none; color: #38121f; }
+.adm-edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-cancel { background: #faf4f0; border: 1px solid #e5d6c8; color: #6b1a36; }
+
+@media (max-width: 760px) {
+  .adm-grid2 { grid-template-columns: 1fr; }
+  .adm-st-label { width: 76px; }
+}
 @media (max-width: 640px) {
+  .adm-wrap { padding: 24px 14px 56px; }
   .adm-reply { flex-direction: column; }
   .adm-msg-row { max-width: 100%; }
+  .adm-form-grid { grid-template-columns: 1fr; }
+  .adm-f-check { padding-top: 0; }
+  .adm-tabs { gap: 6px; }
+  .adm-tab { padding: 8px 13px; font-size: 13px; }
 }

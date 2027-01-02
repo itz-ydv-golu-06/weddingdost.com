@@ -112,6 +112,7 @@
     $('facilityList').innerHTML = facilities.map(function (f) {
       return '<li>' + escapeHtml(f) + '</li>';
     }).join('');
+    renderPropertyOptions(v);
     var catering = Array.isArray(v.cateringPolicies) ? v.cateringPolicies : [];
     $('cateringList').innerHTML = catering.map(function (c) {
       return '<li>' + escapeHtml(c) + '</li>';
@@ -132,14 +133,8 @@
       '</div>';
     }).join('') : '<p class="vd-lead">Price on request. Send a quote request to ask for packages.</p>';
 
-    var revs = Array.isArray(v.guestReviews) ? v.guestReviews : [];
-    $('reviewList').innerHTML = revs.length ? revs.map(function (r) {
-      return '<article class="vd-review">' +
-        '<p class="vd-stars" aria-label="5 out of 5 stars">\u2605\u2605\u2605\u2605\u2605</p>' +
-        '<blockquote>\u201C' + escapeHtml(r.text) + '\u201D</blockquote>' +
-        '<cite>' + escapeHtml(r.who) + ' \u00B7 ' + escapeHtml(r.event) + ' \u00B7 ' + escapeHtml(r.date) + '</cite>' +
-      '</article>';
-    }).join('') : '<p class="vd-lead">No reviews yet.</p>';
+    loadVenueReviews(v);
+    initVenueReviewForm(v);
 
     var faqs = Array.isArray(v.faqs) ? v.faqs : [];
     $('faqList').innerHTML = faqs.map(function (f) {
@@ -162,6 +157,112 @@
         '<p class="vd-sim-price">' + (priceOf(x) > 0 ? 'From ' + rupees(priceOf(x)) + ' ' + escapeHtml(unitOf(x)) : 'Price on request') + '</p>' +
       '</a>';
     }).join('');
+  }
+
+  /* ---------- Property options ---------- */
+
+  function renderPropertyOptions(v) {
+    var block = $('propOptionsBlock');
+    var box = $('propOptionsList');
+    if (!block || !box) return;
+    var picked = Array.isArray(v.propertyOptions) ? v.propertyOptions : [];
+    var html = window.WD_propertyOptionView ? window.WD_propertyOptionView(picked) : '';
+    box.innerHTML = html;
+    block.hidden = !html;
+  }
+
+  /* ---------- Reviews from Supabase ---------- */
+
+  function fmtReviewDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function staticReviews(v) {
+    var revs = Array.isArray(v.guestReviews) ? v.guestReviews : [];
+    return revs.length ? revs.map(function (r) {
+      return '<article class="vd-review">' +
+        '<p class="vd-stars" aria-label="5 out of 5 stars">\u2605\u2605\u2605\u2605\u2605</p>' +
+        '<blockquote>\u201C' + escapeHtml(r.text) + '\u201D</blockquote>' +
+        '<cite>' + escapeHtml(r.who) + ' \u00B7 ' + escapeHtml(r.event) + ' \u00B7 ' + escapeHtml(r.date) + '</cite>' +
+      '</article>';
+    }).join('') : '<p class="vd-lead">No reviews yet.</p>';
+  }
+
+  function renderDbReviews(list, v) {
+    return list.map(function (r) {
+      var n = Math.max(1, Math.min(5, Number(r.rating) || 5));
+      var who = r.author_name || 'Guest';
+      var reply = r.vendor_reply ? '<div class="vd-reply"><strong>Reply from ' + escapeHtml(v.name) + '</strong><p>' + escapeHtml(r.vendor_reply) + '</p></div>' : '';
+      return '<article class="vd-review">' +
+        '<p class="vd-stars" aria-label="' + n + ' out of 5 stars">' + '\u2605'.repeat(n) + '\u2606'.repeat(5 - n) + '</p>' +
+        '<blockquote>\u201C' + escapeHtml(r.body) + '\u201D</blockquote>' +
+        '<cite>' + escapeHtml(who) + ' \u00B7 ' + escapeHtml(fmtReviewDate(r.created_at)) + '</cite>' +
+        reply +
+      '</article>';
+    }).join('');
+  }
+
+  async function loadVenueReviews(v) {
+    var box = $('reviewList');
+    var sb = window.WD_SB;
+    if (!sb) { box.innerHTML = staticReviews(v); return; }
+    box.innerHTML = '<p class="vd-lead">Loading reviews\u2026</p>';
+    var res = await sb.from('reviews').select('*').eq('vendor_slug', v.slug).eq('status', 'approved')
+      .order('created_at', { ascending: false });
+    if (res.error) { box.innerHTML = staticReviews(v); return; }
+    var list = res.data || [];
+    if (!list.length) {
+      var hasStatic = Array.isArray(v.guestReviews) && v.guestReviews.length;
+      box.innerHTML = hasStatic ? staticReviews(v)
+        : '<p class="vd-lead">No reviews yet. Be the first to review ' + escapeHtml(v.name) + '.</p>';
+      return;
+    }
+    box.innerHTML = renderDbReviews(list, v);
+  }
+
+  function initVenueReviewForm(v) {
+    var wrap = $('venueReviewWrap');
+    var form = $('venueReviewForm');
+    var sb = window.WD_SB;
+    if (!wrap || !form || !sb) return;
+    function setVisible(session) {
+      wrap.hidden = !session || (v.owner_id && session.user.id === v.owner_id);
+    }
+    sb.auth.getSession().then(function (res) { setVisible(res && res.data && res.data.session); });
+    sb.auth.onAuthStateChange(function (event, session) { setVisible(session); });
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = $('vrMsg');
+      var rating = Number($('vrRating').value);
+      var text = $('vrText').value.trim();
+      msg.classList.remove('error');
+      if (text.length < 20) { msg.textContent = 'Write at least 20 characters.'; msg.classList.add('error'); return; }
+      var session = (await sb.auth.getSession()).data.session;
+      if (!session) { wrap.hidden = true; return; }
+      msg.textContent = 'Posting\u2026';
+      var author = '';
+      var pr = await sb.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle();
+      if (!pr.error && pr.data) author = pr.data.full_name || '';
+      var res = await sb.from('reviews').insert({
+        user_id: session.user.id,
+        body: text,
+        rating: rating,
+        vendor_slug: v.slug,
+        vendor_name: v.name,
+        author_name: author,
+        status: 'pending'
+      });
+      if (res.error) {
+        msg.textContent = 'Could not post the review. Make sure you ran supabase/upgrade-9.sql.';
+        msg.classList.add('error');
+        return;
+      }
+      form.reset();
+      msg.textContent = 'Thanks. Your review is waiting for approval.';
+    });
   }
 
   /* ---------- Quote form ---------- */
